@@ -1,17 +1,19 @@
 -- https://github.com/0x100101/lab.nvim
 
 -- Debug Adapter Protocol plugins
--- Focused on Lua debugging with one-small-step-for-vimkind
+-- Lua debugging with one-small-step-for-vimkind, Python with debugpy (Mason)
 -- How to use Lua debugging:
 
 -- 1. Method 1: Debug current file (quick)
 --   - Open a Lua file
 --   - Set breakpoints with <leader>db or <F9>
---   - Run :DapLuaRunThis or <leader>dl
+--   - Press <leader>dl
 -- 2. Method 2: Two-instance debugging (full control)
---   - Instance A (debuggee): Run :DapLuaLaunch or <leader>dL
+--   - Instance A (debuggee): Press <leader>dL
 --   - Instance B (debugger): Set breakpoints, then <F5> or <leader>dc to attach
 --   - Execute code in Instance A
+
+-- Python: set breakpoints, then <F5> or <leader>dc and pick what to run
 
 -- Key mappings:
 -- | Key                | Action                    |
@@ -26,6 +28,8 @@
 -- | <leader>dv         | Toggle DAP View           |
 -- | <leader>dr         | Toggle REPL               |
 -- | ]b / [b            | Next/prev breakpoint      |
+
+local utils = require("utils.lazy")
 
 local plugins = {
   -- Core DAP client
@@ -177,7 +181,7 @@ local plugins = {
           {
             "<leader>dl",
             function()
-              require("osv").run_this()
+              require("modules.debug_lua").run_this()
             end,
             ft = "lua",
             desc = "Debug Current Lua File",
@@ -200,8 +204,16 @@ local plugins = {
     opts = {
       winbar = {
         show = true,
-        sections = { "watches", "exceptions", "breakpoints", "threads", "repl" },
-        default_section = "watches",
+        sections = {
+          "scopes",
+          "watches",
+          "exceptions",
+          "breakpoints",
+          "threads",
+          "console",
+          "repl",
+        },
+        default_section = "scopes",
       },
       windows = {
         size = 12,
@@ -285,5 +297,7 @@ local plugins = {
     },
   },
 }
+
+utils.apply_configs(plugins)
 
 return plugins
