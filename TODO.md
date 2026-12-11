@@ -262,10 +262,6 @@ implementing.
 - [x] **Fold sub-TODO files into this one.** (p2) [docs] (done 2026-12-11 07:19) `lua/configs/bars/TODO.md`, `lua/configs/vimade/TODO.md` and
       `lua/histories/TODO.md` hold open work that `/todo` doesn't see. Move open items here, move design notes to
       `docs/`, and delete the files.
-- [ ] **Change histories: `:undo` and `:redo`.** (p3) [feature] (added 2026-12-11) `lua/histories/` does not handle
-      them. Configuration sketch: `docs/reference/histories-config.md`. Checked 2026-12-11: nothing loads
-      `lua/histories`, so `:HistoryStart` doesn't exist and adding to it has no effect; convey.nvim does its job.
-      Decide: remove it, or add undo to convey.
 - [ ] **Finish the vimade fade controller.** (p3) [feature] (added 2026-12-11) Plan and open questions:
       `docs/reference/vimade-fade-plan.md`.
 - [ ] **Statusline with bars.nvim.** (p3) [feature] (added 2026-12-11) Replace the feline copy; plan:

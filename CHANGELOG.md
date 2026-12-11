@@ -7,6 +7,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.53.0] - 2026-12-11
+
+### Removed
+
+- `lua/histories` and its configuration sketch. Nothing loaded it; convey.nvim covers changes and jumps.
+
 ## [0.52.0] - 2026-12-11
 
 ### Added
