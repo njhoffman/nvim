@@ -10,11 +10,13 @@ local tolines = function(records)
     local line = "-- "
       .. record.mode
       .. " "
-      .. str_utils.align_str(record.lhs, 15)
+      .. str_utils.align_str(tostring(record.lhs), 15)
       .. str_utils.align_str(record.meta.virtual and "<virtual>" or tostring(record.rhs), 15)
-      .. (record.meta.desc or "")
-    table.insert(lines, line)
+      .. (record.opts.desc or record.meta.desc or "")
+    table.insert(lines, (line:gsub("\n", " ")))
   end
+  table.sort(lines)
+  return lines
 end
 
 local all = function(view, _, records)

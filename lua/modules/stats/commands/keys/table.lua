@@ -28,39 +28,22 @@ local all = function(view, stats)
     )
   end
 
-  local s = stats.get_stats()
+  local s = stats
   gen_row("neovim      ", s.neovim)
   gen_row("mapper      ", s.mapper)
-  gen_row("wk ok       ", s.whichkey.ok)
-  gen_row("wk todo     ", s.whichkey.todo)
-  gen_row("wk dupes    ", s.whichkey.duplicates)
-  gen_row("wk conflicts", s.whichkey.conflicts)
+  if s.whichkey.ok then
+    gen_row("wk ok       ", s.whichkey.ok)
+    gen_row("wk todo     ", s.whichkey.todo)
+    gen_row("wk dupes    ", s.whichkey.duplicates)
+    gen_row("wk conflicts", s.whichkey.conflicts)
+  end
   output[view](lines, "Keys Table")
 end
 
-local neovim = function(view, stats) end
-local neovim_todo = function(view, stats) end
-local mapper = function(view, stats) end
-local mapper_todo = function(view, stats) end
-local wk_conflicts = function(view, stats) end
-local wk_ok = function(view, stats) end
-local wk_todo = function(view, stats) end
-
-local stats = function(args, stats, records)
-  local cmd_map = {
-    neovim = neovim,
-    neovim_todo = neovim_todo,
-    mapper = mapper,
-    mapper_todo = mapper_todo,
-    wk_conflicts = wk_conflicts,
-    wk_ok = wk_ok,
-    wk_todo = wk_todo,
-  }
-  if cmd_map[args[3]] then
-    cmd_map[args[3]](args[4], stats)
-  else
-    all(args[3], stats)
-  end
+-- The table has one row per source, so a source name changes nothing
+local stats = function(args, stats)
+  local view = args[4] or args[3]
+  all(output[view] and view or nil, stats)
 end
 
 return { stats = stats }

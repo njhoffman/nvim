@@ -12,6 +12,11 @@ local function ensure_wkutils()
   return wkutils ~= nil
 end
 
+-- dump() belonged to an older which-key wrapper
+local function has_dump()
+  return ensure_wkutils() and type(wkutils.dump) == "function"
+end
+
 local wk_keys
 
 local function ensure_wk_keys()
@@ -71,7 +76,7 @@ local get_stats = function()
   }
   neovim.total = total(neovim)
 
-  if not ensure_wkutils() then
+  if not has_dump() then
     return { neovim = neovim, whichkey = {}, mapper = mapper }
   end
   local todo, ok, conflicts, dupes = wkutils.dump()
@@ -147,7 +152,7 @@ local get_stats = function()
 end
 
 local function dump_out(opt)
-  if not ensure_wkutils() then
+  if not has_dump() then
     return {}
   end
   local todo, ok, conflicts = dump()
