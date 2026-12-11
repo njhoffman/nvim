@@ -8,7 +8,6 @@ __pycache__/
 .reports/failed/
 .reports/*/*
 !.reports/*/summary.md
-lazy-lock.json
 scratch/
 # Permissions and paths of this machine
 settings.local.json

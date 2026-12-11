@@ -258,7 +258,8 @@ Hover lives in a local plugin checkout (`~/git/hover.nvim`, loaded with `dir =` 
 
 ## Special Files
 
-- **lazy-lock.json**: Plugin version lock file
+- **lazy-lock.json**: Plugin version lock file, tracked: commit it after plugin updates. On another machine, pull, then
+  run `:Lazy restore` to get the same versions
 - **projector.json**: Project-specific settings (nvim-projector)
 - **.stylua.toml**: Lua formatter config
 - **.luacheckrc**: Lua linter config
