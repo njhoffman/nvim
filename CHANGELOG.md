@@ -7,6 +7,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.50.1] - 2026-12-11
+
+### Fixed
+
+- Warnings in log files are colored again: the log grammar knows the warning icon in use since v0.37.2.
+
 ## [0.50.0] - 2026-12-11
 
 ### Changed
