@@ -7,6 +7,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.46.2] - 2026-12-11
+
+### Fixed
+
+- The GitHub test run installs the Python package the benchmark tests need.
+
 ## [0.46.1] - 2026-12-11
 
 ### Fixed
