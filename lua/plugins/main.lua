@@ -1177,7 +1177,12 @@ call s:h('BufferScrollArrow',    s:base8,          s:bg_other,       'bold')
       arg = "leetcode.nvim",
     },
   },
-  { "xeluxee/competitest.nvim", cmd = "CompetiTestRun", dependencies = "MunifTanjim/nui.nvim" },
+  {
+    "xeluxee/competitest.nvim",
+    cmd = "CompetiTest",
+    dependencies = "MunifTanjim/nui.nvim",
+    opts = {},
+  },
   {
     -- A lua profiler for neovim that is discovered thanks to https://www.reddit.com/r/neovim/comments/xicxox/comment/ip2hprd
     "stevearc/profile.nvim",
