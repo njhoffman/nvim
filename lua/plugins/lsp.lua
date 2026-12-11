@@ -79,7 +79,7 @@ local plugins = {
     cmd = "Navbuddy",
     dependencies = { "neovim/nvim-lspconfig", "SmiteshP/nvim-navic", "MunifTanjim/nui.nvim" },
   },
-  { "mfussenegger/nvim-lint", event = { "BufReadPre", "BufNewFile" } },
+  { "mfussenegger/nvim-lint", cmd = "Lint" },
   {
     "stevearc/aerial.nvim",
     event = { "BufReadPre", "BufNewFile", "LspAttach" },
