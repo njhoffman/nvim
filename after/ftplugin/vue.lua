@@ -1,30 +1,14 @@
-local function map(modes, lhs, rhs, opts)
-  opts = opts or {}
-  opts.noremap = opts.noremap == nil and true or opts.noremap
-  if type(modes) == 'string' then
-    modes = { modes }
-  end
-  for _, mode in ipairs(modes) do
-    if type(rhs) == 'string' then
-      vim.api.nvim_set_keymap(mode, lhs, rhs, opts)
-    else
-      opts.callback = rhs
-      vim.api.nvim_set_keymap(mode, lhs, '', opts)
-    end
-  end
-end
-
 -- CSS classes usually have dashes in them, so the whole class name should be
 -- considered as a word
 vim.opt_local.iskeyword:append('-')
 
 -- Mappings for navigating blocks
-map('n', ']]', function()
-  vim.fn.search('^<(template<bar>script<bar>style)', 'W')
-end)
-map('n', '[[', function()
-  vim.fn.search('^<(template<bar>script<bar>style)', 'bW')
-end)
+vim.keymap.set('n', ']]', function()
+  vim.fn.search([[^<\(template\|script\|style\)]], 'W')
+end, { buffer = true })
+vim.keymap.set('n', '[[', function()
+  vim.fn.search([[^<\(template\|script\|style\)]], 'bW')
+end, { buffer = true })
 
 -- Automatically end a self-closing tag when pressing /
 vim.keymap.set('i', '/', function()

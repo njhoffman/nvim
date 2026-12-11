@@ -22,7 +22,7 @@ u.ftAbbr("===", "==")
 u.ftAbbr("tre", "then return end") -- codespell-ignore
 
 -- if in nvim dir, reload file/plugin, otherwise run `make`
-vim.api.nvim_set_keymap("n", "<F5>", "<cmd>Reload3<cr>", { silent = false })
+vim.keymap.set("n", "<F5>", "<cmd>Reload3<cr>", { buffer = true })
 
 MiniSplitjoin = MiniSplitjoin or {}
 

@@ -16,7 +16,6 @@ vim.cmd([[
   au BufNewFile,BufRead *.atj setlocal ft=javascript
   au BufNewFile,BufRead *.rjs setlocal ft=javascript
   " au BufNewFile,BufRead *.xml setlocal ft=javascript
-  au BufNewFile,BufRead *.html setlocal indentexpr=JavascriptIndent()
   au BufNewFile,BufRead *.tcf setlocal ft=tcf
   au BufNewFile,BufRead *.tca setlocal ft=tcf
   au BufNewFile,BufRead *.tso setlocal ft=tcf
@@ -73,8 +72,6 @@ local autocmds = {
     -- { { 'BufNewFile', 'BufRead' }, '*.md',                'setlocal ft=markdown syn=pandoc' },
     { { 'BufNewFile', 'BufRead' }, '.vimtasks',           'setlocal ft=asynctasks' },
     { { 'BufNewFile', 'BufRead' }, '*.cheat',             'setlocal ft=bash | let b:is_bash =1' },
-    { { 'BufNewFile', 'BufRead' }, 'Dockerfile*',         'setlocal ft=Dockerfile' },
-    { { 'BufNewFile', 'BufRead' }, 'Dockerfile.*',        'setlocal ft=Dockerfile' },
     { { 'BufNewFile', 'BufRead' }, '.dockerignore',       'setlocal ft=gitignore' },
     { { 'BufNewFile', 'BufRead' }, '*/nord-nick/main.lua','setlocal syn=lua | let b:disable_lsp=1' },
     { { 'BufNewFile', 'BufRead' }, 'nord-nvim.lua',       'setlocal syn=lua | let b:disable_lsp=1' },
