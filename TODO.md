@@ -334,8 +334,9 @@ terminal environment.
 - [ ] **AI-assisted analysis.** (p3) [feature] Use the existing LLM setup (codecompanion, `lua/configs/codecompanion/`)
       to map actions across tools whose bindings can't be matched by name, and to review other projects' keymaps for
       ways to make them more like nvim.
-- [ ] **Generate integration code.** (p3) [feature] For the common targets (zsh, tmux, fzf, bat, lazygit), write the
-      config snippets automatically from the report, for review before they land in `~/.shell` or `~/.tmux.conf`.
+- [x] **Generate integration code.** (p3) [feature] (done 2026-12-11 12:00) For the common targets (zsh, tmux, fzf, bat, lazygit), write the
+      config snippets automatically from the report, for review before they land in `~/.shell` or `~/.tmux.conf`. Done in v0.55.0: colors for bat,
+      fzf, lazygit and tmux; key lines for zsh and tmux in `:Integrations keys`.
 
 ## 10. Ideas from old code comments
 
@@ -385,14 +386,6 @@ drop what no longer is.
       function in `sinks.lua`. lodash: merge descriptions and examples with lookups. helptags: ignore tag comments starting
       with `;`. options picker: only show `option_str`. quality-of-life: treesitter for pattern and flags. devhints:
       pixels and percentages in `hintsbox.lua`.
-
-## 11. Mason packages
-
-- [ ] **sqlls needs a pinned dependency.** (p3) [bug] (added 2026-12-11 05:17) sql-language-server 1.7.1 crashes with
-      vscode-languageserver-protocol 3.18. Pinned to 3.16.0 with `overrides` in
-      `~/.local/share/nvim/mason/packages/sqlls/package.json`; reinstalling it in Mason removes the pin.
-- [x] **jdtls cannot run or update.** (p3) [chore] (added 2026-12-11 05:17) (done 2026-12-11 05:18) Java is not installed, and
-      Mason's download of 1.64.0 is a 404. Removed in v0.39.3.
 
 ## 16. Tests, releases and docs
 
@@ -651,3 +644,13 @@ drop what no longer is.
   it writes to whatever default server is running, blocks startup with `os.execute`, and splits a cwd with spaces.
   Nothing reads `custom_path` any more (only archived tmux snippets and a commented line in `dirhistory.zsh`).
   Remove the call; `tests/unit/window_title_spec.lua` stubs `os.execute` because of it.
+
+### 11. Mason packages (completed 2026-12-11)
+
+- [x] **sqlls needs a pinned dependency.** (p3) [bug] (added 2026-12-11 05:17) (done 2026-12-11 12:00) sql-language-server 1.7.1 crashes with
+      vscode-languageserver-protocol 3.18. Pinned to 3.16.0 with `overrides` in
+      `~/.local/share/nvim/mason/packages/sqlls/package.json`; reinstalling it in Mason removes the pin.
+      Done in v0.55.0: `lua/modules/mason_pins.lua` pins it after every install, with `pygls<2` for
+      cmake-language-server.
+- [x] **jdtls cannot run or update.** (p3) [chore] (added 2026-12-11 05:17) (done 2026-12-11 05:18) Java is not installed, and
+      Mason's download of 1.64.0 is a 404. Removed in v0.39.3.

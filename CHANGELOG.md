@@ -7,6 +7,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.55.0] - 2026-12-11
+
+### Added
+
+- `:Integrations export lazygit` writes a lazygit theme.
+- `:Integrations keys` adds zsh and tmux config lines that put an action on Neovim's key, for review.
+
+### Fixed
+
+- sqlls and cmake-language-server keep working after Mason installs or updates them: the dependency versions they need
+  are pinned again each time.
+
 ## [0.54.0] - 2026-12-11
 
 ### Added
