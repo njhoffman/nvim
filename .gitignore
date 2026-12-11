@@ -9,3 +9,4 @@ __pycache__/
 .reports/*/*
 !.reports/*/summary.md
 lazy-lock.json
+scratch/
