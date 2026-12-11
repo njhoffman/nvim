@@ -2,186 +2,118 @@
 
 local M = {}
 
--- Tokenizer for parsing shell command lines
--- Handles quoted strings, flags, operators, and regular arguments
+-- Operators that end a word, longest first. A redirect keeps its descriptor and target descriptor (2>&1).
+local redirects =
+  { "^%d*>&%d+", "^%d*>&%-", "^&>>", "^&>", "^%d*>>", "^%d*>", "^<<<", "^<<%-?", "^%d*<" }
+local separators = { "&&", "||", "|", ";", "&" }
+
+-- The end of the word starting at i: quoted parts and backslash escapes belong to it, whitespace and operators don't.
+local function word_end(line, i)
+  local quote
+  while i <= #line do
+    local char = line:sub(i, i)
+    if char == "\\" and quote ~= "'" then
+      i = i + 1
+    elseif quote then
+      if char == quote then
+        quote = nil
+      end
+    elseif char == '"' or char == "'" then
+      quote = char
+    elseif char:match("[%s|>&<;]") then
+      return i - 1
+    end
+    i = i + 1
+  end
+  return #line
+end
+
+-- Split a shell command line into tokens: "flag", "argument", "redirect" or "separator".
 local function tokenize_command(line)
   local tokens = {}
   local i = 1
-  local len = #line
 
-  while i <= len do
-    local char = line:sub(i, i)
+  local function add(type, value)
+    table.insert(tokens, { type = type, value = value })
+    i = i + #value
+  end
 
-    -- Skip whitespace
-    if char:match("%s") then
-      i = i + 1
-      -- Handle quoted strings (single and double quotes)
-    elseif char == '"' or char == "'" then
-      local quote_char = char
-      local start = i
-      i = i + 1
-
-      -- Find closing quote, handling escaped quotes
-      while i <= len do
-        local current = line:sub(i, i)
-        if current == quote_char then
-          -- Check if it's escaped
-          local escape_count = 0
-          local j = i - 1
-          while j >= 1 and line:sub(j, j) == "\\" do
-            escape_count = escape_count + 1
-            j = j - 1
-          end
-
-          if escape_count % 2 == 0 then
-            -- Not escaped, this is the closing quote
-            i = i + 1
-            break
-          end
-        end
-        i = i + 1
+  local function operator()
+    for _, pattern in ipairs(redirects) do
+      local match = line:match(pattern, i)
+      if match then
+        return "redirect", match
       end
-
-      table.insert(tokens, {
-        type = "quoted",
-        value = line:sub(start, i - 1),
-      })
-      -- Handle operators (&&, ||, |, >, >>, <, 2>, &>)
-      -- Handle flags (starting with - or --)
-    elseif char == ";" then
-      table.insert(tokens, {
-        type = "operator",
-        value = "\n",
-      })
-      i = i + 1
-      -- Handle flags (starting with - or --)
-    elseif char == "&" and i < len and line:sub(i + 1, i + 1) == "&" then
-      table.insert(tokens, { type = "operator", value = "&&" })
-      i = i + 2
-    elseif char == "|" and i < len and line:sub(i + 1, i + 1) == "|" then
-      table.insert(tokens, { type = "operator", value = "||" })
-      i = i + 2
-    elseif char == ">" and i < len and line:sub(i + 1, i + 1) == ">" then
-      table.insert(tokens, { type = "operator", value = ">>" })
-      i = i + 2
-    elseif char == "2" and i < len and line:sub(i + 1, i + 1) == ">" then
-      table.insert(tokens, { type = "operator", value = "2>" })
-      i = i + 2
-    elseif char == "&" and i < len and line:sub(i + 1, i + 1) == ">" then
-      table.insert(tokens, { type = "operator", value = "&>" })
-      i = i + 2
-    elseif char == "|" or char == ">" or char == "<" then
-      table.insert(tokens, { type = "operator", value = char })
-      i = i + 1
-    elseif char == "-" then
-      local start = i
-      i = i + 1
-
-      -- Check for long flag (--)
-      if i <= len and line:sub(i, i) == "-" then
-        i = i + 1
+    end
+    for _, separator in ipairs(separators) do
+      if line:sub(i, i + #separator - 1) == separator then
+        return "separator", separator
       end
+    end
+  end
 
-      -- Continue until whitespace or special character
-      -- Include = in flags to handle --flag=value
-      while i <= len do
-        local current = line:sub(i, i)
-        if current:match("%s") or current:match("[|>&<]") then
-          break
-        end
-        i = i + 1
-      end
-
-      table.insert(tokens, {
-        type = "flag",
-        value = line:sub(start, i - 1),
-      })
-      -- Handle regular arguments
+  while i <= #line do
+    if line:match("^%s", i) then
+      i = i + 1
     else
-      local start = i
-
-      -- Continue until whitespace or special character
-      while i <= len do
-        local current = line:sub(i, i)
-        if current:match("%s") or current:match("[|>&<]") then
-          break
-        end
-        i = i + 1
+      local type, value = operator()
+      if not type then
+        value = line:sub(i, word_end(line, i))
+        type = value:sub(1, 1) == "-" and "flag" or "argument"
       end
-
-      table.insert(tokens, {
-        type = "argument",
-        value = line:sub(start, i - 1),
-      })
+      add(type, value)
     end
   end
 
   return tokens
 end
 
--- Format tokens into multiple lines with proper indentation
--- Uses 4 spaces for indentation and backslash for line continuation
+-- One flag (with its value), redirect or pipe stage per line: 4 spaces of indent, backslash continuations.
+-- A pipe stage keeps its flags on its line.
 local function format_tokens(tokens)
-  if #tokens == 0 then
-    return ""
+  local indent = "    "
+  local lines = {}
+  local current = ""
+  local in_pipeline = false
+
+  local function append(value)
+    current = current:match("^%s*$") and current .. value or current .. " " .. value
   end
 
-  local lines = {}
-  local current_line = ""
-  local indent = "    " -- 4 spaces
-  local in_pipeline = false -- Track if we're in a pipeline after |
+  local function continue_with(value)
+    table.insert(lines, current .. " \\")
+    current = indent .. value
+  end
 
   local i = 1
   while i <= #tokens do
-    local token = tokens[i]
-    local value = token.value
-
-    -- First token (command) goes on first line without indentation
-    if i == 1 then
-      current_line = value
-      in_pipeline = false
-      -- Operators start new lines without continuation on previous line
-    elseif token.type == "operator" then
-      table.insert(lines, current_line)
-      current_line = indent .. value
-      -- Set pipeline flag for pipe operators only
-      in_pipeline = (value == "|")
-      -- Flags start new lines with continuation, but not when in a pipeline
-    elseif token.type == "flag" and not in_pipeline then
-      -- Add continuation to previous line if it exists
-      if current_line ~= "" then
-        table.insert(lines, current_line .. " \\")
-      end
-      current_line = indent .. value
-
-      -- Check if next token is an argument (flag value)
-      -- Only do this if the flag doesn't already contain = (like --timeout=30)
-      if i < #tokens and tokens[i + 1].type == "argument" and not value:find("=") then
-        current_line = current_line .. " " .. tokens[i + 1].value
-        -- Skip the next token since we processed it
+    local type, value = tokens[i].type, tokens[i].value
+    if type == "separator" and (value == ";" or value == "&") then
+      -- The command ends here; the next one starts at the margin
+      table.insert(lines, value == "&" and current .. " &" or current)
+      current, in_pipeline = "", false
+    elseif type == "separator" then
+      continue_with(value)
+      in_pipeline = value == "|"
+    elseif type == "redirect" and value:match("&[%d-]+$") then
+      append(value)
+    elseif type == "redirect" and not in_pipeline then
+      continue_with(value)
+    elseif type == "flag" and not in_pipeline and current ~= "" then
+      continue_with(value)
+      if tokens[i + 1] and tokens[i + 1].type == "argument" and not value:find("=") then
         i = i + 1
+        append(tokens[i].value)
       end
-      -- Other arguments (including flags in pipelines) continue on same line
     else
-      if current_line == "" then
-        current_line = indent .. value
-      else
-        current_line = current_line .. " " .. value
-      end
-      -- Reset pipeline state if we hit && or ||
-      if token.type == "operator" and (value == "&&" or value == "||") then
-        in_pipeline = false
-      end
+      append(value)
     end
-
     i = i + 1
   end
 
-  -- Add the last line
-  if current_line ~= "" then
-    table.insert(lines, current_line)
+  if current ~= "" then
+    table.insert(lines, current)
   end
-
   return table.concat(lines, "\n")
 end
 
@@ -190,7 +122,6 @@ end
 function M.format_command_line(line)
   -- Remove leading/trailing whitespace
   line = line:match("^%s*(.-)%s*$") or ""
-  vim.dbglog("🪚 line: ", line)
 
   if line == "" then
     return line
@@ -204,8 +135,6 @@ function M.format_command_line(line)
 
   -- Tokenize the command line
   local tokens = tokenize_command(line)
-
-  vim.dbglog("tokens", tokens)
 
   -- Format tokens into multiple lines
   return format_tokens(tokens)
