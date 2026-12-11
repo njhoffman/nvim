@@ -40,19 +40,8 @@ local spellfixes = {
 }
 
 for wrong, correct in pairs(spellfixes) do
-  -- vim.keymap.set("ia", wrong, correct)
-  vim.cmd.inoreabbrev(wrong .. " " .. correct)
+  vim.keymap.set("ia", wrong, correct)
 end
-
-vim.cmd([[
-
-   " func Eatchar(pat)
-   "    let c = nr2char(getchar(0))
-   "    return (c =~ a:pat) ? '' : c
-   " endfunc
-   " iabbr <silent> if if ()<Left><C-R>=Eatchar('\s')<CR>
-
-]])
 
 local cmd_abbr = require("utils.core").cmdAbbr
 cmd_abbr("T", "Telescope")

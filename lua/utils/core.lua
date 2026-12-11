@@ -167,8 +167,9 @@ utils.cmdAbbr = function(lhs, rhs)
   end, { expr = true })
 end
 
+-- An insert mode abbreviation in the current buffer only
 utils.ftAbbr = function(lhs, rhs)
-  vim.cmd.inoreabbrev(("<buffer> %s %s"):format(lhs, rhs))
+  vim.keymap.set("ia", lhs, rhs, { buffer = true })
 end
 
 ---@param str string
