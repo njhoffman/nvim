@@ -1,6 +1,7 @@
 -- Headless smoke test of the full config: startup, VeryLazy, filetype loads.
 -- Collects deprecation warnings, notifications at WARN or above, and :messages.
 -- Usage: nvim --headless --cmd "luafile scripts/smoke.lua" 2>stderr.log
+-- Exits 1 when a step failed or hung, or anything notified an error.
 -- Env: SMOKE_OUT=<dir> (required) receives report.txt and checkhealth.txt
 
 local out_dir = assert(os.getenv("SMOKE_OUT"), "SMOKE_OUT is required")
@@ -61,6 +62,16 @@ local function wrap_notify()
 end
 wrap_notify()
 
+-- 1 when anything failed or hung; deprecations and warnings do not count
+local function exit_code()
+  for _, e in ipairs(entries) do
+    if e.kind == "error" or e.kind == "hang" then
+      return 1
+    end
+  end
+  return 0
+end
+
 local function write_report()
   local messages = vim.api.nvim_exec2("messages", { output = true }).output
   local report = {}
@@ -92,12 +103,12 @@ watchdog:start(1000, 1000, function()
     vim.schedule(function()
       record("hang", ("step '%s' blocked > 30s, aborting"):format(current_step), "")
       write_report()
-      vim.cmd("qa!")
+      vim.cmd("cquit " .. exit_code())
     end)
   end
 end)
 
-local function step(name, fn)
+local function step(name, fn, settle)
   wrap_notify()
   current_step, step_started = name, vim.uv.now()
   vim.fn.writefile({ name }, out_dir .. "/progress.txt", "a")
@@ -105,7 +116,7 @@ local function step(name, fn)
   if not ok then
     record("error", ("step '%s' failed: %s"):format(name, err), "")
   end
-  vim.wait(400)
+  vim.wait(settle or 400)
   current_step = nil
   wrap_notify()
 end
@@ -167,8 +178,7 @@ vim.api.nvim_create_autocmd("VimEnter", {
     for name in vim.gsplit(wanted, ",", { trimempty = true }) do
       step("load " .. name, function()
         require("lazy").load({ plugins = { vim.trim(name) } })
-        vim.wait(300)
-      end)
+      end, 50)
     end
 
     step("gitcommit buffer", function()
@@ -188,6 +198,6 @@ vim.api.nvim_create_autocmd("VimEnter", {
 
     watchdog:stop()
     write_report()
-    vim.cmd("qa!")
+    vim.cmd("cquit " .. exit_code())
   end),
 })
