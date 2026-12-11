@@ -13,9 +13,10 @@ local entry_display = require("telescope.pickers.entry_display")
 local M = {}
 
 M.branches = function(opts)
+  opts = opts or {}
   local command = { "git" }
   local repo = git_utils.get_repo(vim.fn.bufnr())
-  if repo.gitdir then
+  if repo and repo.gitdir then
     table.insert(command, "--git-dir=" .. repo.gitdir)
     table.insert(command, "--work-tree=" .. repo.worktree)
   end

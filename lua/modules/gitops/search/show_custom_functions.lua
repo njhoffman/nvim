@@ -91,7 +91,7 @@ local git_functions = {
 local function execute_git_function(id)
   for _, v in pairs(git_functions) do
     if v["id"] == id then
-      v["func"]()
+      v["func"]({})
       return
     end
   end

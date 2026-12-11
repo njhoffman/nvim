@@ -14,23 +14,21 @@ local logger = require("modules.gitops.utils.logger")
 
 local M = {}
 
-local all_commit_hashes = function()
-  local command = "git rev-list --all"
-  local output = command_util.execute(command)
-
-  return tele_utils.split_string(output, "\n")
+-- The output of a git command, "" when it fails. An argument list, so names need no quoting.
+local git = function(args, cwd)
+  local result = vim.system({ "git", unpack(args) }, { cwd = cwd, text = true }):wait()
+  return result.code == 0 and vim.trim(result.stdout or "") or ""
 end
 
-local all_commit_hashes_touching_file = function(git_relative_file_path, source_bufnr)
-  local gs_repo = utils.get_repo(source_bufnr) or {}
-  -- local repo = file_util.git_dir() or (gs_repo and gs_repo.root) or ''
-  local repo = file_util.git_dir()
-  local command = "cd "
-    .. repo
-    .. " && git log --all --follow --pretty=format:'%H' -- "
-    .. git_relative_file_path
+local all_commit_hashes = function()
+  return tele_utils.split_string(git({ "rev-list", "--all" }), "\n")
+end
 
-  local output = command_util.execute(command)
+local all_commit_hashes_touching_file = function(git_relative_file_path)
+  local output = git(
+    { "log", "--all", "--follow", "--pretty=format:%H", "--", git_relative_file_path },
+    file_util.git_dir()
+  )
   return tele_utils.split_string(output, "\n")
 end
 
@@ -65,47 +63,32 @@ end
 M.git_diff_command = git_diff_command
 
 M.previous_commit_hash = function(commit_hash, source_bufnr)
-  local command = { "git", "rev-parse" }
+  local args = {}
   local repo = utils.get_repo(source_bufnr) or {}
   if repo.gitdir then
-    table.insert(command, "--git-dir=" .. repo.gitdir)
-    table.insert(command, "--work-tree=" .. repo.worktree)
+    table.insert(args, "--git-dir=" .. repo.gitdir)
+    table.insert(args, "--work-tree=" .. repo.worktree)
   end
-  table.insert(command, commit_hash)
-  table.insert(command, "~")
-  local output = command_util.execute(vim.fn.join(command, " "))
-  return string.gsub(output, "\n", "")
+  vim.list_extend(args, { "rev-parse", "--verify", "--quiet", commit_hash .. "~" })
+  return git(args)
 end
 
 M.branch_hash = function(branch)
-  local command = "git rev-parse " .. branch
-
-  local output = command_util.execute(command)
-  return string.gsub(output, "\n", "")
+  return git({ "rev-parse", "--verify", "--quiet", branch })
 end
 
-local file_exists_on_commit = function(commit_hash, git_relative_file_path, source_bufnr)
-  local gs_repo = utils.get_repo(source_bufnr) or {}
-  -- local repo = file_util.git_dir() or (gs_repo and gs_repo.gitdir) or ''
-  local repo = file_util.git_dir()
-  local command = "cd "
-    .. repo
-    .. " && git ls-tree --name-only "
-    .. commit_hash
-    .. " -- "
-    .. (git_relative_file_path or "")
-
-  local output = command_util.execute(command)
-
-  output = string.gsub(output, "\n", "")
-  return output ~= ""
+local file_exists_on_commit = function(commit_hash, git_relative_file_path)
+  return git(
+    { "ls-tree", "--name-only", commit_hash, "--", git_relative_file_path or "." },
+    file_util.git_dir()
+  ) ~= ""
 end
 
 M.file_exists_on_commit = file_exists_on_commit
 
 --- Returns the file name of a file on a specific commit
 local file_name_on_commit = function(commit_hash, git_relative_file_path, source_bufnr)
-  if file_exists_on_commit(commit_hash, git_relative_file_path, source_bufnr) then
+  if file_exists_on_commit(commit_hash, git_relative_file_path) then
     return git_relative_file_path
   end
   -- first find index in all_commit_hashes
@@ -124,7 +107,7 @@ local file_name_on_commit = function(commit_hash, git_relative_file_path, source
   end
 
   -- then find the first commit that has a different file name
-  local touched_hashes = all_commit_hashes_touching_file(git_relative_file_path, source_bufnr)
+  local touched_hashes = all_commit_hashes_touching_file(git_relative_file_path)
   if touched_hashes == nil then
     return nil
   end
@@ -150,17 +133,20 @@ local file_name_on_commit = function(commit_hash, git_relative_file_path, source
     return nil
   end
 
-  local command = { "cd", "file.git_dir()", "&&", "git" }
-  table.insert(command, "--no-pager log -M --follow --pretty=format:'%H' --name-only")
-  table.insert(command, last_touched_hash)
-  table.insert(command, "~.. -- ")
-  table.insert(command, git_relative_file_path)
-  table.insert(command, " | tail -1")
+  local names = git({
+    "--no-pager",
+    "log",
+    "-M",
+    "--follow",
+    "--pretty=format:",
+    "--name-only",
+    last_touched_hash .. "~..",
+    "--",
+    git_relative_file_path,
+  }, file_util.git_dir())
+  local output = names:match("([^\n]+)$") or ""
 
-  local output = command_util.execute(vim.fn.join(command, " "))
-  output = string.gsub(output, "\n", "")
-
-  if file_exists_on_commit(commit_hash, output, source_bufnr) then
+  if output ~= "" and file_exists_on_commit(commit_hash, output) then
     return output
   else
     return nil
@@ -187,11 +173,7 @@ end
 M.get_repo = utils.get_repo
 
 M.current_branch = function()
-  local command = "git branch --show-current"
-
-  local output = command_util.execute(command)
-
-  return string.gsub(output, "\n", "")
+  return git({ "branch", "--show-current" })
 end
 
 M.init_command = function(command, bufnr, args)

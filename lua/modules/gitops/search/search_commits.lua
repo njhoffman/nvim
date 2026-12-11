@@ -12,6 +12,7 @@ local M = {}
 --- Opens a Telescope window with a list of previous commits.
 --- Query is used to filter the results based on the content of the commit (added or removed text).
 M.search_commits = function(opts)
+  opts = opts or {}
   -- git log -L741,751:'app/models/patients/patient.rb' \
   -- --format='%C(auto)%h \t %as \t %C(green)%an _ %Creset %s'
   local bufnr = vim.fn.bufnr()
