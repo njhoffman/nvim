@@ -161,18 +161,10 @@ function M.setup(client, bufnr)
     end, vim.tbl_extend("force", opts, { desc = "Code actions preview" }))
   end
 
-  -- Formatting (using new API)
-  if client.server_capabilities.documentFormattingProvider then
-    map("n", "<Leader>ff", function()
-      vim.lsp.buf.format({ async = true })
-    end, vim.tbl_extend("force", opts, { desc = "Format buffer" }))
-  end
-
-  if client.server_capabilities.documentRangeFormattingProvider then
-    map("v", "<Leader>ff", function()
-      vim.lsp.buf.format({ async = true })
-    end, vim.tbl_extend("force", opts, { desc = "Format selection" }))
-  end
+  -- Formatting goes through conform, which knows the formatter of each filetype
+  map({ "n", "x" }, "<Leader>ff", function()
+    require("conform").format({ bufnr = bufnr, async = true, lsp_format = "fallback" })
+  end, vim.tbl_extend("force", opts, { desc = "Format buffer or selection" }))
 
   log:debug("Keymaps setup complete for " .. client.name)
 end

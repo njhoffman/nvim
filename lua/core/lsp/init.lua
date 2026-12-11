@@ -69,12 +69,6 @@ vim.api.nvim_create_autocmd("LspAttach", {
       return
     end
 
-    -- Setup keymappings
-    local keymaps_ok, keymaps = pcall(require, "core.lsp.keymaps")
-    if keymaps_ok and keymaps.setup then
-      keymaps.setup(client, bufnr)
-    end
-
     -- Per-server capability adjustments
     if client.name == "lua_ls" then
       client.server_capabilities.documentFormattingProvider = false
@@ -95,6 +89,12 @@ vim.api.nvim_create_autocmd("LspAttach", {
     elseif client.name == "cssls" then
       client.server_capabilities.documentFormattingProvider = false
       client.server_capabilities.documentRangeFormattingProvider = false
+    end
+
+    -- Setup keymappings
+    local keymaps_ok, keymaps = pcall(require, "core.lsp.keymaps")
+    if keymaps_ok and keymaps.setup then
+      keymaps.setup(client, bufnr)
     end
 
     -- Enable inlay hints if supported
