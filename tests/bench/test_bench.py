@@ -13,7 +13,7 @@ import bench  # noqa: E402
 
 def meta(kind, version, date="2026-10-31T00:00Z"):
   return {"date": date, "kind": kind, "version": version, "commit": "abc1234", "load1": "0.50",
-          "nvim": "NVIM v0.13.0"}
+          "nvim": "NVIM v0.13.0", "host": "aaaaaa"}
 
 
 def rows(kind, version, values, date="2026-10-31T00:00Z", runs=3):
@@ -112,6 +112,19 @@ class Summarize(unittest.TestCase):
     current = rows("release", "0.2.0", {"startup ready": 200})
     _, _, baseline_meta = bench.summarize(history, current)
     self.assertEqual(baseline_meta["runs"], "10")
+
+  def test_another_host_is_not_compared(self):
+    other = rows("release", "0.1.0", {"startup ready": 10}) + rows("baseline", "0.1.0", {"startup ready": 10})
+    for row in other:
+      row["host"] = "bbbbbb"
+    current = rows("release", "0.2.0", {"startup ready": 100})
+    summary, baseline_date, _ = bench.summarize(other, current)
+    self.assertIsNone(by_metric(summary)["startup ready"]["average"])
+    self.assertIsNone(baseline_date)
+
+  def test_host_id_is_stable_and_not_the_hostname(self):
+    self.assertEqual(bench.host_id(), bench.host_id())
+    self.assertRegex(bench.host_id(), r"^[0-9a-f]{6}$")
 
   def test_no_history(self):
     current = rows("release", "0.1.0", {"startup ready": 200, "plugins installed": 10})
@@ -245,10 +258,10 @@ class Trend(unittest.TestCase):
                     date="2026-10-03T00:00Z")
     table = bench.trend_table(history).splitlines()
     self.assertEqual(len(table), 4)
-    self.assertIn("| 0.2.0 | 2026-10-03 | 0.50 | 290 |", table[2])
+    self.assertIn("| 0.2.0 | 2026-10-03 | aaaaaa | 0.50 | 290 |", table[2])
     self.assertIn("| 1,100 |", table[2])
     self.assertIn("| 1,250 |", table[2])
-    self.assertIn("| 0.1.0 | 2026-10-01 | 0.50 | 300 |", table[3])
+    self.assertIn("| 0.1.0 | 2026-10-01 | aaaaaa | 0.50 | 300 |", table[3])
 
   def test_open_and_render_are_means_over_the_fixtures(self):
     values = {"small.md open": 100, "sample.py open": 300, "small.md render": 1000}
@@ -257,7 +270,7 @@ class Trend(unittest.TestCase):
 
   def test_a_push_without_times_leaves_them_and_the_load_blank(self):
     row = bench.trend_table(rows("release", "0.1.0", {"plugins installed": 5})).splitlines()[2]
-    self.assertIn("| 0.1.0 | 2026-10-31 |  | 5 |", row)
+    self.assertIn("| 0.1.0 | 2026-10-31 | aaaaaa |  | 5 |", row)
     self.assertTrue(row.endswith("|  |  |  |  |  |  |"))
 
 

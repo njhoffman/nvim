@@ -64,6 +64,6 @@ A metric whose best session is more than 25% slower than the average of earlier 
 
 ## history.tsv
 
-One row per metric per run: `date kind version commit load1 nvim metric unit median min runs`. `kind` is `release` or
-`baseline`. `commit` is the HEAD the run measured (the parent of the release commit, with `-dirty` for the uncommitted
-change being released).
+One row per metric per run: `date kind version commit load1 nvim metric unit median min runs host`. `kind` is `release` or
+`baseline`. `commit` is the HEAD the run measured. `host` is a short hash of the machine id: averages, the baseline and
+warnings compare only rows of the same host (`other` marks rows of a second computer, recorded before this column).

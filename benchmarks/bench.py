@@ -21,6 +21,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import platform
 import select
 import shutil
 import statistics
@@ -59,7 +60,7 @@ MEMORY = ["rss settled", "rss peak"]
 COUNTS = ["plugins installed", "plugins loaded", "config files", "config lua lines", "config lines", "plugin lines"]
 SIZES = ["config size", "plugin size"]
 
-FIELDS = ["date", "kind", "version", "commit", "load1", "nvim", "metric", "unit", "median", "min", "runs"]
+FIELDS = ["date", "kind", "version", "commit", "load1", "nvim", "metric", "unit", "median", "min", "runs", "host"]
 START, END = "<!-- benchmark:start -->", "<!-- benchmark:end -->"
 
 # Strip what would make a run differ from a plain `nvim` in a terminal outside tmux.
@@ -324,7 +325,7 @@ def plugin_counts(log=print):
       uienter = session.wait_uienter()
       session.settle(STARTUP_QUIET_MS, STARTUP_CAP_S * 3, uienter)
       stats = session.lua("local s = require('lazy').stats() return { count = s.count, loaded = s.loaded }")
-    except BenchError as error:
+    except (BenchError, OSError) as error:
       log(f"no plugin counts: {error}")
       return {}
     finally:
@@ -343,7 +344,7 @@ def measure_release(runs, log=print, cpus=os.cpu_count() or 1):
   try:
     with LoadWatch() as watch:
       measured = measure(runs, log=log)
-  except BenchError as error:
+  except (BenchError, OSError) as error:
     log(f"failed: {error}; recording no times")
     return plugin_counts(log)
   if watch.peak > peak_limit:
@@ -373,11 +374,12 @@ def run_cloc(report, *arguments):
 def collect_code_counts(log=print):
   """Run cloc over the config and the plugin tree. The tree only changes with plugin updates, so its
   result is cached by lazy-lock.json and the plugin directories. {} if cloc fails."""
-  key_source = (ROOT / "lazy-lock.json").read_bytes() + "\n".join(sorted(os.listdir(LAZY_DIR))).encode()
-  cached = CLOC_CACHE / f"lazy-{hashlib.sha256(key_source).hexdigest()[:16]}.json"
   with tempfile.TemporaryDirectory(prefix="nvim-cloc-") as directory:
     main = Path(directory) / "main.json"
     try:
+      lock = ROOT / "lazy-lock.json"  # not tracked, so it can be missing
+      key_source = (lock.read_bytes() if lock.exists() else b"") + "\n".join(sorted(os.listdir(LAZY_DIR))).encode()
+      cached = CLOC_CACHE / f"lazy-{hashlib.sha256(key_source).hexdigest()[:16]}.json"
       run_cloc(main, "--follow-links", "--exclude-dir=.reports,.git,node_modules,__pycache__",
                "--fullpath", "--not-match-d=.*benchmarks/fixtures.*", ".")
       if not cached.is_file() or cached.stat().st_size == 0:
@@ -386,10 +388,10 @@ def collect_code_counts(log=print):
         partial = Path(directory) / "lazy.json"
         run_cloc(partial, str(LAZY_DIR))
         shutil.move(partial, cached)
-    except (OSError, subprocess.CalledProcessError) as error:
+      return code_counts(main, cached)
+    except (OSError, subprocess.CalledProcessError, ValueError, KeyError) as error:
       log(f"no code counts: {error}")
       return {}
-    return code_counts(main, cached)
 
 
 def config_size_mib():
@@ -401,12 +403,27 @@ def config_size_mib():
 
 def plugin_size_mib(path=LAZY_DIR):
   """Disk use of the plugin tree, .git directories included."""
-  output = subprocess.run(["du", "-sk", str(path)], capture_output=True, text=True, check=True).stdout
+  # du exits 1 when a file vanishes meanwhile, and still prints the total
+  output = subprocess.run(["du", "-sk", str(path)], capture_output=True, text=True).stdout
   return int(output.split()[0]) / 1024
 
 
 def git(*arguments):
   return subprocess.run(["git", "-C", str(ROOT), *arguments], capture_output=True, text=True).stdout.rstrip("\n")
+
+
+def host_id():
+  """Which computer measured: a short hash, since the history is public and the hostname need not be."""
+  try:
+    source = Path("/etc/machine-id").read_text().strip()
+  except OSError:
+    source = platform.node()
+  return hashlib.sha256(f"nvim-bench {source}".encode()).hexdigest()[:6]
+
+
+def same_host(history, host):
+  """Rows measured on `host`; times and memory of another computer say nothing about this one."""
+  return [row for row in history if (row.get("host") or "") == host]
 
 
 def metadata(kind, version):
@@ -419,6 +436,7 @@ def metadata(kind, version):
     "commit": git("rev-parse", "--short", "HEAD") + dirty,
     "load1": f"{load1():.2f}",
     "nvim": nvim,
+    "host": host_id(),
   }
 
 
@@ -491,6 +509,7 @@ def summarize(history, current_rows, window=AVERAGE_WINDOW):
   """Per metric: latest, the average over the previous `window` releases, and the latest baseline.
   The `best` fields hold the best runs that warnings compare."""
   version = current_rows[0]["version"]
+  history = same_host(history, current_rows[0].get("host") or "")
   previous = releases_before(history, version)[-window:]
   baseline_rows = [row for row in history if row["kind"] == "baseline"]
   baseline_date = baseline_rows[-1]["date"] if baseline_rows else None
@@ -611,7 +630,7 @@ def trend_table(history):
     return f"{statistics.mean(samples):,.0f}" if samples else ""
 
   columns = [
-    ("Version", None), ("Date", None), ("Load", None),
+    ("Version", None), ("Date", None), ("Host", None), ("Load", None),
     ("Plugins", "plugins installed"), ("Loaded", "plugins loaded"), ("Files", "config files"),
     ("Lua lines", "config lua lines"), ("Lines", "config lines"), ("Plugin lines", "plugin lines"),
     ("Config MiB", "config size"), ("Plugins MiB", "plugin size"),
@@ -621,15 +640,16 @@ def trend_table(history):
   ]
   lines = [
     "| " + " | ".join(name for name, _ in columns) + " |",
-    "|---|---|" + "---:|" * (len(columns) - 2),
+    "|---|---|---|" + "---:|" * (len(columns) - 3),
   ]
   for version, rows in reversed(by_version.items()):
     values = {row["metric"]: row["median"] for row in rows}
     timed = [row for row in rows if row["metric"] in TIMINGS]
     # The load only explains times, so it is the load of the run that measured them
     load = timed[-1]["load1"] if timed else ""
-    cells = [version, rows[-1]["date"][:10], load]
-    for _, metric in columns[3:]:
+    host = (timed or rows)[-1].get("host") or ""
+    cells = [version, rows[-1]["date"][:10], host, load]
+    for _, metric in columns[4:]:
       cells.append(mean(values, metric) if metric in ("open", "render") else whole(values, metric))
     lines.append("| " + " | ".join(cells) + " |")
   return "\n".join(lines)
