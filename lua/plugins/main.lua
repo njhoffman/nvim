@@ -299,7 +299,7 @@ call s:h('BufferScrollArrow',    s:base8,          s:bg_other,       'bold')
   {
     "stevearc/conform.nvim",
     event = { "BufWritePre" },
-    cmd = { "ConformInfo" },
+    cmd = { "ConformInfo", "ConformLog", "Format", "FormatDisable", "FormatEnable" },
     init = function()
       vim.o.formatexpr = "v:lua.require'conform'.formatexpr()"
     end,

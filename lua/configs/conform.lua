@@ -24,9 +24,10 @@ local formatters_by_ft = {
   htmlangular = { "prettierd" },
   javascript = { "prettierd" },
   javascriptreact = { "prettierd" },
-  json = { "fixjson", "jq", "prettierd" },
-  jsonc = { "fixjson", "jq", "prettierd" },
-  json5 = { "fixjson", "jq", "prettierd" },
+  -- fixjson and jq drop comments and round large numbers
+  json = { "prettierd" },
+  jsonc = { "prettierd" },
+  json5 = { "prettierd" },
   just = { "just" },
   lua = { "stylua" },
   -- prettierd reflows prose (proseWrap/printWidth from ~/.prettierrc.yml or a project config)
@@ -133,16 +134,14 @@ local cfg = {
     if vim.g.disable_autoformat or vim.b[bufnr].disable_autoformat then
       return
     end
-    return { lsp_fallback = true }
+    return { lsp_format = "fallback" }
   end,
-  format_after_save = { lsp_fallback = true },
   formatters_by_ft = formatters_by_ft,
   formatters = formatters,
 }
 
 if vim.g.started_by_firenvim then
   cfg.format_on_save = false
-  cfg.format_after_save = false
 end
 
 require("conform").setup(cfg)
@@ -175,7 +174,7 @@ vim.api.nvim_create_user_command("Format", function(args)
       ["end"] = { args.line2, end_line:len() },
     }
   end
-  require("conform").format({ async = true, lsp_fallback = true, range = range })
+  require("conform").format({ async = true, lsp_format = "fallback", range = range })
 end, { range = true })
 
 vim.api.nvim_create_user_command("ConformLog", "e " .. vim.fn.stdpath("data") .. "/conform.log", {

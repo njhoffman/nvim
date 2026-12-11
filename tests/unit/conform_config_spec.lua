@@ -41,6 +41,16 @@ describe("configs.conform", function()
     end
   end)
 
+  it("runs nothing on json that drops comments or rounds numbers", function()
+    for _, ft in ipairs({ "json", "jsonc", "json5" }) do
+      assert.are.same({ "prettierd" }, conform.formatters_by_ft[ft])
+    end
+  end)
+
+  it("formats once per save, and not after :FormatDisable", function()
+    assert.are.equal(0, #vim.api.nvim_get_autocmds({ group = "Conform", event = "BufWritePost" }))
+  end)
+
   it("leaves toml to taplo", function()
     assert.are.same({ "taplo" }, conform.formatters_by_ft.toml)
   end)
