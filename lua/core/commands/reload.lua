@@ -32,13 +32,20 @@ local parse_paths = function(filepath)
   local paths = { base_path = "", sibling_path = "", src_path = "" }
   -- stylua: ignore
   paths.src_path = filepath
-    :gsub(vim.fn.stdpath('config') .. '/lua/', '')
-    :gsub(vim.fn.stdpath('config') .. '/', '')
+    :gsub('^' .. vim.pesc(vim.fn.stdpath('config')) .. '/', '')
+    :gsub('^lua/', '')
     :gsub('/', '.')
   paths.src_path = paths.src_path:match("(.+)%..+$") or filepath
   paths.base_path = vim.fn.split(paths.src_path, "\\.")[1]
-  paths.sibling_path = paths.src_path:gsub("%.", "/"):match("(.+)/.+"):gsub("/", ".")
+  -- "" for a module at the top of lua/, which has no siblings
+  paths.sibling_path = paths.src_path:match("(.+)%.[^.]+$") or ""
   return paths
+end
+
+-- Whether a module is `parent` or inside it
+local is_under = function(name, parent)
+  parent = parent:gsub("%.init$", "")
+  return name == parent or vim.startswith(name, parent .. ".")
 end
 
 local reload_package_chain = function(filepath, cfg)
@@ -71,7 +78,7 @@ local reload_package_chain = function(filepath, cfg)
 
   if cfg.children then
     for name, _ in pairs(package.loaded) do
-      if name:find(string.gsub(paths.src_path, ".init$", "")) == 1 then
+      if is_under(name, paths.src_path) then
         local result, is_loaded = check_package(name, packages)
         if result and is_loaded then
           counts.children = counts.children + 1
@@ -85,9 +92,9 @@ local reload_package_chain = function(filepath, cfg)
   end
   sort_packages(packages)
 
-  if cfg.siblings then
+  if cfg.siblings and paths.sibling_path ~= "" then
     for name, _ in pairs(package.loaded) do
-      if name:find(string.gsub(paths.sibling_path, ".init$", "")) == 1 then
+      if is_under(name, paths.sibling_path) then
         local result, is_loaded = check_package(name, packages)
         if result and is_loaded then
           counts.siblings = counts.siblings + 1
@@ -103,7 +110,7 @@ local reload_package_chain = function(filepath, cfg)
 
   if cfg.extended then
     for name, _ in pairs(package.loaded) do
-      if name:find(string.gsub(paths.base_path, ".init$", "")) == 1 then
+      if is_under(name, paths.base_path) then
         local result, is_loaded = check_package(name, packages)
         if result and is_loaded then
           counts.extended = counts.extended + 1
@@ -118,7 +125,10 @@ local reload_package_chain = function(filepath, cfg)
 
   sort_packages(packages)
   -- add primary file to end of reloading chain
-  table.insert(packages.loaded, #packages.loaded - 1, paths.src_path)
+  packages.loaded = vim.tbl_filter(function(pkg)
+    return pkg ~= paths.src_path
+  end, packages.loaded)
+  table.insert(packages.loaded, paths.src_path)
 
   for _, pkg in ipairs(packages.loaded) do
     package["loaded"][pkg] = nil
@@ -129,11 +139,11 @@ local reload_package_chain = function(filepath, cfg)
     if vim.fn.filereadable(ppath .. ".lua") == 0 then
       ppath = ppath .. "/init"
     end
-    if cfg.source == true and vim.fn.filereadable(ppath .. ".lua") then
+    if cfg.source == true and vim.fn.filereadable(ppath .. ".lua") == 1 then
       vim.cmd.source(ppath .. ".lua")
       vim.notify("sourced: " .. ppath .. ".lua", 1)
     end
-    if cfg.dofile == true and vim.fn.filereadable(ppath .. ".lua") then
+    if cfg.dofile == true and vim.fn.filereadable(ppath .. ".lua") == 1 then
       dofile(ppath .. ".lua")
       vim.notify("dofile: " .. ppath .. ".lua", 1)
     end
@@ -171,7 +181,7 @@ local default_config = {
   children = true,
   siblings = false,
   extended = false,
-  source = true,
+  source = false, -- require already runs the module
   dofile = false,
   require = true,
 }
@@ -184,7 +194,7 @@ local reload = function(cfg)
 
     local filepath = vim.fn.expand("%:p") or ""
     if cmd and cmd.fargs and cmd.fargs[1] then
-      filepath = vim.uv.cwd() .. cmd.fargs[1]
+      filepath = vim.fs.abspath(cmd.fargs[1])
     end
 
     --- GUARD
