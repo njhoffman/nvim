@@ -88,10 +88,7 @@ diagnostics.config = {
 		for _, item in ipairs(items) do
 			local width = vim.fn.strdisplaywidth(item.message or "");
 
-			use = math.min(
-				math.max(width, 0),
-				max
-			);
+			use = math.max(use, math.min(width, max));
 		end
 
 		return use;

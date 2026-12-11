@@ -97,6 +97,12 @@ describe("Components", function()
     it("config has decoration settings", function()
       assert.is_not_nil(diagnostics.config.decorations)
     end)
+
+    it("is as wide as the longest message, up to 40% of the screen", function()
+      local width = diagnostics.config.width
+      assert.are.equal(6, width({ { message = "longer" }, { message = "x" } }))
+      assert.are.equal(math.floor(vim.o.columns * 0.4), width({ { message = ("x"):rep(500) }, {} }))
+    end)
   end)
 
   describe("highlights", function()
