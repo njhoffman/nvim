@@ -1038,7 +1038,7 @@ map('i', '<M-d>', '<cmd>norm d$<cr>', {
 --------------------------------------------------------------------------------------------------
 -- UI --------------------------------------------------------------------------------------------
 
-map('n', '<esc>', '<cmd>noh<cr> | <cmd>call smoothie#stop()<cr> | <cmd>lua MiniJump.stop_jumping()<cr>', {
+map('n', '<esc>', '<cmd>noh<cr> | <cmd>silent! call smoothie#stop()<cr> | <cmd>lua if MiniJump then MiniJump.stop_jumping() end<cr>', {
   category = 'UI',
   nowait = true,
   desc = 'remove highlights and stop scrolling',
@@ -1047,7 +1047,7 @@ map('n', '<esc>', '<cmd>noh<cr> | <cmd>call smoothie#stop()<cr> | <cmd>lua MiniJ
 map(
   'n',
   '<M-c>',
-  '<cmd>noh<cr> | <cmd>ClosePopups<cr> |  <cmd>lua require("flash.util").exit()<cr> | <cmd>lua MiniJump.stop_jumping()<cr>',
+  '<cmd>noh<cr> | <cmd>ClosePopups<cr> |  <cmd>lua require("flash.util").exit()<cr> | <cmd>lua if MiniJump then MiniJump.stop_jumping() end<cr>',
   { category = 'UI', desc = 'remove hls, close popups and refresh' }
 )
 

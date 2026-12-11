@@ -7,6 +7,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.39.2] - 2026-12-11
+
+### Fixed
+
+- Pressing Esc right after startup no longer shows `Unknown function: smoothie#stop`.
+- `:SnipRun`, `:GithubSearch` and mini.test load without errors. GitHub code search now uses the installed plugin; an
+  old copy of it in this config needed a compiled library and went to the backup.
+
 ## [0.39.1] - 2026-12-11
 
 ### Changed

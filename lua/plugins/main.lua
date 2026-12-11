@@ -913,7 +913,7 @@ call s:h('BufferScrollArrow',    s:base8,          s:bg_other,       'bold')
   -- https://www.reddit.com/r/neovim/comments/1broo6b/my_git_github_workflow_an_efficient_yet_messy/
   { "rbong/vim-flog", cmd = { "Flog", "Flogsplit" } },
   { "ThePrimeagen/git-worktree.nvim", event = "VeryLazy" },
-  { "napisani/nvim-github-codesearch", cmd = "GithubSearch", build = "make" },
+  { "napisani/nvim-github-codesearch", cmd = "GithubSearch" },
   { "akinsho/git-conflict.nvim", lazy = false },
   { "pwntester/octo.nvim", cmd = "Octo", dependencies = "nvim-web-devicons" },
   { "kdheepak/lazygit.nvim", cmd = "LazyGit" },

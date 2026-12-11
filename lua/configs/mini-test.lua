@@ -34,4 +34,4 @@ local default_cfg = {
   silent = false,
 }
 
-require("mini-test").setup(default_cfg)
+require("mini.test").setup(default_cfg)
