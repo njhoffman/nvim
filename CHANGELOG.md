@@ -7,6 +7,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.40.2] - 2026-12-11
+
+### Fixed
+
+- `:Trash` closes the buffer only once the file is in the trash, and says why when it is not.
+- The undo picker restores the text when a diff fails.
+- Previous and next in picker history work, and the history database stays within its limit.
+- Quickfix entries without a file no longer show the current file's name.
+- `ga` in oil and mini.files adds files to the CodeCompanion chat.
+- Neotest finds tests; zen-mode, dbee, kiwi, other.nvim and tiny-code-action use their settings.
+- `gor`, `<leader>rr`, `<leader>p[` and `<leader>p]` work again.
+- Resizing splits turns animations back on, `:TailStop` stops polling, and `:Beacon enable` works.
+
 ## [0.40.1] - 2026-12-11
 
 ### Fixed

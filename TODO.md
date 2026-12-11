@@ -448,10 +448,10 @@ confirm before fixing.
 - [ ] **`:GlyphEscape` can corrupt code.** (p2) [bug] (added 2026-12-11) `modules/glyph-guard/fixer.lua:22`
       takes `--` or `#` inside a string for a comment, and escapes inside `[[ ]]` where they do not work.
       `:GlyphEscapeQF` then saves every file in the current quickfix list without asking.
-- [ ] **Undo picker edits the live buffer.** (p2) [bug] (added 2026-12-11) `modules/undo/generate.lua` walks
+- [x] **Undo picker edits the live buffer.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:55) `modules/undo/generate.lua` walks
       history with `:undo` and has no restore on error, so a failure midway leaves old text. Replay in a scratch
       buffer, or always restore.
-- [ ] **`:Trash` reports success too early.** (p3) [bug] (added 2026-12-11) `core/commands/system.lua:45` wipes
+- [x] **`:Trash` reports success too early.** (p3) [bug] (added 2026-12-11) (done 2026-12-11 06:55) `core/commands/system.lua:45` wipes
       the buffer when `trash-put` starts, not when it succeeds. Check the exit code.
 - [ ] **Save backups are never pruned.** (p3) [chore] (added 2026-12-11) `core/autocommands/misc.lua:72` writes
       one per save and minute; `~/.local/share/nvim/backup` has 5,468 files (41 MB). Prune by age or count.
@@ -513,22 +513,21 @@ confirm before fixing.
       spec's `cmd`, since they do not exist before the first save.
 - [ ] **Debugging cannot start.** (p2) [bug] (added 2026-12-11) `plugins/dap.lua` has keys but the config
       defines no adapters or configurations. Add `configs/nvim-dap.lua` (Lua, Python) and call `utils.apply_configs`.
-- [ ] **Configs that never call setup.** (p2) [bug] (added 2026-12-11) `configs/neotest.lua` only returns its
-      adapters, so no tests are found; `configs/zen-mode.lua` never passes its options; codecompanion's `extensions/`
-      and `adapters/` are never loaded, so `:CodeCompanionHistory` does not exist; `configs/nvim-dbee.lua` sets up
-      only if a file that is missing exists.
-- [ ] **Kiwi ignores its wiki paths.** (p2) [bug] (added 2026-12-11) `configs/kiwi.lua:1` passes two tables
+- [ ] **CodeCompanion extensions are never loaded.** (p2) [bug] (added 2026-12-11) `extensions/` and `adapters/` in
+      `configs/codecompanion/` are dead, so `:CodeCompanionHistory` does not exist. Enabling history saves every chat
+      and asks the model for titles. Needs a decision.
+- [x] **Kiwi ignores its wiki paths.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:55) `configs/kiwi.lua:1` passes two tables
       where `setup` takes one list, so it uses `~/wiki`. The two names look swapped as well.
-- [ ] **tiny-code-action loses its config.** (p2) [bug] (added 2026-12-11) In `plugins/lsp.lua:30` the Telescope
+- [x] **tiny-code-action loses its config.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:55) In `plugins/lsp.lua:30` the Telescope
       and fzf-lua specs are list entries of the plugin instead of `dependencies`.
-- [ ] **`:Other` loses most of its mappings.** (p2) [bug] (added 2026-12-11) `configs/other.lua:272`: `unpack()`
+- [x] **`:Other` loses most of its mappings.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:55) `configs/other.lua:272`: `unpack()`
       in mid-table keeps one value. Use `vim.list_extend`.
-- [ ] **"Share with CodeCompanion" errors.** (p2) [bug] (added 2026-12-11) `ga` in `configs/oil.lua` and
+- [x] **"Share with CodeCompanion" errors.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:55) `ga` in `configs/oil.lua` and
       `configs/mini-files.lua` uses fields codecompanion has renamed. Share one helper, as `:CodeCompanionShare` does.
 - [ ] **Plugins broken by nvim-treesitter `main`.** (p2) [bug] (added 2026-12-11) FeMaco and nvim-js-actions
       require modules that branch no longer has; LunarVim/bigfile's treesitter feature does nothing, and
       snacks.bigfile is on too. Remove all three; otter.nvim covers FeMaco.
-- [ ] **Mappings to functions that no longer exist.** (p2) [bug] (added 2026-12-11) refactoring's `gor` and
+- [x] **Mappings to functions that no longer exist.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:55) refactoring's `gor` and
       `<leader>rr` (`configs/refactoring.lua:37,51`) and yanky's `<leader>p[` / `<leader>p]`
       (`configs/yanky.lua:109`).
 - [ ] **Markdown opens slowly.** (p2) [perf] (added 2026-12-11) The site's `queries/markdown/injections.scm` combines
@@ -554,7 +553,7 @@ confirm before fixing.
 
 ## 15. Own modules
 
-- [ ] **Timers and autocommands that never stop.** (p2) [bug] (added 2026-12-11)
+- [x] **Timers and autocommands that never stop.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:55)
       `modules/tmux/resize/resize.lua:33`: a 1 s timer keeps running and mini.animate stays off after resizing from a
       right or lower split. `modules/tail/commands.lua:78`: `:TailStop` errors first, so the 5 s timer runs on.
       `components/beacon.lua:402,538`: an error every 100 ms after `G` then `dap`; `:Beacon enable` fails.
@@ -564,10 +563,10 @@ confirm before fixing.
 - [ ] **gitops picker errors.** (p2) [bug] (added 2026-12-11) `search/show_custom_functions.lua:94` omits
       `opts`, so "Git branches" and "Search in content history" fail. `utils/git.lua:27-153` builds wrong or unquoted
       shell commands; use `vim.system` with argument lists.
-- [ ] **Quickfix list shows wrong names.** (p2) [bug] (added 2026-12-11)
+- [x] **Quickfix list shows wrong names.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:55)
       `modules/components/quickfix/init.lua:189` treats entries with no buffer (`:make`, `:cexpr`) as the current
       file.
-- [ ] **Picker history is empty.** (p2) [bug] (added 2026-12-11)
+- [x] **Picker history is empty.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:55)
       `telescope/_extensions/pickers_history/handler.lua:54` clears its list and never reloads it, so previous and
       next do nothing and the database grows.
 - [ ] **`:Stats` subcommands fail.** (p3) [bug] (added 2026-12-11) `modules/stats/`: keys `list`, `table` and
