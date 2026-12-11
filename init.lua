@@ -46,6 +46,7 @@ vim.defer_fn(function()
 
   vim.import("modules.sidebar").setup()
   vim.import("modules.format_cmdline").setup()
+  vim.import("modules.integrations").setup()
 
   vim.import("configs.smoothie").setup({
     implementation = "viml",
