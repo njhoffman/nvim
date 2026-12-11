@@ -27,10 +27,10 @@ removing it. Move removals to `~/.local/backup/nvim/`, keeping their repo paths 
 - [x] **Disabled plugin specs.** (p2) [chore] v0.21.0 removed 27 disabled specs and backed up their configs (spec text
       in `~/.local/backup/nvim/lua/plugins/removed-disabled-specs.lua`). Kept with a reason comment: lualine, windline,
       quicknote, markpan.
-- [ ] **Upstream defaults copies.** (p3) [docs] `*.defaults.lua` copies of upstream plugin defaults (avante, helpview,
+- [x] **Upstream defaults copies.** (p3) [docs] (done 2026-12-11 07:19) `*.defaults.lua` copies of upstream plugin defaults (avante, helpview,
       mini-diff, mini-files, mini-jump2d, mini-visits, neo-tree, nvim-colorizer, navbuddy, oil, yazi) are
       loaded by nothing. Move the ones worth keeping to `docs/reference/plugin-defaults/` and delete the rest.
-- [ ] **Committed scratch space.** (p3) [chore] `scratch/`: move it out of the repo or gitignore it
+- [x] **Committed scratch space.** (p3) [chore] (done 2026-12-11 07:19) `scratch/`: move it out of the repo or gitignore it
       (`lua/configs/tmp/` went to the backup in v0.21.0)
 - [ ] **Commented-out code blocks.** (p3) [refactor] v0.31.3 removed 355 blocks of 5+ lines (about 5,000 lines) that parse
       as Lua or are clearly code, outside vendored copies, `*.defaults.lua` and the in-progress `tracker` and `runner`;
@@ -180,7 +180,7 @@ implementing.
       `runner`, `sidebar`, `stats`, `tail`, `tracker`, `undo` and `format_cmdline`. Start with the ones loaded at startup
       (`runner`, `stats`, `tracker`, `tail`, `oldfiles`, `alt`, `sidebar`, `format_cmdline`); a load-and-setup spec per
       module catches most breakage from plugin or Neovim updates.
-- [ ] **Hardcoded home paths.** (p3) [chore] 22 files under `lua/` hardcode `/home/nicholas` (e.g. `tail/utils.lua`,
+- [x] **Hardcoded home paths.** (p3) [chore] (done 2026-12-11 07:19) 22 files under `lua/` hardcode `/home/nicholas` (e.g. `tail/utils.lua`,
       `configs/kiwi.lua`, `configs/copilot-lua.lua`, `project_nvim/root.lua`, the telescope fork `dir` in
       `plugins/main.lua`). Use `vim.env.HOME` / `vim.fn.expand("~")`; the old `~/.asdf/shims/node` path no longer
       exists.
@@ -276,7 +276,7 @@ implementing.
       dir of `lua/core/commands/help.lua` (`_name.txt` is its naming convention, not drafts).
 - [x] **Remove implemented or stale specs.** (p2) [docs] v0.22.0 moved `doc/specs/` to the backup; the open
       ExportColorscheme work is now in "Highlight exporters" (project 9).
-- [ ] **Duplicate help files.** (p3) [chore] `doc/helpfiles/` has near-copies whose tags differ: `_devhints-bash.txt` /
+- [x] **Duplicate help files.** (p3) [chore] (done 2026-12-11 07:19) `doc/helpfiles/` has near-copies whose tags differ: `_devhints-bash.txt` /
       `devhints-bash.txt`, `_lua-regex.txt` / `lua-regex.txt`, `_keybinds-checklist.txt` / `extended-keys.txt`, and
       `template.txt` (a filled-in `_template.txt`). `doc/ack-test.txt` duplicates `doc/helpfiles/ack-test.txt`, and
       `doc/mini-surround.txt` and `doc/noice.nvim.txt` are copies of the plugins' own help, so `doc/tags` defines
@@ -284,9 +284,15 @@ implementing.
 - [x] **Help export bugs.** (p3) [bug] (done 2026-12-11 07:09) `export_help_files` in `lua/core/commands/help.lua` checks `cfg.dir_help`, which
       doesn't exist (so it always calls mkdir), compares the full glob path to `'_template.txt'` (so the template is
       always exported), and runs `:helptags` once per file. Fix the checks and run `:helptags` once at the end.
-- [ ] **Fold sub-TODO files into this one.** (p2) [docs] `lua/configs/bars/TODO.md`, `lua/configs/vimade/TODO.md` and
+- [x] **Fold sub-TODO files into this one.** (p2) [docs] (done 2026-12-11 07:19) `lua/configs/bars/TODO.md`, `lua/configs/vimade/TODO.md` and
       `lua/histories/TODO.md` hold open work that `/todo` doesn't see. Move open items here, move design notes to
       `docs/`, and delete the files.
+- [ ] **Change histories: `:undo` and `:redo`.** (p3) [feature] (added 2026-12-11) `lua/histories/` does not handle
+      them. Configuration sketch: `docs/reference/histories-config.md`.
+- [ ] **Finish the vimade fade controller.** (p3) [feature] (added 2026-12-11) Plan and open questions:
+      `docs/reference/vimade-fade-plan.md`.
+- [ ] **Statusline with bars.nvim.** (p3) [feature] (added 2026-12-11) Replace the feline copy; plan:
+      `docs/reference/bars-statusline-plan.md`.
 - [x] **Triage TODO/FIXME comments.** (p2) [chore] v0.31.2: comments in own code moved to "Ideas from old code comments"
       below, stale ones deleted. What remains: comments from upstream in vendored copies (frecency, egrepify, undo,
       find_pickers, lsp_lines, structlog and others), linked `HACK` notes, and the ones inside dead code.
@@ -571,7 +577,7 @@ confirm before fixing.
       instead of the checkout, which blocks CI and worktrees.
 - [x] **A benchmark failure can abort a push.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:48) `benchmarks/bench.py:388-440`: a
       missing `lazy-lock.json`, missing cloc output or a dead Neovim raises errors that are not caught.
-- [ ] **Catch these bugs with tests.** (p2) [test] (added 2026-12-11) A spec that checks each `<cmd>` in
+- [x] **Catch these bugs with tests.** (p2) [test] (added 2026-12-11) (done 2026-12-11 07:19) A spec that checks each `<cmd>` in
       `core/keymaps.lua` names a real command; one that runs every gitops and `:Stats` entry; and a lint of plugin
       specs (`opts` with a config file, misplaced specs, configs that never call setup).
 - [x] **release.sh and coverage.sh recovery.** (p3) [bug] (added 2026-12-11) (done 2026-12-11 06:48) release.sh cannot resume if tagging
@@ -580,8 +586,11 @@ confirm before fixing.
       describe the old metrics.
 - [ ] **No README or LICENSE.** (p3) [docs] (added 2026-12-11) The repo is public and includes third-party code
       without its licenses. Add both, and a list of sources.
-- [ ] **luacheck cleanup.** (p3) [chore] (added 2026-12-11) About 1,200 warnings over own code (173 undefined
+- [x] **luacheck cleanup.** (p3) [chore] (added 2026-12-11) (done 2026-12-11 07:19) About 1,200 warnings over own code (173 undefined
       globals, many in the files above). Fix the undefined ones, then check them at release.
+- [ ] **Undefined globals in unloaded code.** (p3) [chore] (added 2026-12-11) What luacheck still finds:
+      `configs/chrome-remote/inspect.lua`, `configs/codecompanion/adapters/`, and the telescope `cmp` and `tester`
+      extensions. Nothing loads them; fix or remove each with its feature.
 - [ ] **Plugins use functions removed in Neovim 0.15.** (p2) [chore] (added 2026-12-11) `vim.F.if_nil` and the
       `vim.uri_from_*` names: hover.nvim, mcphub and telescope (`:checkhealth vim.deprecated` lists callers). Our own
       code is done. Update or replace those plugins.

@@ -7,6 +7,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.41.1] - 2026-12-11
+
+### Changed
+
+- `release.sh` refuses own Lua files that use undefined globals, and the smoke test fails on a key whose command does
+  not exist.
+- `<F17>` toggles the undo tree, `ghH` opens the hover inspection panel, `ght` the syntax tree, and `ghT` shows the
+  highlights under the cursor; their old commands were gone.
+
+### Fixed
+
+- Issues, pull requests and people complete in commit messages.
+- The `options` picker lists buffer options.
+- Paths no longer assume one home directory.
+
+### Removed
+
+- `<M-!>` and `<M-C-Y>`, whose plugins are not installed.
+- Unused copies of plugin defaults, duplicate help files, and the tracked `scratch/` files.
+
 ## [0.41.0] - 2026-12-11
 
 ### Added
