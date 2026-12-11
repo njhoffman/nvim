@@ -4,10 +4,8 @@ if not has_telescope then
 end
 
 local main = require("telescope._extensions.fences.main")
-local health = require("telescope._extensions.fences.health")
 return telescope.register_extension({
   exports = {
     fences = main.find,
-    health = health.check,
   },
 })

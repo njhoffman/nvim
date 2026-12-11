@@ -3,20 +3,11 @@ local finders = require("telescope.finders")
 local pickers = require("telescope.pickers")
 local make_entry = require("telescope.make_entry")
 local conf = require("telescope.config").values
-local global = require("core.global")
 
 local dotfiles_list = function(opts)
-  local dir = opts.path or require("core.global").home .. "/.config"
-  local list = {}
-  local p = io.popen("rg --files --hidden " .. dir)
-  for file in p:lines() do
-    table.insert(list, file)
-  end
-  local nvim_conf = io.popen("rg --files " .. global.home .. "/.config/nvim")
-  for file in nvim_conf:lines() do
-    table.insert(list, file)
-  end
-  return list
+  local dir = vim.fs.normalize(opts.path or "~/.config")
+  local result = vim.system({ "rg", "--files", "--hidden", dir }, { text = true }):wait()
+  return vim.split(result.stdout, "\n", { trimempty = true })
 end
 
 local dotfiles = function(opts)

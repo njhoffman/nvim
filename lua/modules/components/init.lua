@@ -5,7 +5,6 @@ return {
   init = function()
     -- WARN: do not include any plugins in this file, any require calls should be local
     require("modules.components.quickfix").setup()
-    require("modules.components.lsp_hover").setup()
     require("modules.components.diagnostics").setup()
     require("modules.components.beacon").setup()
     require("modules.components.term_sync").init()

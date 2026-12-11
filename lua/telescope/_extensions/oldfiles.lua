@@ -224,8 +224,8 @@ local oldfiles = function(user_opts)
           for lhs, rhs in pairs(mode_maps or {}) do
             map(mode, lhs, rhs)
           end
-          return true
         end
+        return true
       end,
     })
     :find()

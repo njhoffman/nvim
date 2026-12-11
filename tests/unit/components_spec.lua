@@ -272,25 +272,6 @@ describe("Components", function()
     end)
   end)
 
-  describe("lsp_hover", function()
-    local hover
-
-    before_each(function()
-      package.loaded["modules.components.lsp_hover"] = nil
-      hover = require("modules.components.lsp_hover")
-    end)
-
-    it("exports setup, hover, and config", function()
-      assert.are.equal("function", type(hover.setup))
-      assert.are.equal("function", type(hover.hover))
-      assert.is_not_nil(hover.config)
-    end)
-
-    it("has update_quad function", function()
-      assert.are.equal("function", type(hover.update_quad))
-    end)
-  end)
-
   describe("term_sync", function()
     it("module loads without error", function()
       package.loaded["modules.components.term_sync"] = nil

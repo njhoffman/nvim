@@ -5,7 +5,6 @@ local finders = require('telescope.finders')
 local pickers = require('telescope.pickers')
 local make_entry = require('telescope.make_entry')
 local conf = require('telescope.config').values
-local global = require('core.global')
 -- vim.tbl_flatten replacement: same list semantics (nil holes and dict-like tables are skipped)
 local function flatten(t)
   local result = {}
@@ -74,6 +73,7 @@ local regex_typescript = function(word)
 end
 
 local dumb_jump = function(opts)
+  opts = opts or {}
   local vimgrep_arguments = opts.vimgrep_arguments or conf.vimgrep_arguments
   local search_dirs = opts.search_dirs
   local word = opts.search or vim.fn.expand('<cword>')
