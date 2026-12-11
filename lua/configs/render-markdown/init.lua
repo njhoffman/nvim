@@ -289,6 +289,7 @@ local cfg = {
   },
   --   󰼎 󰎡 󰎢 󰎣     󰬺 󰎤 󰼏 󰎥 󰎦 󰲠 󰲡 󰬻 󰎧 󰼐 󰎨 󰎩 󰲢 󰲣 󰬼 󰎪 󰼑 󰎫 󰎬 󰲤 󰲥 󰬽 󰎭 󰼒 󰎲 󰎮 󰲦 󰲧 󰬾 󰎱 󰼓 󰎯 󰎰 󰲨 󰲩
   -- 󰬿 󰎳 󰼔 󰎴 󰎵 󰲪 󰲫 󰭀 󰎶 󰼕 󰎷 󰎸 󰲬 󰲭 󰭁 󰎹 󰼖 󰎺 󰎻 󰲮 󰲯 󰭂 󰎼 󰼗 󰎽 󰎾 󰲰 󰲱 󰿩 󰽽 󰿪 󰿫 󰽾 󰿬 󰿭 󰿮 󰎿 󰼘 󰏀 󰏁 󰲲 󰲳
+  custom_handlers = { markdown = require("modules.markdown.pending_item").handler },
   heading = {
     -- border = "thin", highlight = "RenderMarkdownCode", highlight_inline = "RenderMarkdownCodeInline", min_width = 30
     border_virtual = true, -- Always use virtual lines for heading borders instead of attempting to use empty lines
