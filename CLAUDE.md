@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-This is a heavily customized Neovim configuration written in Lua (~282k lines). It uses lazy.nvim for plugin management
+This is a heavily customized Neovim configuration written in Lua (about 145k lines). It uses lazy.nvim for plugin management
 with an extensive collection of plugins and custom modules.
 
 ## Git Configuration
@@ -227,7 +227,7 @@ Extensive git tooling:
 
 1. Create file in `lua/core/commands/{name}.lua`
 2. Define command with `vim.api.nvim_create_user_command()`
-3. Module is auto-loaded via init.lua → commands module
+3. Require it from `lua/core/commands/init.lua`; commands are not auto-loaded
 
 ### Adding a New Plugin
 
@@ -253,14 +253,13 @@ Hover lives in a local plugin checkout (`~/git/hover.nvim`, loaded with `dir =` 
 ## Performance Notes
 
 - Uses lazy loading extensively (via lazy.nvim `event`, `cmd`, `ft` options)
-- Some modules deferred with `vim.defer_fn()` in init.lua (100ms, 500ms delays)
+- Some modules deferred with `vim.defer_fn()` in init.lua (100 ms delay)
 - Profile with `NVIM_PROFILE=1 nvim` and `:Lazy profile`
 
 ## Special Files
 
 - **lazy-lock.json**: Plugin version lock file
 - **projector.json**: Project-specific settings (nvim-projector)
-- **scratch_config.json**: Scratch buffer configurations
 - **.stylua.toml**: Lua formatter config
 - **.luacheckrc**: Lua linter config
 - **selene.toml**: Alternative Lua linter config
