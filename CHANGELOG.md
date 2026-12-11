@@ -7,6 +7,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.39.4] - 2026-12-11
+
+### Removed
+
+- The Kotlin and Gradle language servers, which could not run without Java.
+
 ## [0.39.3] - 2026-12-11
 
 ### Removed

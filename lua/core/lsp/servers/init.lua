@@ -17,14 +17,12 @@ M.servers = {
   "eslint",
   "golangci_lint_ls",
   "gopls",
-  "gradle_ls",
   "graphql",
   "helm_ls",
   "html",
   "intelephense",
   "jsonls",
   "jqls",
-  "kotlin_language_server",
   "lua_ls",
   "marksman",
   "pylsp",
@@ -117,11 +115,6 @@ local function load_server_configs()
     }),
   })
 
-  vim.lsp.config("kotlin_language_server", {
-    cmd = { "kotlin-language-server" },
-    filetypes = { "kotlin" },
-  })
-
   vim.lsp.config("jqls", {})
 
   vim.lsp.config("sqls", {
@@ -180,7 +173,6 @@ local function load_server_configs()
   })
 
   vim.lsp.config("cmake", {})
-  vim.lsp.config("gradle_ls", {})
   vim.lsp.config("helm_ls", {})
   vim.lsp.config("intelephense", {})
   vim.lsp.config("groovyls", {})
