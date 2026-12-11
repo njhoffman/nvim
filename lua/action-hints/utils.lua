@@ -13,15 +13,22 @@ local function debounce(func, delay)
   end
 end
 
+local failed = {}
+
 local function throttle(func, delay, config, name)
   if state.timers[name] then
     return
   end
   state.timers[name] = vim.fn.timer_start(delay, function()
     -- local args = { ... }
-    pcall(vim.schedule_wrap(function()
-      func(config)
-    end))
+    vim.schedule(function()
+      local ok, err = pcall(func, config)
+      -- once per provider: this runs on every cursor move
+      if not ok and not failed[name] then
+        failed[name] = true
+        vim.notify("action-hints " .. tostring(name) .. ": " .. err, vim.log.levels.WARN)
+      end
+    end)
     vim.fn.timer_stop(state.timers[name])
     state.timers[name] = nil
   end)
