@@ -20,6 +20,7 @@ local setup = function(opts)
   state = vim.tbl_deep_extend("force", state, _stats)
 
   require("utils.lazy.helptags").setup()
+  require("utils.lazy.rtp").setup(lazypath)
 
   -- stylua: ignore
   require("lazy").setup("plugins", {

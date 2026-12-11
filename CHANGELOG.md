@@ -7,6 +7,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.39.1] - 2026-12-11
+
+### Changed
+
+- Neovim starts about 50 ms sooner: lazy.nvim no longer checks every runtime directory on disk each time a plugin loads.
+
 ## [0.39.0] - 2026-12-11
 
 ### Changed
