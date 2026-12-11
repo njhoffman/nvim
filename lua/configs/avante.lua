@@ -11,6 +11,8 @@ local cfg = {
   },
   behaviour = {
     auto_set_keymaps = false,
+    -- the default, true, runs shell commands and edits without asking
+    auto_approve_tool_permissions = false,
   },
 
   provider = "claude-code",

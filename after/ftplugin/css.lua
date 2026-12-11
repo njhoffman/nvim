@@ -11,12 +11,22 @@ end, { buffer = true, desc = ' Toggle !important', nowait = true })
 
 --------------------------------------------------------------------------------
 
--- CONFIG read project-specific config
--- HACK workaround for `opt.exrc` not working
+-- Project config: ./.nvim.lua, run once per session and only after vim.secure asks to trust it
 vim.defer_fn(function()
-  local configPath = (vim.uv.cwd() or '') .. '/.nvim.lua'
-  local projectConfigExists = vim.uv.fs_stat(configPath) ~= nil
-  if projectConfigExists then
-    vim.cmd.source(configPath)
+  local path = (vim.uv.cwd() or '') .. '/.nvim.lua'
+  vim.g.css_project_config = vim.g.css_project_config or {}
+  if vim.g.css_project_config[path] or not vim.uv.fs_stat(path) then
+    return
   end
+  vim.g.css_project_config = vim.tbl_extend('force', vim.g.css_project_config, { [path] = true })
+  local source = vim.secure.read(path)
+  if type(source) ~= 'string' then
+    return
+  end
+  local chunk, err = load(source, '@' .. path)
+  if not chunk then
+    vim.notify(err, vim.log.levels.ERROR)
+    return
+  end
+  chunk()
 end, 200)
