@@ -9,8 +9,8 @@ if vim.env.PROF then
   end
 end
 
--- Old top-level names of lib/ modules, still required by local plugins loaded with dir =:
--- ~/git/convey.nvim requires "mapper", ~/git/what-key.nvim requires "logger".
+-- Lets the local plugins (convey, hover, what-key) use this config's logger and mapper. They ask for
+-- them under these names and work without them.
 package.preload["logger"] = function()
   return require("lib.logger")
 end
