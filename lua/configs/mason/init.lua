@@ -21,4 +21,5 @@ local mason_settings = {
 
 -- mason-lspconfig is set up in core.lsp.servers: its setup enables servers, which needs nvim-lspconfig loaded.
 require("mason").setup(mason_settings)
+require("modules.mason_pins").setup()
 require("mason-tool-installer").setup(tool_settings)
