@@ -144,12 +144,9 @@ function M.setup(client, bufnr)
 
   -- Code actions
   if client.server_capabilities.codeActionProvider then
-    map(
-      "n",
-      "glc",
-      "<cmd>CodeActionMenu<cr>",
-      vim.tbl_extend("force", opts, { desc = "Code action menu" })
-    )
+    map("n", "glc", function()
+      require("tiny-code-action").code_action()
+    end, vim.tbl_extend("force", opts, { desc = "Code action menu" }))
     map(
       "n",
       "gla",

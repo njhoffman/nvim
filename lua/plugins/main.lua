@@ -534,7 +534,6 @@ call s:h('BufferScrollArrow',    s:base8,          s:bg_other,       'bold')
           "nvim-mini/mini.pick", -- for file_selector provider mini.pick
           "njhoffman/nvim-cmp", -- autocompletion for avante commands and mentions
           "ibhagwan/fzf-lua", -- for file_selector provider fzf
-          "stevearc/dressing.nvim", -- for input provider dressing
           "folke/snacks.nvim", -- for input provider snacks
           "nvim-tree/nvim-web-devicons", -- or echasnovski/mini.icons
           "zbirenbaum/copilot.lua", -- for providers='copilot'
@@ -804,7 +803,7 @@ call s:h('BufferScrollArrow',    s:base8,          s:bg_other,       'bold')
   -- Lazy
   {
     "2kabhishek/nerdy.nvim",
-    dependencies = { "stevearc/dressing.nvim", "nvim-telescope/telescope.nvim" },
+    dependencies = { "nvim-telescope/telescope.nvim" },
     -- Running the python scripts/generator.py command will automatically fetch new icons from source and update the icons.
     cmd = "Nerdy",
   },
@@ -850,7 +849,6 @@ call s:h('BufferScrollArrow',    s:base8,          s:bg_other,       'bold')
       "nvim-telescope/telescope-live-grep-args.nvim",
       "nvim-telescope/telescope-media-files.nvim",
       "nvim-telescope/telescope-node-modules.nvim",
-      "nvim-telescope/telescope-rg.nvim",
       "nvim-telescope/telescope-symbols.nvim",
       "nvim-telescope/telescope-ui-select.nvim",
       "nvim-telescope/telescope-z.nvim",
@@ -873,7 +871,7 @@ call s:h('BufferScrollArrow',    s:base8,          s:bg_other,       'bold')
       -- },
       {
         "prochri/telescope-all-recent.nvim",
-        dependencies = { "kkharji/sqlite.lua", "telescope-ui-select.nvim", "dressing.nvim" },
+        dependencies = { "kkharji/sqlite.lua", "telescope-ui-select.nvim" },
       },
       { "chip/telescope-code-fence.nvim", build = "luarocks --local install lunamark" },
       { "danielfalk/smart-open.nvim", dependencies = { "kkharji/sqlite.lua" } },
@@ -1277,34 +1275,30 @@ call s:h('BufferScrollArrow',    s:base8,          s:bg_other,       'bold')
   --   opts = {}
   -- },
   {
-    "tools-life/taskwiki",
-    cmd = { "TW", "TWSync" },
-    build = "pip3 install --upgrade git+git://github.com/tbabej/tasklib@develop",
-    dependencies = {
-      {
-        "vimwiki/vimwiki",
-        branch = "dev",
-        init = function()
-          vim.g.vimwiki_filetypes = { "vimwiki", "markdown", "pandoc" }
-          vim.g.vimwiki_global_ext = 0
-          vim.g.vimwiki_key_mappings = { all_maps = 0 }
-          -- vim.cmd([[let g:vimwiki_key_mappings = { 'all_maps': 0, }]])
-        end,
-      },
-      "powerman/vim-plugin-AnsiEsc",
-      "farseer90718/vim-taskwarrior",
-      "preservim/tagbar",
+    "vimwiki/vimwiki",
+    branch = "dev",
+    cmd = {
+      "VimwikiIndex",
+      "VimwikiTabIndex",
+      "VimwikiDiaryIndex",
+      "VimwikiMakeDiaryNote",
+      "VimwikiTabMakeDiaryNote",
+      "VimwikiMakeYesterdayDiaryNote",
+      "VimwikiMakeTomorrowDiaryNote",
     },
-  },
-  -- https://www.reddit.com/r/neovim/comments/1awiy1t/neovim_timetracking_system_using_timewarrior/
-  {
-    "mthbernardes/codeexplain.nvim",
-    cmd = "CodeExplain",
-    build = function()
-      -- pip install -r langchain==0.0.177 llama-cpp-python==0.1.48 Pygments==2.15.1 pynvim==0.4.3
-      vim.cmd([[silent UpdateRemotePlugins]])
+    init = function()
+      vim.g.vimwiki_filetypes = { "vimwiki", "markdown", "pandoc" }
+      vim.g.vimwiki_global_ext = 0
+      vim.g.vimwiki_key_mappings = { all_maps = 0 }
     end,
   },
+  {
+    "farseer90718/vim-taskwarrior",
+    cmd = "TW",
+    dependencies = { "powerman/vim-plugin-AnsiEsc" },
+  },
+  { "preservim/tagbar", cmd = { "Tagbar", "TagbarToggle", "TagbarOpen" } },
+  -- https://www.reddit.com/r/neovim/comments/1awiy1t/neovim_timetracking_system_using_timewarrior/
   -- https://github.com/wylie102/duckdb.yazi
   {
     "kndndrj/nvim-dbee",

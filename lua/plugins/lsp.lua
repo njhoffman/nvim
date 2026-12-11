@@ -18,7 +18,6 @@ local plugins = {
       "williamboman/mason.nvim",
       "williamboman/mason-lspconfig.nvim",
       "WhoIsSethDaniel/mason-tool-installer.nvim",
-      "weilbith/nvim-code-action-menu",
       {
         "adoyle-h/lsp-toggle.nvim",
         config = function()
@@ -28,7 +27,6 @@ local plugins = {
           })
         end,
       },
-      { "weilbith/nvim-code-action-menu" },
       "aznhe21/actions-preview.nvim",
       { "artemave/workspace-diagnostics.nvim" },
       "b0o/schemastore.nvim", -- for jsonls
@@ -56,7 +54,6 @@ local plugins = {
         },
       },
       "nanotee/sqls.nvim",
-      "tami5/lspsaga.nvim",
       {
         "Exafunction/windsurf.nvim",
         event = "BufEnter",
@@ -67,11 +64,6 @@ local plugins = {
       "dnlhc/glance.nvim",
       { "folke/lazydev.nvim", ft = "lua" },
       { "Bilal2453/luvit-meta", lazy = true }, -- optional `vim.uv` typings
-      {
-        "folke/lsp-colors.nvim",
-        opts = { Error = "#db4b4b", Warn = "#e0af68", Info = "#0db9d7", Hint = "#10B981" },
-      },
-      { "jbyuki/ntangle-lsp.nvim", dependencies = { "jbyuki/ntangle-ts.nvim" } },
     },
     config = function()
       require("core.lsp") -- New single entry point
