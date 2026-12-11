@@ -159,9 +159,9 @@ describe("QuickClose", function()
   describe("count_listed_buffers function (syntax fix test)", function()
     it("correctly counts listed buffers with multiple buffers", function()
       -- Create multiple buffers (some listed, some not)
-      local buf1 = vim.api.nvim_create_buf(true, false)  -- listed
-      local buf2 = vim.api.nvim_create_buf(true, false)  -- listed
-      local buf3 = vim.api.nvim_create_buf(false, true)  -- not listed (scratch)
+      local buf1 = vim.api.nvim_create_buf(true, false) -- listed
+      local buf2 = vim.api.nvim_create_buf(true, false) -- listed
+      local buf3 = vim.api.nvim_create_buf(false, true) -- not listed (scratch)
 
       -- Count listed buffers manually
       local expected_count = 0
@@ -265,7 +265,10 @@ describe("QuickClose", function()
 
       -- Should have a valid buffer (either new one or Alpha)
       local new_buf = vim.api.nvim_get_current_buf()
-      assert.is_true(vim.api.nvim_buf_is_valid(new_buf), "Should have a valid buffer after QuickClose")
+      assert.is_true(
+        vim.api.nvim_buf_is_valid(new_buf),
+        "Should have a valid buffer after QuickClose"
+      )
     end)
   end)
 

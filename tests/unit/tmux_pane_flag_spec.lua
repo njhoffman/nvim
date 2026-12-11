@@ -24,8 +24,14 @@ describe("tmux.pane_flag", function()
   end)
 
   it("builds set and unset commands for the pane", function()
-    assert.same({ "tmux", "set-option", "-p", "-t", "%7", "@pane-is-vim", "1" }, pane_flag.command("%7", true))
-    assert.same({ "tmux", "set-option", "-p", "-u", "-t", "%7", "@pane-is-vim" }, pane_flag.command("%7", false))
+    assert.same(
+      { "tmux", "set-option", "-p", "-t", "%7", "@pane-is-vim", "1" },
+      pane_flag.command("%7", true)
+    )
+    assert.same(
+      { "tmux", "set-option", "-p", "-u", "-t", "%7", "@pane-is-vim" },
+      pane_flag.command("%7", false)
+    )
   end)
 
   it("sets the flag on VimEnter", function()

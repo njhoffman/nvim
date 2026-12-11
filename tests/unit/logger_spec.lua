@@ -123,7 +123,16 @@ describe("Logger", function()
       local dbg = require("lib.logger.debug")
       -- Some of these may be callable tables rather than raw functions, so
       -- just check they are non-nil and callable (via pcall with no args).
-      for _, name in ipairs({ "log", "inspect", "dump", "traceback", "namespaces", "buf", "dbg", "timer" }) do
+      for _, name in ipairs({
+        "log",
+        "inspect",
+        "dump",
+        "traceback",
+        "namespaces",
+        "buf",
+        "dbg",
+        "timer",
+      }) do
         assert.is_not_nil(dbg[name], "lib.logger.debug." .. name .. " should exist")
       end
     end)

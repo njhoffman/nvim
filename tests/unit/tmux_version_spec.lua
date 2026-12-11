@@ -83,7 +83,10 @@ describe("tmux.version", function()
     end)
 
     it("returns error when version field is not a number", function()
-      local result = compare.with({ major = "3", minor = 2, patch = 0 }, { major = 3, minor = 2, patch = 0 })
+      local result = compare.with(
+        { major = "3", minor = 2, patch = 0 },
+        { major = 3, minor = 2, patch = 0 }
+      )
       assert.is_not_nil(result.error)
     end)
   end)

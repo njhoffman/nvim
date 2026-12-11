@@ -47,15 +47,12 @@ describe("md_prose", function()
     })
     vim.api.nvim_win_set_cursor(0, { 1, 0 })
     md.join()
-    assert.are.same(
-      {
-        "Some paragraph text that wraps at forty",
-        "columns and has more words after it ok",
-        "",
-        "next",
-      },
-      get()
-    )
+    assert.are.same({
+      "Some paragraph text that wraps at forty",
+      "columns and has more words after it ok",
+      "",
+      "next",
+    }, get())
     assert.are.same({ 1, 30 }, vim.api.nvim_win_get_cursor(0))
   end)
 

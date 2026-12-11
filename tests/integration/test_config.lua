@@ -97,7 +97,11 @@ T["keymaps"]["can set and execute keymap"] = function()
   end, { buffer = true })
 
   -- Execute the keymap
-  vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<leader>test", true, false, true), "x", false)
+  vim.api.nvim_feedkeys(
+    vim.api.nvim_replace_termcodes("<leader>test", true, false, true),
+    "x",
+    false
+  )
 
   vim.wait(100, function()
     return executed

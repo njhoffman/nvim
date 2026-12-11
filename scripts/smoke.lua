@@ -41,7 +41,11 @@ end
 
 local orig_deprecate = vim.deprecate
 vim.deprecate = function(name, alternative, version, plugin, backtrace)
-  record("deprecated", ("%s -> %s (removal %s, %s)"):format(name, alternative or "-", version or "?", plugin or "Nvim"), caller())
+  record(
+    "deprecated",
+    ("%s -> %s (removal %s, %s)"):format(name, alternative or "-", version or "?", plugin or "Nvim"),
+    caller()
+  )
   return orig_deprecate(name, alternative, version, plugin, backtrace)
 end
 
@@ -186,7 +190,11 @@ vim.api.nvim_create_autocmd("VimEnter", {
       local state = require("import.commands.state")
       for path in pairs(state.status.failures) do
         local info = state.status.info[path] or {}
-        record("error", ("vim.import(%q) failed: %s"):format(path, tostring(info.import_message)), "")
+        record(
+          "error",
+          ("vim.import(%q) failed: %s"):format(path, tostring(info.import_message)),
+          ""
+        )
       end
     end)
 
@@ -198,7 +206,11 @@ vim.api.nvim_create_autocmd("VimEnter", {
         for _, map in ipairs(vim.api.nvim_get_keymap(mode)) do
           local cmd = (map.rhs or ""):match("^<[Cc][Mm][Dd]>([^|<]*)")
           if cmd and not pcall(vim.api.nvim_parse_cmd, cmd, {}) then
-            record("error", ("key %s (%s) runs an unknown command: %s"):format(map.lhs, mode, cmd), "")
+            record(
+              "error",
+              ("key %s (%s) runs an unknown command: %s"):format(map.lhs, mode, cmd),
+              ""
+            )
           end
         end
       end

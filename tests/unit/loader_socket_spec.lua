@@ -11,16 +11,26 @@ describe("loader/socket", function()
 
   describe("get_prefix", function()
     it("returns nil when tmux is not active", function()
-      local mock_tmux = { is_active = function() return false end }
+      local mock_tmux = {
+        is_active = function()
+          return false
+        end,
+      }
       local config = { remote = { attach_on = "tmux_window" } }
       assert.is_nil(socket.get_prefix(config, mock_tmux))
     end)
 
     it("builds prefix with session and window for tmux_window mode", function()
       local mock_tmux = {
-        is_active = function() return true end,
-        session_id = function() return "0" end,
-        window_id = function() return "@2" end,
+        is_active = function()
+          return true
+        end,
+        session_id = function()
+          return "0"
+        end,
+        window_id = function()
+          return "@2"
+        end,
       }
       local config = { remote = { attach_on = "tmux_window" } }
       assert.are.equal("nvim_0_@2", socket.get_prefix(config, mock_tmux))
@@ -28,9 +38,15 @@ describe("loader/socket", function()
 
     it("builds prefix with session only for tmux_session mode", function()
       local mock_tmux = {
-        is_active = function() return true end,
-        session_id = function() return "3" end,
-        window_id = function() return "@1" end,
+        is_active = function()
+          return true
+        end,
+        session_id = function()
+          return "3"
+        end,
+        window_id = function()
+          return "@1"
+        end,
       }
       local config = { remote = { attach_on = "tmux_session" } }
       assert.are.equal("nvim_3", socket.get_prefix(config, mock_tmux))
@@ -38,8 +54,12 @@ describe("loader/socket", function()
 
     it("uses listen_address when set", function()
       local mock_tmux = {
-        is_active = function() return true end,
-        session_id = function() return "0" end,
+        is_active = function()
+          return true
+        end,
+        session_id = function()
+          return "0"
+        end,
       }
       local config = { remote = { attach_on = "tmux_window", listen_address = "/tmp/custom_addr" } }
       assert.are.equal("custom_addr", socket.get_prefix(config, mock_tmux))

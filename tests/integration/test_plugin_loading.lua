@@ -2,7 +2,9 @@
 
 local new_set = MiniTest.new_set
 local expect = MiniTest.expect
-local root = vim.fs.dirname(vim.fs.dirname(vim.fs.dirname(vim.fs.abspath(debug.getinfo(1, "S").source:sub(2)))))
+local root = vim.fs.dirname(
+  vim.fs.dirname(vim.fs.dirname(vim.fs.abspath(debug.getinfo(1, "S").source:sub(2))))
+)
 
 local T = new_set()
 

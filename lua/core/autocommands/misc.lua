@@ -8,7 +8,9 @@ local XREMAP_MARK = "\226\128\139"
 local set_window_title = function()
   local path = vim.split(vim.fn.getcwd(), "/", {})
   local mark = os.getenv("TMUX") and "" or XREMAP_MARK
-  vim.opt.titlestring = [[%{v:progname}: ]] .. vim.fn.join({ path[#path - 1], path[#path] }, "/") .. mark
+  vim.opt.titlestring = [[%{v:progname}: ]]
+    .. vim.fn.join({ path[#path - 1], path[#path] }, "/")
+    .. mark
   vim.opt.title = true
 end
 

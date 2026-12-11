@@ -7,7 +7,7 @@ describe("System Commands", function()
   before_each(function()
     system = require("core.commands.system")
     -- Clear the + register before each test
-    vim.fn.setreg('+', '')
+    vim.fn.setreg("+", "")
   end)
 
   describe("Module structure", function()
@@ -28,7 +28,7 @@ describe("System Commands", function()
 
       system.yank_path()
 
-      local yanked = vim.fn.getreg('+')
+      local yanked = vim.fn.getreg("+")
       assert.are.equal(test_file, yanked)
 
       -- Cleanup
@@ -41,7 +41,7 @@ describe("System Commands", function()
 
       system.yank_path()
 
-      local yanked = vim.fn.getreg('+')
+      local yanked = vim.fn.getreg("+")
       -- Should yank current working directory since no file
       assert.is_not_nil(yanked)
 
@@ -51,16 +51,16 @@ describe("System Commands", function()
 
     it("replaces HOME with tilde in notifications", function()
       -- This test checks that the display path uses ~ for HOME
-      local home = vim.fn.getenv('HOME')
-      if home and home ~= '' then
-        local test_file = home .. '/test.txt'
+      local home = vim.fn.getenv("HOME")
+      if home and home ~= "" then
+        local test_file = home .. "/test.txt"
         vim.cmd("edit " .. test_file)
 
         -- The notification should contain ~ instead of full HOME path
         system.yank_path()
 
         -- The register should contain full path
-        local yanked = vim.fn.getreg('+')
+        local yanked = vim.fn.getreg("+")
         assert.are.equal(test_file, yanked)
 
         vim.cmd("bwipeout!")
@@ -74,7 +74,7 @@ describe("System Commands", function()
 
       system.yank_cwd()
 
-      local yanked = vim.fn.getreg('+')
+      local yanked = vim.fn.getreg("+")
       assert.is_not_nil(yanked)
       assert.is_true(#yanked > 0)
       -- Should be cwd or project root
@@ -86,18 +86,18 @@ describe("System Commands", function()
       local ok = pcall(system.yank_cwd)
       assert.is_true(ok)
 
-      local yanked = vim.fn.getreg('+')
+      local yanked = vim.fn.getreg("+")
       assert.is_not_nil(yanked)
       assert.is_true(#yanked > 0)
     end)
 
     it("falls back to getcwd when project_nvim unavailable", function()
       -- Mock project_nvim as unavailable
-      package.loaded['project_nvim'] = nil
+      package.loaded["project_nvim"] = nil
 
       system.yank_cwd()
 
-      local yanked = vim.fn.getreg('+')
+      local yanked = vim.fn.getreg("+")
       local cwd = vim.fn.getcwd()
 
       assert.are.equal(cwd, yanked)
@@ -138,30 +138,30 @@ describe("System Commands", function()
 
   describe("Edge cases", function()
     it("handles empty HOME environment variable", function()
-      local original_home = vim.fn.getenv('HOME')
+      local original_home = vim.fn.getenv("HOME")
 
       -- Temporarily clear HOME
-      vim.fn.setenv('HOME', '')
+      vim.fn.setenv("HOME", "")
 
-      local test_file = '/tmp/test.txt'
+      local test_file = "/tmp/test.txt"
       vim.cmd("edit " .. test_file)
 
       local ok = pcall(system.yank_path)
       assert.is_true(ok)
 
       -- Restore HOME
-      vim.fn.setenv('HOME', original_home)
+      vim.fn.setenv("HOME", original_home)
 
       vim.cmd("bwipeout!")
     end)
 
     it("handles special characters in file paths", function()
-      local test_file = '/tmp/test with spaces & special.txt'
+      local test_file = "/tmp/test with spaces & special.txt"
       vim.cmd("edit " .. vim.fn.fnameescape(test_file))
 
       system.yank_path()
 
-      local yanked = vim.fn.getreg('+')
+      local yanked = vim.fn.getreg("+")
       assert.are.equal(test_file, yanked)
 
       vim.cmd("bwipeout!")
@@ -174,13 +174,13 @@ describe("System Commands", function()
       vim.cmd("edit " .. test_file)
 
       -- Clear all registers
-      vim.fn.setreg('+', '')
-      vim.fn.setreg('"', '')
+      vim.fn.setreg("+", "")
+      vim.fn.setreg('"', "")
 
       system.yank_path()
 
       -- Check + register specifically
-      local plus_reg = vim.fn.getreg('+')
+      local plus_reg = vim.fn.getreg("+")
       assert.are.equal(test_file, plus_reg)
 
       vim.cmd("bwipeout!")

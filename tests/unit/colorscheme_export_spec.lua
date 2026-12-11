@@ -11,7 +11,10 @@ describe("ColorschemeExport", function()
   after_each(function()
     -- Clean up any test buffers
     for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
-      if vim.api.nvim_buf_is_valid(bufnr) and vim.api.nvim_get_option_value("buftype", { buf = bufnr }) == "nofile" then
+      if
+        vim.api.nvim_buf_is_valid(bufnr)
+        and vim.api.nvim_get_option_value("buftype", { buf = bufnr }) == "nofile"
+      then
         pcall(vim.api.nvim_buf_delete, bufnr, { force = true })
       end
     end
@@ -242,7 +245,8 @@ describe("ColorschemeExport", function()
     end)
 
     it("handles special characters in theme name", function()
-      local ok, result = pcall(colorscheme_export.generate_tmtheme, "theme-with-dashes_and_underscores")
+      local ok, result =
+        pcall(colorscheme_export.generate_tmtheme, "theme-with-dashes_and_underscores")
       assert.is_true(ok)
       assert.is_not_nil(result)
     end)

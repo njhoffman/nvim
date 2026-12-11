@@ -260,21 +260,26 @@ describe("Bars Statusline", function()
     it("creates expected highlight groups", function()
       highlights.setup()
       local groups = {
-        "BarsSL_ModeNormal", "BarsSL_ModeInsert", "BarsSL_ModeVisual",
-        "BarsSL_Project", "BarsSL_FileInfo", "BarsSL_GitBranch",
-        "BarsSL_ScrollBar", "BarsSL_LinePct",
+        "BarsSL_ModeNormal",
+        "BarsSL_ModeInsert",
+        "BarsSL_ModeVisual",
+        "BarsSL_Project",
+        "BarsSL_FileInfo",
+        "BarsSL_GitBranch",
+        "BarsSL_ScrollBar",
+        "BarsSL_LinePct",
         -- Bubble theme
-        "BarsSL_BubbleBuf", "BarsSL_BubbleGit",
+        "BarsSL_BubbleBuf",
+        "BarsSL_BubbleGit",
         -- Rainbow theme
-        "BarsSL_RainbowMode", "BarsSL_RainbowGit",
+        "BarsSL_RainbowMode",
+        "BarsSL_RainbowGit",
         -- Pure theme
-        "BarsSL_PureMode", "BarsSL_PurePath",
+        "BarsSL_PureMode",
+        "BarsSL_PurePath",
       }
       for _, group in ipairs(groups) do
-        assert.is_true(
-          vim.fn.hlexists(group) == 1,
-          "Highlight group " .. group .. " should exist"
-        )
+        assert.is_true(vim.fn.hlexists(group) == 1, "Highlight group " .. group .. " should exist")
       end
     end)
   end)
@@ -311,10 +316,7 @@ describe("Bars Statusline", function()
     it("all default components have valid kind field", function()
       for _, component in ipairs(sl_config.default.components) do
         assert.is_not_nil(component.kind, "Component missing kind field")
-        assert.is_truthy(
-          type(component.kind) == "string",
-          "Component kind must be a string"
-        )
+        assert.is_truthy(type(component.kind) == "string", "Component kind must be a string")
       end
     end)
 
@@ -335,10 +337,7 @@ describe("Bars Statusline", function()
       local styles = { "minimal", "stealth", "bubble", "rainbow", "pure" }
       for _, name in ipairs(styles) do
         for i, component in ipairs(sl_config[name].components) do
-          assert.is_not_nil(
-            component.kind,
-            name .. " component " .. i .. " missing kind field"
-          )
+          assert.is_not_nil(component.kind, name .. " component " .. i .. " missing kind field")
         end
       end
     end)
@@ -356,10 +355,7 @@ describe("Bars Statusline", function()
       assert.are.equal(7, #themes.available)
       local expected = { "slashed", "minimal", "stealth", "bubble", "rainbow", "pure", "feline" }
       for _, name in ipairs(expected) do
-        assert.is_truthy(
-          vim.tbl_contains(themes.available, name),
-          "Missing theme: " .. name
-        )
+        assert.is_truthy(vim.tbl_contains(themes.available, name), "Missing theme: " .. name)
       end
     end)
 

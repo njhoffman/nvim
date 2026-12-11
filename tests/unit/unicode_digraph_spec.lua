@@ -43,7 +43,10 @@ describe("unicode.digraph", function()
       if test_dec then
         local result = digraph.get_chars(test_dec)
         if result ~= "" then
-          assert.is_true(result:match("^%(.*%)$") ~= nil, "Expected parens around digraph chars: " .. result)
+          assert.is_true(
+            result:match("^%(.*%)$") ~= nil,
+            "Expected parens around digraph chars: " .. result
+          )
         end
       end
     end)

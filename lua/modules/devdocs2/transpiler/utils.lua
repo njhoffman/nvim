@@ -2,14 +2,14 @@
 
 local normalize_html = function(str)
   local symbol_map = {
-    ['&lt;'] = '<',
-    ['&gt;'] = '>',
-    ['&amp;'] = '&',
-    ['&quot;'] = '"',
-    ['&apos;'] = "'",
-    ['&nbsp;'] = ' ',
-    ['&copy;'] = '©',
-    ['&ndash;'] = '–',
+    ["&lt;"] = "<",
+    ["&gt;"] = ">",
+    ["&amp;"] = "&",
+    ["&quot;"] = '"',
+    ["&apos;"] = "'",
+    ["&nbsp;"] = " ",
+    ["&copy;"] = "©",
+    ["&ndash;"] = "–",
   }
 
   for key, value in pairs(symbol_map) do
@@ -71,42 +71,42 @@ local tag_mappings = {
 }
 
 local inline_tags = {
-  'span',
-  'a',
-  'strong',
-  'em',
-  'abbr',
-  'code',
-  'tt',
-  'i',
-  's',
-  'b',
-  'sub',
-  'sup',
-  'mark',
-  'small',
-  'var',
-  'kbd',
+  "span",
+  "a",
+  "strong",
+  "em",
+  "abbr",
+  "code",
+  "tt",
+  "i",
+  "s",
+  "b",
+  "sub",
+  "sup",
+  "mark",
+  "small",
+  "var",
+  "kbd",
 }
 
 local skipable_tags = {
-  'input',
-  'use',
-  'svg',
-  'button',
+  "input",
+  "use",
+  "svg",
+  "button",
   -- exceptions, (parent) table -> child
-  'tr',
-  'td',
-  'th',
-  'thead',
-  'tbody',
+  "tr",
+  "td",
+  "th",
+  "thead",
+  "tbody",
 }
 
 local monospace_tags = {
-  'code',
-  'tt',
-  'samp',
-  'kbd',
+  "code",
+  "tt",
+  "samp",
+  "kbd",
 }
 
 local is_inline_tag = function(tag_name)

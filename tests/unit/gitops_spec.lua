@@ -91,7 +91,12 @@ describe("gitops git utils", function()
 
   it("mappings expose the entry mappings and the builder", function()
     local mappings = require("modules.gitops.mappings")
-    for _, name in ipairs({ "build_mappings", "omnimap", "checkout_reflog_entry", "show_entire_commit" }) do
+    for _, name in ipairs({
+      "build_mappings",
+      "omnimap",
+      "checkout_reflog_entry",
+      "show_entire_commit",
+    }) do
       assert.is_function(mappings[name])
     end
     assert.is_function(mappings.open_diff_view_current_file_selected_commit)

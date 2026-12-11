@@ -24,7 +24,7 @@ describe("glyph_guard.escape", function()
 
   it("wraps shell replacements with the finding's quote", function()
     local repl, warn = escape.replacement({ cp = 0xE0B0, quote = '"' }, "shell")
-    assert.are.equal('"$\'\\uE0B0\'"', repl)
+    assert.are.equal("\"$'\\uE0B0'\"", repl)
     assert.is_false(warn)
   end)
 
