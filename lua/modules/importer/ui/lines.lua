@@ -1,17 +1,3 @@
--- local lines_width = function(lines)
---   return math.max(math.max(unpack(vim.tbl_map(
---     function(line) return vim.fn.strchars(string.gsub(line, '^%s+', ''))
---   end, lines))))
--- end
--- local lines_width = function(data, user_cb)
---   local count_c = function(line)
---     return vim.fn.strchars(string.gsub(user_cb(line), '^%s+', ''))
---   end
---   return math.max(math.max(unpack(
---     vim.tbl_map(count_c, data)
---   )))
--- end
-
 local get_widths = function(part_lines)
   local widths = {}
   for _, line in ipairs(part_lines) do

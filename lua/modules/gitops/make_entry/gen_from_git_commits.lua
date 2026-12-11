@@ -163,11 +163,6 @@ local function gen_from_git_commits(opts, stats)
     },
   })
 
-  -- if not timing.first_entry then
-  --   ---@diagnostic disable-next-line: missing-parameter
-  --   timing.first_entry = vim.fn.reltimestr(vim.fn.reltime(timing.total))
-  -- end
-  --
   local make_display = function(entry)
     -- strings.align_str(entry.hash, widths.name, true),
 
