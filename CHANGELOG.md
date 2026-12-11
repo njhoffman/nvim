@@ -7,6 +7,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.46.0] - 2026-12-11
+
+### Added
+
+- A README with the sources of third-party code, and an MIT license.
+- GitHub runs the tests on every push to `main`.
+
+### Changed
+
+- Save backups older than 90 days are deleted at startup.
+- Telescope's fzf sorter and helpgrep come from their plugins instead of local copies.
+
+### Fixed
+
+- Trashing a file without `trash-put` installed says so instead of failing with an error.
+
 ## [0.45.1] - 2026-12-11
 
 ### Changed

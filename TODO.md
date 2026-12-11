@@ -58,7 +58,16 @@ removing it. Move removals to `~/.local/backup/nvim/`, keeping their repo paths 
       `telescope`, `yanky`, `frecency`, `file_history`, `import`, `helpview`, `nerdy`, `reactive`, `baleia`, `bars`,
       `lazy`, `u`, `utils` (collides with `text-case.nvim`). Options for each: upstream the change, use a fork in the
       spec (as done for telescope and hover.nvim), or rename the local module. The vendored `plenary` copy went to the
-      backup in v0.23.0.
+      backup in v0.23.0. v0.46.0 removed the copies that matched their plugin (`fzf_lib`, the `helpgrep` extension).
+      Compared 2026-12-11, the rest, all different from the plugin:
+      - Nothing here calls them, safe to remove: `import` (hides the module `:Telescope import` needs, so that command
+        fails), `frecency` (2023 code that `:Telescope frecency` runs instead of the plugin's; only
+        `_extensions/frecency_new.lua` names it), `u`.
+      - In use with local changes: `nvim-web-devicons`, `yanky`, `file_history`, `telescope-helpgrep`,
+        `treesitter-matchup`, `lazy` (help and view keys), `mini/surround`, `nerdy`, and the Telescope extensions `fzf`,
+        `file_history`, `notify`, `what-key`.
+      - Not shadowing anything: `bars`, `reactive`, `helpview`, `utils` and the other Telescope extensions only share a
+        folder name.
 - [x] **Standard layout for `lua/`.** (p2) [refactor] 83 top-level `lua/` entries. Group them along common Neovim config
       practice: `lua/core/` (globals, options, keymaps, commands, autocommands), `lua/plugins/` (specs), `lua/configs/`
       (plugin config), `lua/modules/` (own plugins-in-progress such as runner, stats, tracker, watcher, tail, unicode,
@@ -109,9 +118,10 @@ implementing.
 
 - [x] **Track `lazy-lock.json`.** (p1) [chore] Tracked from v0.16.1 so each tag pinned its plugin versions; v0.37.0
       stopped tracking it again (gitignored). Tags from v0.37.0 on no longer pin plugin versions.
-- [ ] **CI.** (p2) [chore] Add a GitHub Actions workflow that runs `scripts/run_tests.sh all` and `stylua --check` on
+- [x] **CI.** (p2) [chore] (done 2026-12-11 08:53) Add a GitHub Actions workflow that runs `scripts/run_tests.sh all` and `stylua --check` on
       push and tags, with a pinned nvim nightly so upstream breakage like the `nvim_get_commands()` change shows up as a
-      CI failure instead of a local surprise.
+      CI failure instead of a local surprise. Runs the tests on pushes to main with Neovim 0.13.0, in
+      `.github/workflows/tests.yml`. No StyLua check: 238 differences and 16 files it can't parse, mostly third-party.
 - [x] **Faster coverage.** (p3) [perf] (done 2026-12-11 07:41) Spec files run in parallel since v0.20.0 (unit coverage run 14 min -> 4.6 min),
       so the wall time is now the slowest spec under the pure-Lua hook: `unicode_search_spec` (263 s) and
       `deprecated_api_spec` (250 s); the next is 16 s. `deprecated_api_spec` scans files as text and covers nothing in
@@ -421,53 +431,6 @@ drop what no longer is.
 - [x] **jdtls cannot run or update.** (p3) [chore] (added 2026-12-11 05:17) (done 2026-12-11 05:18) Java is not installed, and
       Mason's download of 1.64.0 is a 404. Removed in v0.39.3.
 
-## 12. Data loss and safety
-
-Found in the repo scan of 2026-12-11, like projects 13-16. Found by reading the code unless an item says it was run;
-confirm before fixing.
-
-- [x] **Saving .jsonc and .json5 deletes comments.** (p1) [bug] (added 2026-12-11) (done 2026-12-11 06:48) `configs/conform.lua:28` runs
-      fixjson on json, jsonc and json5; run by hand, it dropped a comment and rounded a 20-digit number. Use prettierd
-      alone for all three.
-- [x] **Triple Backspace quits without saving.** (p1) [bug] (added 2026-12-11) (done 2026-12-11 06:48)
-      `core/commands/termints/init.lua:6` maps normal-mode `<BS><BS><BS>` to a silent `:qall!` (seen live). Line 12
-      also maps `<BS>` to `:noh`, which overrides the AltLoad map in `core/keymaps.lua:343` and adds a wait. Delete
-      both.
-- [x] **`:Restart` and `:RestartCmd` discard unsaved buffers.** (p1) [bug] (added 2026-12-11) (done 2026-12-11 06:48)
-      `modules/runner/commands/restart.lua` writes a session, then `quitall!`. Use `confirm qall` or the built-in
-      `:restart`.
-- [x] **Skeletons can overwrite a buffer.** (p1) [bug] (added 2026-12-11) (done 2026-12-11 06:48)
-      `core/autocommands/skeletons.lua:31-46`: on FileType it takes "not on disk" for "empty" and replaces all of
-      buffer 0 after a delay. Pasting into an unnamed buffer and `:set ft=python` loses the text; remote (scp) files
-      are at risk too. Use `ctx.buf`, require one empty line, and run on BufNewFile.
-- [x] **CSS files run `.nvim.lua` from any directory.** (p1) [bug] (added 2026-12-11) (done 2026-12-11 06:48)
-      `after/ftplugin/css.lua:16` sources it from the cwd without a trust check, so opening CSS in a cloned repo runs
-      its code. Use `vim.secure.read()` or `exrc`.
-- [x] **Avante approves every tool call.** (p1) [bug] (added 2026-12-11) (done 2026-12-11 06:48) The installed default is
-      `behaviour.auto_approve_tool_permissions = true` and `configs/avante.lua` does not change it, so the agent can
-      run shell commands and edits without asking. Set it to false or to a list of read-only tools. The unpinned `npx
-      @zed-industries/claude-code-acp` also looks superseded upstream.
-- [x] **Shada rereads overwrite registers and marks.** (p1) [bug] (added 2026-12-11) (done 2026-12-11 06:48) `modules/oldfiles/init.lua`
-      runs `wshada` and `rshada!` after every save, which pulls in other instances' registers;
-      `telescope/_extensions/oldfiles.lua:163` runs `rshada!` with no write first, so a fresh `"a` register is lost.
-      Drop the `!`, or refresh only `v:oldfiles`.
-- [x] **`:FormatCommandLine` hangs on `&`.** (p1) [bug] (added 2026-12-11) (done 2026-12-11 06:48) The tokenizer in
-      `modules/format_cmdline.lua:100` never advances past a lone `&`, so `2>&1` or `cmd &` loops forever. It also
-      puts `&&` and `|` at the start of the next line without a `\`.
-- [x] **`:GlyphEscape` can corrupt code.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:58) `modules/glyph-guard/fixer.lua:22`
-      takes `--` or `#` inside a string for a comment, and escapes inside `[[ ]]` where they do not work.
-      `:GlyphEscapeQF` then saves every file in the current quickfix list without asking.
-- [x] **Undo picker edits the live buffer.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:55) `modules/undo/generate.lua` walks
-      history with `:undo` and has no restore on error, so a failure midway leaves old text. Replay in a scratch
-      buffer, or always restore.
-- [x] **`:Trash` reports success too early.** (p3) [bug] (added 2026-12-11) (done 2026-12-11 06:55) `core/commands/system.lua:45` wipes
-      the buffer when `trash-put` starts, not when it succeeds. Check the exit code.
-- [ ] **Save backups are never pruned.** (p3) [chore] (added 2026-12-11) `core/autocommands/misc.lua:72` writes
-      one per save and minute; `~/.local/share/nvim/backup` has 5,468 files (41 MB). Prune by age or count.
-- [x] **Claude settings are tracked in a public repo.** (p2) [chore] (added 2026-12-11) (done 2026-12-11 08:03)
-      `.claude/settings.local.json` and `lua/modules/tmux/.claude/settings.local.json` hold local permissions and home
-      paths (no credentials found). Both are already gitignored; untrack them.
-
 ## 16. Tests, releases and docs
 
 - [x] **Integration tests never run.** (p1) [test] (added 2026-12-11) (done 2026-12-11 06:48) `scripts/run_minitest.lua` exits 0 before
@@ -496,7 +459,7 @@ confirm before fixing.
       fails and does not check the branch; coverage.sh adds old statistics after a failed run.
 - [x] **Wrong statements in the docs.** (p3) [docs] (added 2026-12-11) (done 2026-12-11 07:03) `docs/README.md` and `benchmarks/README.md`
       describe the old metrics.
-- [ ] **No README or LICENSE.** (p3) [docs] (added 2026-12-11) The repo is public and includes third-party code
+- [x] **No README or LICENSE.** (p3) [docs] (added 2026-12-11) (done 2026-12-11 08:53) The repo is public and includes third-party code
       without its licenses. Add both, and a list of sources.
 - [x] **luacheck cleanup.** (p3) [chore] (added 2026-12-11) (done 2026-12-11 07:19) About 1,200 warnings over own code (173 undefined
       globals, many in the files above). Fix the undefined ones, then check them at release.
