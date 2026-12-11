@@ -7,6 +7,7 @@ local state = {
   configs_loaded = {},
   configs_dependency = {},
   errors = {},
+  configs_replaced = {},
 }
 
 state.get_numbers = function()

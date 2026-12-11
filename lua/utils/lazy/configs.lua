@@ -1,6 +1,9 @@
 local state = require("utils.lazy.state")
 local logger = require("lib.logger").init("lazy")
 
+-- config functions set by apply_config_file, to tell them from a spec's own
+local applied = setmetatable({}, { __mode = "k" })
+
 local file_exists = function(name)
   local nvim_dir = vim.fn.stdpath("config") .. "/lua/configs/"
   local path = nvim_dir .. name .. ".lua"
@@ -28,6 +31,18 @@ local apply_config_file = function(name, plugin, dependency)
   if dependency then
     state.configs_dependency[name] = true
   end
+  local dropped = {}
+  if type(plugin.opts) == "function" or type(plugin.opts) == "table" and next(plugin.opts) then
+    table.insert(dropped, "opts")
+  end
+  if plugin.config and not applied[plugin.config] then
+    table.insert(dropped, "config")
+  end
+  if #dropped > 0 then
+    state.configs_replaced[name] = dropped
+    logger:warn(fname .. " replaces the spec's " .. table.concat(dropped, " and "))
+  end
+
   plugin.config = function(loaded_plug)
     local event = loaded_plug._.loaded
     local dep = loaded_plug._dependency and " [" .. loaded_plug._dependency .. "]" or ""
@@ -41,6 +56,7 @@ local apply_config_file = function(name, plugin, dependency)
       return mod
     end
   end
+  applied[plugin.config] = true
   return plugin
 end
 
