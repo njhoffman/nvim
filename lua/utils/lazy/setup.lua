@@ -81,34 +81,6 @@ local setup = function(opts)
       -- only generate markdown helptags for plugins that dont have docs
       skip_if_doc_exists = false,
     },
-    custom_keys = {
-      -- ["<C-f"] = false,
-      -- ["<localleader>f"] = profile_filter
-      ["<localleader>l"] = function(plugin)
-        require("lazy.util").float_term({ "lazygit", "log" }, {
-          cwd = plugin.dir,
-        })
-      end,
-    },
-    rtp = {
-      -- disable some rtp plugins
-      disabled_plugins = {
-        -- "netrw", "netrwPlugin", "netrwSettings", "netrwFileHandlers", "matchit", "matchparen",
-        "2html_plugin",
-        "getscript",
-        "getscriptPlugin",
-        "gzip",
-        "logipat",
-        "rrhelper",
-        "spellfile_plugin",
-        "tar",
-        "tarPlugin",
-        "vimball",
-        "vimballPlugin",
-        "zip",
-        "zipPlugin",
-      },
-    },
   })
 end
 
