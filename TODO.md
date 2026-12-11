@@ -464,7 +464,7 @@ confirm before fixing.
       the buffer when `trash-put` starts, not when it succeeds. Check the exit code.
 - [ ] **Save backups are never pruned.** (p3) [chore] (added 2026-12-11) `core/autocommands/misc.lua:72` writes
       one per save and minute; `~/.local/share/nvim/backup` has 5,468 files (41 MB). Prune by age or count.
-- [ ] **Claude settings are tracked in a public repo.** (p2) [chore] (added 2026-12-11)
+- [x] **Claude settings are tracked in a public repo.** (p2) [chore] (added 2026-12-11) (done 2026-12-11 08:03)
       `.claude/settings.local.json` and `lua/modules/tmux/.claude/settings.local.json` hold local permissions and home
       paths (no credentials found). Both are already gitignored; untrack them.
 
@@ -520,9 +520,9 @@ confirm before fixing.
 - [x] **`:FormatDisable` does not stop formatting.** (p1) [bug] (added 2026-12-11) (done 2026-12-11 06:48) `configs/conform.lua:136`:
       `format_after_save` ignores the flag and formats again after each save. Remove it, and add the commands to the
       spec's `cmd`, since they do not exist before the first save.
-- [ ] **Debugging cannot start.** (p2) [bug] (added 2026-12-11) `plugins/dap.lua` has keys but the config
+- [x] **Debugging cannot start.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 08:03) `plugins/dap.lua` has keys but the config
       defines no adapters or configurations. Add `configs/nvim-dap.lua` (Lua, Python) and call `utils.apply_configs`.
-- [ ] **CodeCompanion extensions are never loaded.** (p2) [bug] (added 2026-12-11) `extensions/` and `adapters/` in
+- [x] **CodeCompanion extensions are never loaded.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 08:03) `extensions/` and `adapters/` in
       `configs/codecompanion/` are dead, so `:CodeCompanionHistory` does not exist. Enabling history saves every chat
       and asks the model for titles. Needs a decision.
 - [x] **Kiwi ignores its wiki paths.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:55) `configs/kiwi.lua:1` passes two tables
@@ -539,7 +539,7 @@ confirm before fixing.
 - [x] **Mappings to functions that no longer exist.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:55) refactoring's `gor` and
       `<leader>rr` (`configs/refactoring.lua:37,51`) and yanky's `<leader>p[` / `<leader>p]`
       (`configs/yanky.lua:109`).
-- [ ] **Markdown opens slowly.** (p2) [perf] (added 2026-12-11) The site's `queries/markdown/injections.scm` combines
+- [x] **Markdown opens slowly.** (p2) [perf] (added 2026-12-11) (done 2026-12-11 08:03) The site's `queries/markdown/injections.scm` combines
       HTML blocks, so any parse scans the whole file (515 ms, 230 ms without, for 888 lines; measured by the nvcat
       session with `--clean`). A copy in `queries/markdown/` without that line fixes it, but a lone `</details>` loses
       its color and the copy needs refreshing. Needs a decision.
@@ -550,7 +550,7 @@ confirm before fixing.
       leetcode). Warn, or pass `opts` on.
 - [x] **Smaller dead plugin settings.** (p3) [bug] (added 2026-12-11) (done 2026-12-11 07:14) The `gitcommit` completion sources are never
       registered; dev-tools leaks a global `opts` and wraps `vim.ui.select`.
-- [ ] **Prune old and duplicate plugins.** (p3) [chore] (added 2026-12-11) telescope-rg (old name of
+- [x] **Prune old and duplicate plugins.** (p3) [chore] (added 2026-12-11) (done 2026-12-11 08:03) telescope-rg (old name of
       telescope-live-grep-args), nvim-code-action-menu (listed twice), lspsaga fork, ntangle-lsp, lsp-colors,
       codeexplain, dressing (archived), taskwiki (its build uses a dead URL).
 - [ ] **Lint on save.** (p3) [feature] (added 2026-12-11) nvim-lint loads on every BufReadPre but runs only

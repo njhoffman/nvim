@@ -7,6 +7,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.44.0] - 2026-12-11
+
+### Added
+
+- Debugging for Python (`<F5>` picks what to run) and Lua (`<leader>dl` runs the current file). The debug view opens
+  with a session and shows the variables.
+- CodeCompanion saves its chats: `:CodeCompanionHistory`, or `gh` in a chat.
+
+### Changed
+
+- Large Markdown files open faster. An HTML tag closed in a later block, such as a lone `</details>`, has no color.
+- `glc` opens tiny-code-action's menu, and Snacks draws the input prompts.
+- Vimwiki, Taskwarrior and Tagbar load from their own commands.
+
+### Removed
+
+- The plugins dressing, lspsaga, nvim-code-action-menu, lsp-colors, ntangle-lsp, telescope-rg, taskwiki and
+  codeexplain.
+- Local Claude settings from the repo.
+
 ## [0.43.0] - 2026-12-11
 
 ### Changed
