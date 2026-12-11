@@ -1,7 +1,6 @@
 -- Debug logging entry point: log levels, timers, inspect and buffer dumps.
 
 local map = require("lib.mapper").map
-local coreutils = require("utils.core")
 local logutils = require("lib.logger.debug.utils")
 local log = require("lib.logger.debug.log")
 local timer = require("lib.logger.debug.timer")
@@ -42,15 +41,18 @@ end
 
 -- shows on-screen notification and debug log
 M.dbg = function(...)
-  local msg = ... or {}
+  local msg = select(1, ...)
+  if select("#", ...) ~= 1 or msg == nil then
+    msg = logutils.make_string(...)
+  end
   -- local cols = math.floor(vim.opt.columns:get() / 3)
   local currwin = vim.api.nvim_get_current_win()
   -- local currwidth = vim.api.nvim_win_get_width(currwin)
-  local currheight = vim.api.nvim_win_get_height(currwin)
 
   log.info(msg)
   local notify_msg = logutils.make_string(msg)
-  local orig_map = coreutils.find(vim.api.nvim_get_keymap("n"), "lhs", "gF")
+  local orig_map = vim.fn.maparg("gF", "n", false, true)
+  orig_map = orig_map.lhs and orig_map.desc ~= "open notification in a buffer" and orig_map or nil
   local args = {}
   args.timeout = 5000
   args.render = "minimal"
@@ -59,29 +61,29 @@ M.dbg = function(...)
     local buf = vim.api.nvim_win_get_buf(notify_win)
     vim.bo[buf].filetype = "lua"
     local cb_close = function()
-      vim.api.nvim_set_current_win(currwin)
-      vim.api.nvim_win_close(notify_win, true)
-      if type(orig_map) == "table" and type(orig_map.lhs) == "string" then
-        pcall(vim.api.nvim_del_keymap, "n", "gF")
-        pcall(map, orig_map.mode, orig_map.lhs, orig_map.rhs, {
-          nowait = orig_map.nowait,
-        })
+      if vim.api.nvim_win_is_valid(currwin) then
+        vim.api.nvim_set_current_win(currwin)
       end
-      -- notify.dismiss()
+      if vim.api.nvim_win_is_valid(notify_win) then
+        vim.api.nvim_win_close(notify_win, true)
+      end
       M.buf(msg)
     end
 
     map("n", "gf", cb_close, { buffer = buf })
-    map("n", "gF", cb_close)
+    map("n", "gF", cb_close, { desc = "open notification in a buffer" })
+  end
+  -- gF is only for the notification while it shows
+  args.on_close = function()
+    pcall(vim.api.nvim_del_keymap, "n", "gF")
+    if orig_map then
+      pcall(vim.fn.mapset, "n", false, orig_map)
+    end
   end
 
-  local lines = vim.split(notify_msg, "\n")
-  if false and #lines >= currheight then
-    notify_msg = table.concat(vim.list_slice(lines, 0, currheight - 3), "\n")
-    notify_msg = notify_msg .. "\n..." .. #lines .. " more lines not shown"
-  end -- notify.dismiss()
   -- vim.notify(notify_msg, "inspect", args)
   require("notify").notify(notify_msg, "inspect", args)
+  return ...
 end
 
 return M
