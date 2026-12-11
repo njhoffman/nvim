@@ -12,6 +12,28 @@ local function to_relative_path(path)
   return Path:new(path):make_relative(vim.uv.cwd())
 end
 
+-- The window's history without buffers that have been deleted since.
+local function live_history(winid)
+  local h = state.histories[winid]
+  if not h then
+    return { index = 0, bufs = {} }
+  end
+  local bufs, index = {}, 0
+  for i, buf in ipairs(h.bufs) do
+    -- :bdelete leaves the buffer valid, but unlisted and unloaded
+    local gone = not vim.api.nvim_buf_is_valid(buf.nr)
+      or not (vim.bo[buf.nr].buflisted or vim.api.nvim_buf_is_loaded(buf.nr))
+    if not gone then
+      bufs[#bufs + 1] = buf
+      if i <= h.index then
+        index = #bufs
+      end
+    end
+  end
+  h.bufs, h.index = bufs, index
+  return h
+end
+
 local M = {}
 M.push = function()
   if state.ignores[vim.bo.filetype] then
@@ -43,8 +65,8 @@ end
 
 M.back = function()
   local winid = vim.api.nvim_get_current_win()
-  local h = state.histories[winid] or { index = 0 }
-  local num_bufs = h and vim.isarray(h.bufs) and #h.bufs or 0
+  local h = live_history(winid)
+  local num_bufs = #h.bufs
   if h.index > 1 then
     h.index = h.index - 1
     vim.api.nvim_set_current_buf(h.bufs[h.index].nr)
@@ -56,8 +78,8 @@ end
 
 M.forward = function()
   local winid = vim.api.nvim_get_current_win()
-  local h = state.histories[winid] or { index = 0 }
-  local num_bufs = h and vim.isarray(h.bufs) and #h.bufs or 0
+  local h = live_history(winid)
+  local num_bufs = #h.bufs
   if h.index < num_bufs then
     h.index = h.index + 1
     vim.api.nvim_set_current_buf(h.bufs[h.index].nr)
@@ -70,8 +92,13 @@ end
 M.select_file_in_history = function()
   local index = vim.api.nvim_win_get_cursor(state.popup_winid)[1]
   M.toggle_popup()
-  local winid = vim.api.nvim_get_current_win()
-  vim.api.nvim_set_current_buf(vim.fn.reverse(state.histories[winid].bufs)[index].nr)
+  local h = state.histories[vim.api.nvim_get_current_win()]
+  local buf = h and h.bufs[#h.bufs - index + 1]
+  if not buf or not vim.api.nvim_buf_is_valid(buf.nr) then
+    vim.notify("that buffer is gone", vim.log.levels.WARN)
+    return
+  end
+  vim.api.nvim_set_current_buf(buf.nr)
 end
 
 M.close_popup = function()
@@ -88,8 +115,8 @@ M.open_popup = function()
     return false
   end
   local winid = vim.api.nvim_get_current_win()
-  local h = state.histories[winid]
-  if not h then
+  local h = live_history(winid)
+  if #h.bufs == 0 then
     return false
   end
 
