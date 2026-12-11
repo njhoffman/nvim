@@ -1,39 +1,11 @@
 local codecomplete_share = function()
-  local Path = require("plenary.path")
   local oil = require("oil")
-  local cc = require("codecompanion")
-  local fmt = string.format
-  local cur_dir = oil.get_current_dir()
-  local fullpath = cur_dir .. oil.get_cursor_entry().name
-  local path = Path:new(fullpath)
-  local ok, content = pcall(function()
-    return Path.new(fullpath):read()
-  end)
-
-  local relpath = path:make_relative()
-  local ft = vim.filetype.match({ filename = fullpath })
-  local description = fmt(
-    [[%s %s:
-
-```%s
-%s
-```]],
-    "Here is the content of the file",
-    "located at `" .. relpath .. "`",
-    ft,
-    content
-  )
-  local id = "<file>" .. relpath .. "</file>"
-  cc.last_chat():add_message({
-    role = require("codecompanion.config").config.constants.USER_ROLE,
-    content = description,
-  }, { reference = id, visible = false })
-  cc.last_chat().references:add({
-    id = id,
-    path = relpath,
-    source = "codecompanion.strategies.chat.slash_commands.file",
-  })
-  vim.notify(relpath .. " added to codecompanion")
+  local entry, dir = oil.get_cursor_entry(), oil.get_current_dir()
+  if not entry or not dir or entry.type ~= "file" then
+    vim.notify("Cursor is not on a local file", vim.log.levels.WARN)
+    return
+  end
+  require("configs.codecompanion.utils.share").share({ dir .. entry.name })
 end
 
 -- Declare a global function to retrieve the current directory

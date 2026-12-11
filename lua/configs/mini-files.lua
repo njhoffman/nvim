@@ -1,21 +1,5 @@
 local ai_assistant = {}
 
-ai_assistant.add_file_path_to_chat = function(file_path, chat)
-  for _, ref in ipairs(chat.refs) do
-    if ref.path == file_path then
-      return print("Already added")
-    end
-  end
-
-  local ref = {
-    id = "<file>" .. file_path .. "</file>",
-    path = file_path,
-    source = "codecompanion.strategies.chat.slash_commands.file",
-    opts = { pinned = true },
-  }
-  chat.references:add(ref)
-end
-
 ai_assistant.list_file_paths = function(path)
   local stat = vim.uv.fs_stat(path)
 
@@ -43,7 +27,8 @@ ai_assistant.list_file_paths = function(path)
 end
 
 local add_path_to_codecompanion_chat = function()
-  local path = MiniFiles.get_fs_entry().path
+  local entry = MiniFiles.get_fs_entry()
+  local path = entry and entry.path
   if path == nil then
     return vim.notify("Cursor is not on valid entry")
   end
@@ -54,15 +39,7 @@ local add_path_to_codecompanion_chat = function()
     return print("No files found")
   end
 
-  local codecompanion = require("codecompanion")
-  local chat = codecompanion.last_chat()
-  if chat == nil then --if no chat, create one
-    chat = codecompanion.chat()
-  end
-
-  for _, file_path in ipairs(file_paths) do
-    ai_assistant.add_file_path_to_chat(file_path, chat)
-  end
+  require("configs.codecompanion.utils.share").share(file_paths)
 end
 
 local cfg = {
