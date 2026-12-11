@@ -3,16 +3,18 @@
 local state = require("modules.alt.state")
 local utils = require("modules.alt.utils")
 
+-- The other file of a pair, and whether to set it when it is not open. Pairs may be written with ~.
 local getAltFile = function(name)
-  name = name:gsub("^" .. vim.env.HOME, "~")
-  local found = false
+  local same = function(path)
+    return vim.fn.fnamemodify(path, ":p") == name
+  end
   for _, alt in ipairs(state.alts) do
-    found = (alt[1] == name and alt[2][3]) or (alt[2] == name and alt[1][3]) or found
+    if same(alt[1]) then
+      return vim.fn.fnamemodify(alt[2], ":p"), alt[3]
+    elseif same(alt[2]) then
+      return vim.fn.fnamemodify(alt[1], ":p"), alt[3]
+    end
   end
-  if found then
-    return found[1], found[2]
-  end
-  return found
 end
 
 local clearAltFiles = function(files)
@@ -24,7 +26,8 @@ local clearAltFiles = function(files)
     return removed
   end
   for _, file in ipairs(files) do
-    for i, alt in ipairs(state.alts) do
+    for i = #state.alts, 1, -1 do
+      local alt = state.alts[i]
       if alt[1] == file or alt[2] == file then
         table.insert(removed, table.remove(state.alts, i))
       end
@@ -35,12 +38,16 @@ end
 
 local M = {}
 function M.assignAltFile(reopen)
-  reopen = reopen ~= false and true or false
+  reopen = reopen ~= false
   local curr_file = vim.fn.expand("%:p")
   local alt_file = vim.fn.expand("#:p")
-  local removed = clearAltFiles({ curr_file, alt_file })
+  if curr_file == "" or alt_file == "" then
+    utils.notify("No alternate file to assign.", "warn")
+    return
+  end
+  clearAltFiles({ curr_file, alt_file })
   table.insert(state.alts, { curr_file, alt_file, reopen })
-  vim.dbglog("🪚 state: ", state.alts, removed)
+  utils.notify(utils.formatPath(curr_file) .. " <-> " .. utils.formatPath(alt_file))
 end
 
 function M.selectAltFile()
@@ -51,7 +58,8 @@ function M.selectAltFile()
   end
   vim.ui.select(open_files, { prompt = "Select alternate file" }, function(new_alt)
     if new_alt then
-      local removed = clearAltFiles({ curr_file, new_alt })
+      new_alt = vim.fn.fnamemodify(new_alt, ":p")
+      clearAltFiles({ curr_file, new_alt })
       table.insert(state.alts, { curr_file, new_alt })
     end
   end)
@@ -74,16 +82,19 @@ function M.lookupAltFile(ev)
   local msg = "skipping unopened alt: "
     .. utils.formatPath(altFile)
     .. " for: "
-    .. utils.formatPath(file)
+    .. utils.formatPath(ev.match)
   if reopen and not altOpen then
     msg = "setting unopened alt: "
       .. utils.formatPath(altFile)
       .. " for: "
-      .. utils.formatPath(file)
-    vim.fn.setreg("#", altFile)
+      .. utils.formatPath(ev.match)
+    vim.fn.setreg("#", vim.fn.bufadd(altFile))
   elseif not reopen and altOpen then
-    msg = "setting opened alt: " .. utils.formatPath(altFile) .. " for: " .. utils.formatPath(file)
-    vim.fn.setreg("#", altFile)
+    msg = "setting opened alt: "
+      .. utils.formatPath(altFile)
+      .. " for: "
+      .. utils.formatPath(ev.match)
+    vim.fn.setreg("#", vim.fn.bufadd(altFile))
   end
   logger:info(msg)
 end

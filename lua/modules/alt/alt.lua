@@ -44,11 +44,15 @@ function M.altStatusline(opts)
     name = vim.fs.basename(altOld)
   end
 
+  if not name then
+    return ""
+  end
+
   -- truncate
   local nameNoExt = name:gsub("%.%w+$", "")
   if #nameNoExt > maxLen then
     local ext = name:match("%.%w+$")
-    name = nameNoExt:sub(1, maxLen) .. "…" .. ext
+    name = nameNoExt:sub(1, maxLen) .. "…" .. (ext or "")
   end
   return icon .. " " .. name
 end
@@ -75,7 +79,7 @@ function M.gotoAltBuffer()
     vim.cmd("buffer #")
     -- cmd.buffer('#')
   elseif utils.altOldfile() then
-    vim.cmd("edit " .. utils.altOldfile())
+    vim.cmd("edit " .. vim.fn.fnameescape(utils.altOldfile()))
     -- cmd.edit(altOldfile())
   else
     utils.notify("Nothing to switch to.", "warn")
@@ -91,7 +95,7 @@ function M.betterClose()
   local absPath = vim.fn.expand("%:p")
   local fileExists = vim.uv.fs_stat(absPath) ~= nil
   if fileExists then
-    vim.cmd("silent update " .. absPath)
+    vim.cmd("silent update")
   end
 
   -- close window
@@ -140,7 +144,10 @@ end
 ---buffer has been closed this session, opens last oldfile
 function M.reopenBuffer()
   -- cannot use purely oldfiles, since they are not updated after buffer closing
-  vim.cmd.edit(state.lastClosedBuffer or utils.altOldfile())
+  local file = state.lastClosedBuffer or utils.altOldfile()
+  if file then
+    vim.cmd("edit " .. vim.fn.fnameescape(file))
+  end
 end
 
 return M

@@ -63,7 +63,8 @@ function M.altOldfile()
 end
 
 function M.formatPath(path)
-  return path:gsub("^" .. vim.env.HOME, "~")
+  -- parentheses: gsub also returns a count
+  return (path:gsub("^" .. vim.pesc(vim.env.HOME), "~"))
 end
 
 return M
