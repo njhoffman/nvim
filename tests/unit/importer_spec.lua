@@ -38,7 +38,16 @@ describe("modules.importer", function()
   end)
 
   it("leaves the names of installed plugins alone", function()
-    for _, name in ipairs({ "import", "frecency", "u", "telescope/_extensions/frecency" }) do
+    for _, name in ipairs({
+      "import",
+      "frecency",
+      "u",
+      "telescope/_extensions/frecency",
+      "file_history",
+      "telescope-helpgrep",
+      "treesitter-matchup",
+      "nerdy",
+    }) do
       assert.are.equal(0, vim.fn.isdirectory(vim.fn.getcwd() .. "/lua/" .. name), name)
     end
   end)

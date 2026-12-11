@@ -46,7 +46,6 @@ them; "none found" means GitHub detects none, so check the project before reusin
 | `lua/definition-or-references` | [KostkaBrukowa/definition-or-references.nvim](https://github.com/KostkaBrukowa/definition-or-references.nvim) | MIT |
 | `lua/early-retirement` | [chrisgrieser/nvim-early-retirement](https://github.com/chrisgrieser/nvim-early-retirement) | MIT |
 | `lua/feline` | [famiu/feline.nvim](https://github.com/famiu/feline.nvim) | GPL-3.0 |
-| `lua/file_history` | [dawsers/telescope-file-history.nvim](https://github.com/dawsers/telescope-file-history.nvim) | MIT |
 | `lua/modules/importer` | [miversen33/import.nvim](https://github.com/miversen33/import.nvim) | MIT |
 | `lua/lazy` | [folke/lazy.nvim](https://github.com/folke/lazy.nvim) | Apache-2.0 |
 | `lua/lib/lodash` | [axmat/lodash.lua](https://github.com/axmat/lodash.lua) | none found (header says MIT) |
@@ -55,7 +54,6 @@ them; "none found" means GitHub detects none, so check the project before reusin
 | `lua/modules/tmux` | [aserowy/tmux.nvim](https://github.com/aserowy/tmux.nvim) | MIT |
 | `lua/modules/unicode` | [chrisbra/unicode.vim](https://github.com/chrisbra/unicode.vim) | none found |
 | `lua/NeoComposer` | [ecthelionvi/NeoComposer.nvim](https://github.com/ecthelionvi/NeoComposer.nvim) | MIT |
-| `lua/nerdy` | [2KAbhishek/nerdy.nvim](https://github.com/2KAbhishek/nerdy.nvim) | GPL-3.0 |
 | `lua/nvim-web-devicons` | [nvim-tree/nvim-web-devicons](https://github.com/nvim-tree/nvim-web-devicons) | MIT |
 | `lua/profile` | [stevearc/profile.nvim](https://github.com/stevearc/profile.nvim) | MIT |
 | `lua/project_nvim` | [ahmedkhalf/project.nvim](https://github.com/ahmedkhalf/project.nvim) | Apache-2.0 |
@@ -66,9 +64,7 @@ them; "none found" means GitHub detects none, so check the project before reusin
 | `lua/smoothcursor` | [gen740/SmoothCursor.nvim](https://github.com/gen740/SmoothCursor.nvim) | MIT |
 | `lua/smoothie`, `autoload/smoothie` | [psliwka/vim-smoothie](https://github.com/psliwka/vim-smoothie) | MIT |
 | `lua/telescope-alternate` | [otavioschwanck/telescope-alternate.nvim](https://github.com/otavioschwanck/telescope-alternate.nvim) | see project |
-| `lua/telescope-helpgrep` | [catgoose/telescope-helpgrep.nvim](https://github.com/catgoose/telescope-helpgrep.nvim) | none found |
 | `lua/tint` | [levouh/tint.nvim](https://github.com/levouh/tint.nvim) | MIT |
-| `lua/treesitter-matchup`, `autoload/matchup` | [andymass/vim-matchup](https://github.com/andymass/vim-matchup) | MIT |
 | `lua/yanky` | [gbprod/yanky.nvim](https://github.com/gbprod/yanky.nvim) | WTFPL |
 | `autoload/apathy.vim` | [tpope/vim-apathy](https://github.com/tpope/vim-apathy) | none found |
 | `autoload/asterisk.vim` | [haya14busa/vim-asterisk](https://github.com/haya14busa/vim-asterisk) | MIT |
@@ -80,5 +76,5 @@ them; "none found" means GitHub detects none, so check the project before reusin
 | `plugin/prettyprint.vim` | [thinca/vim-prettyprint](https://github.com/thinca/vim-prettyprint) | zlib (header) |
 | `plugin/sayonara.vim` | [mhinz/vim-sayonara](https://github.com/mhinz/vim-sayonara) | MIT |
 
-`lua/telescope/_extensions/` also has changed copies of extensions (`fzf`, `file_history`, `notify`, `what-key`), and most
+`lua/telescope/_extensions/` also has changed copies of extensions (`notify`, `what-key`), and most
 files in `colors/` and some in `syntax/` and `ftplugin/` come from theme and syntax plugins.

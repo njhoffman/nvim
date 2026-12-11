@@ -8,7 +8,6 @@
 local ROOT = vim.fn.getcwd()
 local SKIP = {
   ["lua/modules/unicode/nerd_chars.lua"] = true, -- describes v2 and v3 codepoints
-  ["lua/nerdy/icons.lua"] = true, -- v3 icon list
 }
 
 local function old_icons_in_code(path)
