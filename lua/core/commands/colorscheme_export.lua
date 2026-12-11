@@ -62,79 +62,70 @@ local function get_all_highlight_groups()
   return groups
 end
 
---- Map Neovim highlight group to tmTheme scopes
---- Returns comma-separated list of scopes for better coverage
---- @param group_name string Neovim highlight group name
---- @return string|nil Comma-separated tmTheme scope names
-local function map_hl_to_scopes(group_name)
-  local scope_map = {
-    -- Text and variables
-    Normal = "text, source",
-    Identifier = "variable.other.readwrite, punctuation.definition.variable",
+--- Highlight group -> comma-separated tmTheme scopes
+M.scope_map = {
+  -- Text and variables
+  Normal = "text, source",
+  Identifier = "variable.other.readwrite, punctuation.definition.variable",
 
-    -- Comments
-    Comment = "comment, punctuation.definition.comment",
-    SpecialComment = "comment.block.documentation",
+  -- Comments
+  Comment = "comment, punctuation.definition.comment",
 
-    -- Constants
-    Constant = "constant",
-    String = "string, punctuation.definition.string",
-    Character = "constant.character",
-    Number = "constant.numeric",
-    Boolean = "constant.language.boolean",
-    Float = "constant.numeric.float",
+  -- Constants
+  Constant = "constant",
+  String = "string, punctuation.definition.string",
+  Character = "constant.character",
+  Number = "constant.numeric",
+  Boolean = "constant.language.boolean",
+  Float = "constant.numeric.float",
 
-    -- Identifiers & Functions
-    Function = "entity.name.function, support.function",
+  -- Identifiers & Functions
+  Function = "entity.name.function, support.function",
 
-    -- Keywords & Statements
-    Statement = "keyword",
-    Conditional = "keyword.control.conditional",
-    Repeat = "keyword.control.repeat, keyword.control.loop",
-    Label = "keyword.other.label",
-    Operator = "keyword.operator",
-    Keyword = "keyword",
-    Exception = "keyword.control.exception",
+  -- Keywords & Statements
+  Statement = "keyword",
+  Conditional = "keyword.control.conditional",
+  Repeat = "keyword.control.repeat, keyword.control.loop",
+  Label = "keyword.other.label",
+  Operator = "keyword.operator",
+  Keyword = "keyword",
+  Exception = "keyword.control.exception",
 
-    -- PreProc
-    PreProc = "keyword.control.import",
-    Include = "keyword.control.import, keyword.control.include",
-    Define = "constant.macro, entity.name.constant",
-    Macro = "constant.macro",
-    PreCondit = "keyword.control.conditional.preprocessor",
+  -- PreProc
+  PreProc = "keyword.control.import",
+  Include = "keyword.control.import, keyword.control.include",
+  Define = "constant.macro, entity.name.constant",
+  Macro = "constant.macro",
+  PreCondit = "keyword.control.conditional.preprocessor",
 
-    -- Types
-    Type = "storage.type, support.type",
-    StorageClass = "storage.modifier",
-    Structure = "storage.type.struct, keyword.declaration.struct",
-    Typedef = "storage.type.typedef",
+  -- Types
+  Type = "storage.type, support.type",
+  StorageClass = "storage.modifier",
+  Structure = "storage.type.struct, keyword.declaration.struct",
+  Typedef = "storage.type.typedef",
 
-    -- Special
-    Special = "constant.other",
-    SpecialChar = "constant.character.escape",
-    Tag = "entity.name.tag",
-    Delimiter = "punctuation.separator, punctuation.terminator",
-    SpecialComment = "comment.block.documentation",
-    Debug = "keyword.other.debug",
+  -- Special
+  Special = "constant.other",
+  SpecialChar = "constant.character.escape",
+  Tag = "entity.name.tag",
+  SpecialComment = "comment.block.documentation",
+  Debug = "keyword.other.debug",
 
-    -- Errors & Warnings
-    Error = "invalid.illegal",
-    ErrorMsg = "invalid.illegal, message.error",
-    WarningMsg = "markup.warning, message.warning",
+  -- Errors & Warnings
+  Error = "invalid.illegal",
+  ErrorMsg = "invalid.illegal, message.error",
+  WarningMsg = "markup.warning, message.warning",
 
-    -- Markup
-    Title = "markup.heading, entity.name.section",
-    Underlined = "markup.underline",
-    Bold = "markup.bold",
-    Italic = "markup.italic",
-    Todo = "markup.todo, keyword.other.todo",
+  -- Markup
+  Title = "markup.heading, entity.name.section",
+  Underlined = "markup.underline",
+  Bold = "markup.bold",
+  Italic = "markup.italic",
+  Todo = "markup.todo, keyword.other.todo",
 
-    -- Punctuation
-    Delimiter = "punctuation.separator",
-  }
-
-  return scope_map[group_name]
-end
+  -- Punctuation
+  Delimiter = "punctuation.separator",
+}
 
 --- Generate font style string from highlight attributes
 --- @param hl table Highlight attributes
@@ -244,7 +235,7 @@ function M.generate_tmtheme(colorscheme_name)
   local processed = {}
 
   for _, group_name in ipairs(groups) do
-    local scopes = map_hl_to_scopes(group_name)
+    local scopes = M.scope_map[group_name]
     if scopes and not processed[scopes] then
       processed[scopes] = true
 

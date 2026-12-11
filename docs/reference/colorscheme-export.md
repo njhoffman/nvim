@@ -12,6 +12,13 @@ disk: review it and save it yourself.
 A new target is a file in `lua/modules/integrations/targets/`, listed in `M.targets` of
 `lua/modules/integrations/init.lua`.
 
+`:Integrations scopes <file>` lists the scopes of another `.tmTheme` with the group that colors each in the bat export,
+and `""` for those it lacks.
+
+`:Integrations keys` compares the Neovim, zsh and tmux keys: those tmux takes before Neovim, the same action on
+different keys, and the same key with different actions. It starts a hidden zsh to read its keys, so it takes about 6
+seconds. Add actions to compare in `M.actions` of `lua/modules/integrations/keymaps.lua`.
+
 The bat theme maps about 36 highlight groups to scopes, where hand-made themes have 150 or more, so languages with
 finer scopes show fewer colors than in Neovim. bat 0.27 builds and uses it (checked 2026-12-11).
 
@@ -199,7 +206,7 @@ This will:
 If some elements aren't colored:
 
 1. Check if the corresponding highlight group exists in Neovim (`:hi GroupName`)
-2. Verify the mapping exists in `map_hl_to_scope()` function
+2. Verify the mapping exists in `M.scope_map`
 3. Consider adding custom mappings for your use case
 
 ### Invalid XML error in bat
@@ -212,6 +219,6 @@ If bat rejects the theme:
 
 ## Contributing
 
-To add new highlight group mappings, edit the `map_hl_to_scope()` function in `lua/core/commands/colorscheme_export.lua`.
+To add new highlight group mappings, edit `M.scope_map` in `lua/core/commands/colorscheme_export.lua`.
 
 To report issues or suggest improvements, see the project documentation.

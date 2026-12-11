@@ -61,7 +61,10 @@ describe("integrations", function()
   end)
 
   it("completes the action, then the target", function()
-    assert.are.same({ "export" }, vim.fn.getcompletion("Integrations ", "cmdline"))
+    assert.are.same(
+      { "export", "keys", "scopes" },
+      vim.fn.getcompletion("Integrations ", "cmdline")
+    )
     assert.are.same({ "fzf" }, vim.fn.getcompletion("Integrations export f", "cmdline"))
     assert.are.same({}, vim.fn.getcompletion("Integrations export fzf ", "cmdline"))
   end)
