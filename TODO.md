@@ -66,9 +66,11 @@ removing it. Move removals to `~/.local/backup/nvim/`, keeping their repo paths 
         `import`, which is `vim.import`, renamed to `modules/importer`, so `:Telescope import` works.
       - Done in v0.48.0: the old copy `:Telescope frecency` ran, `_extensions/frecency/`, moved to the backup; the
         plugin's runs now.
-      - In use with local changes: `nvim-web-devicons`, `yanky`, `file_history`, `telescope-helpgrep`,
-        `treesitter-matchup`, `lazy` (help and view keys), `mini/surround`, `nerdy`, and the Telescope extensions `fzf`,
-        `file_history`, `notify`, `what-key`.
+      - Done in v0.50.0: `treesitter-matchup` (with `autoload/matchup` and `plugin/matchup.vim`), `file_history`,
+        `telescope-helpgrep`, `nerdy`, `lazy/help.lua` and the `fzf` extension, which were older versions.
+      - Left, with changes of our own: `nvim-web-devicons` (removing it lets nvim-material-icon change the icons),
+        `yanky` (date, project and file of each yank), `lazy/view/config.lua` (keys), `mini/surround`, and the
+        `notify` and `what-key` extensions.
       - Not shadowing anything: `bars`, `reactive`, `helpview`, `utils` and the other Telescope extensions only share a
         folder name.
 - [x] **Standard layout for `lua/`.** (p2) [refactor] 83 top-level `lua/` entries. Group them along common Neovim config

@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.50.0] - 2026-12-11
+
+### Changed
+
+- vim-matchup, nerdy, telescope-file-history, telescope-helpgrep and telescope-fzf-native run their own code instead of
+  older local copies: a git log picker for file history, 244 more icons in the nerdy picker, matchup's fixes.
+
 ## [0.49.0] - 2026-12-11
 
 ### Changed
