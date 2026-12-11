@@ -7,6 +7,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.39.3] - 2026-12-11
+
+### Removed
+
+- The Java language server (jdtls), which could not run without Java.
+
+### Fixed
+
+- Opening `:Mason` before any file no longer logs `cmd: expected table, got nil` errors.
+
 ## [0.39.2] - 2026-12-11
 
 ### Fixed

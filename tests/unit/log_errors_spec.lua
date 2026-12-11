@@ -49,6 +49,14 @@ describe("plugin configs", function()
     assert.is_true(called)
   end)
 
+  it("leaves mason-lspconfig to core.lsp.servers, after nvim-lspconfig", function()
+    for line in vim.gsplit(read("lua/configs/mason/init.lua"), "\n") do
+      if not line:match("^%s*%-%-") then
+        assert.is_nil(line:find("mason-lspconfig", 1, true))
+      end
+    end
+  end)
+
   it("leaves nvim-github-codesearch to the plugin", function()
     assert.are.equal(0, vim.fn.filereadable(root .. "/lua/nvim-github-codesearch.lua"))
   end)

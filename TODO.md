@@ -417,6 +417,6 @@ drop what no longer is.
 - [ ] **sqlls needs a pinned dependency.** (p3) [bug] (added 2026-12-11 05:17) sql-language-server 1.7.1 crashes with
       vscode-languageserver-protocol 3.18. Pinned to 3.16.0 with `overrides` in
       `~/.local/share/nvim/mason/packages/sqlls/package.json`; reinstalling it in Mason removes the pin.
-- [ ] **jdtls cannot run or update.** (p3) [chore] (added 2026-12-11 05:17) Java is not installed, and Mason's download of
-      1.64.0 is a 404. Install Java, or drop `jdtls` from `core/lsp/servers/init.lua`.
+- [x] **jdtls cannot run or update.** (p3) [chore] (added 2026-12-11 05:17) (done 2026-12-11 05:18) Java is not installed, and
+      Mason's download of 1.64.0 is a 404. Removed in v0.39.3.
 

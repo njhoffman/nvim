@@ -4,33 +4,6 @@
 local tool_packages = require("configs.mason.tools")
 local tool_settings = { ensure_installed = tool_packages }
 
-local lspconfig_settings = {
-  ensure_installed = {
-    "awk_ls",
-    "bashls",
-    "clangd",
-    "copilot-language-server",
-    "cssls",
-    "dockerls",
-    -- "efm",
-    "golangci_lint_ls",
-    "gopls",
-    "graphql",
-    "html",
-    "jq-lsp",
-    "jsonls",
-    "pylsp",
-    "sqls",
-    "lua_ls",
-    "terraformls",
-    "ts_ls",
-    "vimls",
-    "yamlls",
-    -- "null-ls",
-  },
-  automatic_installation = true,
-}
-
 local mason_settings = {
   ui = {
     border = "rounded",
@@ -46,9 +19,8 @@ local mason_settings = {
   },
 }
 
--- ORDER IS IMPORTANT HERE
+-- mason-lspconfig is set up in core.lsp.servers: its setup enables servers, which needs nvim-lspconfig loaded.
 require("mason").setup(mason_settings)
-require("mason-lspconfig").setup(lspconfig_settings)
 require("mason-tool-installer").setup(tool_settings)
 --
 -- -- local default_lsp_on_attach = function(client, bufnr)

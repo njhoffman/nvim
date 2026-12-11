@@ -22,7 +22,6 @@ M.servers = {
   "helm_ls",
   "html",
   "intelephense",
-  "jdtls",
   "jsonls",
   "jqls",
   "kotlin_language_server",
