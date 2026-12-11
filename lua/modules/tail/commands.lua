@@ -90,17 +90,15 @@ function tail.start_tail()
     state.timer_id = vim.fn.timer_start(config.interval, checksize_tick, { ["repeat"] = -1 })
   end
 
-  vim.dbglog(state)
   logger.log_start()
 end
 
 -- stop Tail
 function tail.stop_tail()
-  vim.dbglog("stop")
   utils.stop_test_timer()
   if state.timer_id ~= nil then
     vim.fn.timer_stop(state.timer_id)
-    for key, _ in ipairs(state) do
+    for key in pairs(state) do
       state[key] = nil
     end
   end

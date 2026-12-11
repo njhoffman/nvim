@@ -459,7 +459,11 @@ function beacon:start()
         return
       end
 
-      self:render()
+      -- The buffer may have lost the lines the beacon is on
+      if not pcall(self.render, self) then
+        pcall(vim.api.nvim_buf_clear_namespace, self.buffer, self.ns, 0, -1)
+        self:stop()
+      end
     end)
   )
 end
@@ -522,7 +526,7 @@ M.setup = function(config)
     ---|fS
 
     if not M.config.set_keymap or not enabled then
-      vim.api.nvim_del_keymap("n", "<leader><leader>")
+      pcall(vim.api.nvim_del_keymap, "n", "<leader><leader>")
       return
     end
 
@@ -535,7 +539,7 @@ M.setup = function(config)
 
     if M.motion then
       -- Remove the current listener.
-      vim.on_key(M.motion.id, nil)
+      vim.on_key(nil, M.motion.id)
     elseif not pcall(require, "modules.components.motions") then
       return
     end

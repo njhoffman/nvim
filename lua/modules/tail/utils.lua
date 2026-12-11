@@ -11,8 +11,10 @@ local start_test_timer = function()
 end
 
 local stop_test_timer = function()
-  vim.fn.timer_stop(state._test_timer)
-  state._log_timer_id = nil
+  if state._test_timer then
+    vim.fn.timer_stop(state._test_timer)
+    state._test_timer = nil
+  end
 end
 
 local human_size = function(bytes)

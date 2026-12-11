@@ -6,8 +6,7 @@ local tmux = require("modules.tmux.wrapper.tmux")
 local layout = require("modules.tmux.layout")
 local nvim = require("modules.tmux.wrapper.nvim")
 
-local state = { timer = nil, augroup_id = nil, last_resize = nil, aucmd_id = nil }
-state.augroup_id = vim.api.nvim_create_augroup("tmux-resize", { clear = true })
+local state = { timer = nil, last_resize = nil }
 
 local dir_to_hjkl = { left = "h", right = "l", up = "k", down = "j" }
 local axis_for = { left = "x", right = "x", up = "y", down = "y" }
@@ -32,15 +31,7 @@ end
 -- Temporarily disable mini.animate during resize, re-enable after 1s of inactivity
 local function disable_animation()
   local timer_delay = 1000
-  if state.aucmd_id == nil then
-    state.aucmd_id = vim.api.nvim_create_autocmd("WinResized", {
-      group = state.augroup_id,
-      buffer = vim.api.nvim_get_current_buf(),
-      callback = function()
-        state.last_resize = vim.fn.reltime()
-      end,
-    })
-  end
+  state.last_resize = vim.fn.reltime()
   if vim.g.minianimate_disable ~= true then
     vim.g.minianimate_disable = true
     if state.timer == nil or not state.timer:is_active() then
@@ -52,11 +43,12 @@ local function disable_animation()
             and vim.fn.reltimefloat(vim.fn.reltime(state.last_resize)) > (timer_delay / 1000)
           then
             vim.g.minianimate_disable = false
-            state.aucmd_id = vim.api.nvim_del_autocmd(state.aucmd_id)
             state.last_resize = nil
-            state.timer:stop()
-            state.timer:close()
-            state.timer = nil
+            if state.timer then
+              state.timer:stop()
+              state.timer:close()
+              state.timer = nil
+            end
           end
         end)
       end)
