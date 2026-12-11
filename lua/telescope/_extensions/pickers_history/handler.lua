@@ -69,7 +69,7 @@ local get_history = function()
       end
 
       if line ~= "" then
-        -- ensure_content(self, title, cwd)
+        ensure_content(self, title, cwd)
         if self.content[#self.content] ~= line then
           table.insert(self.content, line)
 
@@ -78,11 +78,15 @@ local get_history = function()
             local diff = len - self.limit
             local ids = {}
             for i = 1, diff do
-              if self._current_tbl then
-                table.insert(ids, self._current_tbl[i].id)
+              local row = self._current_tbl and self._current_tbl[i]
+              if row then
+                table.insert(ids, row.id)
               end
             end
-            self.data:remove({ id = ids })
+            -- without ids, remove() would clear the whole table
+            if #ids > 0 then
+              self.data:remove({ id = ids })
+            end
           end
 
           -- 'dt3' DATETIME NOT NULL DEFAULT (strftime('%Y-%m-%d %H:%M:%f', 'now', 'localtime'))
@@ -102,10 +106,9 @@ local get_history = function()
         self:reset()
       end
     end,
-    -- pre_get = function(self, _, picker)
-    --   local cwd = picker.cwd or vim.loop.cwd()
-    --   ensure_content(self, picker.prompt_title, cwd)
-    -- end,
+    pre_get = function(self, _, picker)
+      ensure_content(self, picker.prompt_title, picker.cwd or vim.uv.cwd())
+    end,
   })
 end
 
