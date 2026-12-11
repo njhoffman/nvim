@@ -7,6 +7,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.45.0] - 2026-12-11
+
+### Changed
+
+- The scratch buffer opens with `<leader>.` (was `<leader><`), and the Python REPL with `<leader>GP`.
+
+### Fixed
+
+- `[s` and `]s` move between misspelled words again, and `<leader>Gp` pushes.
+
+### Removed
+
+- The sshfs keys under `<leader>m`, which belong to multicursor. Its `:SSH...` commands remain.
+
 ## [0.44.1] - 2026-12-11
 
 ### Removed
