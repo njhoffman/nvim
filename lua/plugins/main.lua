@@ -813,7 +813,7 @@ call s:h('BufferScrollArrow',    s:base8,          s:bg_other,       'bold')
   {
     -- 'njhoffman/telescope.nvim',
     "nvim-telescope/telescope.nvim",
-    dir = "/home/nicholas/git/telescope.nvim",
+    dir = vim.env.HOME .. "/git/telescope.nvim",
     cmd = "Telescope",
     lazy = false,
     -- opts = { extensions = { gpt = { title = "Gpt Actions", } } },

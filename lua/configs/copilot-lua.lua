@@ -119,7 +119,7 @@ require("copilot").setup({
   root_dir = function()
     return vim.fs.dirname(vim.fs.find(".git", { upward = true })[1])
   end,
-  workspace_folders = { "/home/nicholas/.config/nvim" },
+  workspace_folders = { vim.fn.stdpath("config") },
   -- copilot_model = "gpt-4o-copilot", -- Current LSP default is gpt-35-turbo, supports gpt-4o-copilot
 })
 

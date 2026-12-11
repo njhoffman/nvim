@@ -6,7 +6,7 @@ local start_test_timer = function()
   state._test_timer = vim.fn.timer_start(1000, function()
     vim.fn.writefile({
       os.time() .. " " .. os.date(),
-    }, "/home/nicholas/.local/share/nvim/inspect.log", "a")
+    }, vim.fn.stdpath("data") .. "/inspect.log", "a")
   end, { ["repeat"] = -1 })
 end
 

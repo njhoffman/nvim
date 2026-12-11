@@ -148,7 +148,7 @@ local record_event = function(show_data)
     local cfg_dir = "~/.config/nvim/"
     local filename = ""
     if type(au.file) == "string" and au.file ~= "" then
-      filename = "(" .. string.gsub(au.file or "", "/home/nicholas", "~") .. ")"
+      filename = "(" .. vim.fn.fnamemodify(au.file, ":~") .. ")"
       filename = string.gsub(filename, cfg_dir, "")
     end
 
