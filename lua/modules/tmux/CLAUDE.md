@@ -7,15 +7,6 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Neovim-tmux integration module, forked from [aserowy/tmux.nvim](https://github.com/aserowy/tmux.nvim). Provides seamless
 navigation, resizing, and clipboard sync between Neovim splits and tmux panes.
 
-## Refactoring Status
-
-Most functionality works in committed code. Active refactoring in the working directory:
-
-- `resize/resize.lua`: `get_state()` returns nil (missing return statement), `M.to()` references undefined `step_size`
-  variable, and only handles up/down — left/right cases not implemented
-- `keymaps.lua`: Large blocks of commented-out code from the old approach; `resize()` helper has a broken `vim.tbl_get`
-  call for determining axis
-
 ## Architecture
 
 **Entry point**: `init.lua` — exposes public API (move__, resize__, post_yank, sync_registers) and orchestrates setup in
@@ -48,8 +39,7 @@ The codebase uses vim-style hjkl directions internally. The tmux wrapper transla
 
 ## Testing
 
-No tests exist yet for this module. The parent Neovim config has test infrastructure:
+`tests/unit/tmux_*_spec.lua` covers layout parsing, navigation, options, the pane flag, resizing and versions. Run them
+with `./scripts/run_tests.sh unit` from the config root.
 
-- Framework: Plenary (unit) and Mini.test (integration)
-- Runner: `~/.config/nvim/scripts/run_tests.sh [unit|integration|all]`
-- Test location: `~/.config/nvim/tests/`
+tmux next-3.9 prints `window_layout` as JSON; `layout/parse.lua` reads that and the classic format.

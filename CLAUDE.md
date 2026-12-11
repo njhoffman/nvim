@@ -136,7 +136,7 @@ To add a new plugin config:
   - Indent: 2 spaces
   - Quote style: Auto-prefer double quotes
   - Call parentheses: Always
-- **Linting**: Uses luacheck (config: .luacheck, .luarc.json)
+- **Linting**: Uses luacheck (config: .luacheckrc, .luarc.json)
 
 ### Filetype Customizations
 
