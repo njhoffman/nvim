@@ -7,6 +7,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.45.1] - 2026-12-11
+
+### Changed
+
+- nvim-lint loads when `:Lint` runs instead of with every file.
+
 ## [0.45.0] - 2026-12-11
 
 ### Changed

@@ -468,50 +468,6 @@ confirm before fixing.
       `.claude/settings.local.json` and `lua/modules/tmux/.claude/settings.local.json` hold local permissions and home
       paths (no credentials found). Both are already gitignored; untrack them.
 
-## 14. Plugin configs
-
-- [x] **`:FormatDisable` does not stop formatting.** (p1) [bug] (added 2026-12-11) (done 2026-12-11 06:48) `configs/conform.lua:136`:
-      `format_after_save` ignores the flag and formats again after each save. Remove it, and add the commands to the
-      spec's `cmd`, since they do not exist before the first save.
-- [x] **Debugging cannot start.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 08:03) `plugins/dap.lua` has keys but the config
-      defines no adapters or configurations. Add `configs/nvim-dap.lua` (Lua, Python) and call `utils.apply_configs`.
-- [x] **CodeCompanion extensions are never loaded.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 08:03) `extensions/` and `adapters/` in
-      `configs/codecompanion/` are dead, so `:CodeCompanionHistory` does not exist. Enabling history saves every chat
-      and asks the model for titles. Needs a decision.
-- [x] **Kiwi ignores its wiki paths.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:55) `configs/kiwi.lua:1` passes two tables
-      where `setup` takes one list, so it uses `~/wiki`. The two names look swapped as well.
-- [x] **tiny-code-action loses its config.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:55) In `plugins/lsp.lua:30` the Telescope
-      and fzf-lua specs are list entries of the plugin instead of `dependencies`.
-- [x] **`:Other` loses most of its mappings.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:55) `configs/other.lua:272`: `unpack()`
-      in mid-table keeps one value. Use `vim.list_extend`.
-- [x] **"Share with CodeCompanion" errors.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:55) `ga` in `configs/oil.lua` and
-      `configs/mini-files.lua` uses fields codecompanion has renamed. Share one helper, as `:CodeCompanionShare` does.
-- [x] **Plugins broken by nvim-treesitter `main`.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 07:14) FeMaco and nvim-js-actions
-      require modules that branch no longer has; LunarVim/bigfile's treesitter feature does nothing, and
-      snacks.bigfile is on too. Remove all three; otter.nvim covers FeMaco.
-- [x] **Mappings to functions that no longer exist.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:55) refactoring's `gor` and
-      `<leader>rr` (`configs/refactoring.lua:37,51`) and yanky's `<leader>p[` / `<leader>p]`
-      (`configs/yanky.lua:109`).
-- [x] **Markdown opens slowly.** (p2) [perf] (added 2026-12-11) (done 2026-12-11 08:03) The site's `queries/markdown/injections.scm` combines
-      HTML blocks, so any parse scans the whole file (515 ms, 230 ms without, for 888 lines; measured by the nvcat
-      session with `--clean`). A copy in `queries/markdown/` without that line fixes it, but a lone `</details>` loses
-      its color and the copy needs refreshing. Needs a decision.
-- [ ] **lazy.nvim settings at the wrong level.** (p3) [perf] (added 2026-12-11) `utils/lazy/setup.lua:78,87`:
-      `rtp.disabled_plugins` belongs under `performance` and `custom_keys` under `ui`; both are ignored.
-- [x] **Config files silently replace `opts`.** (p2) [refactor] (added 2026-12-11) (done 2026-12-11 07:14) `utils/lazy/configs.lua:35`
-      drops a spec's `opts` and inline `config` when a config file matches (nvim-cmp, jq-playground, mini.jump2d,
-      leetcode). Warn, or pass `opts` on.
-- [x] **Smaller dead plugin settings.** (p3) [bug] (added 2026-12-11) (done 2026-12-11 07:14) The `gitcommit` completion sources are never
-      registered; dev-tools leaks a global `opts` and wraps `vim.ui.select`.
-- [x] **Prune old and duplicate plugins.** (p3) [chore] (added 2026-12-11) (done 2026-12-11 08:03) telescope-rg (old name of
-      telescope-live-grep-args), nvim-code-action-menu (listed twice), lspsaga fork, ntangle-lsp, lsp-colors,
-      codeexplain, dressing (archived), taskwiki (its build uses a dead URL).
-- [ ] **Lint on save.** (p3) [feature] (added 2026-12-11) nvim-lint loads on every BufReadPre but runs only
-      through `:Lint`. Run it on BufWritePost, or load it on the command.
-- [x] **Load more plugins on demand.** (p3) [perf] (added 2026-12-11) (done 2026-12-11 07:41) No trigger, so loaded at start:
-      github-nvim-theme, dbee, graphql, jq, convert, kiwi, grug-far, sshfs. nvim-projector pulls in neotest every
-      session. Measure before and after.
-
 ## 16. Tests, releases and docs
 
 - [x] **Integration tests never run.** (p1) [test] (added 2026-12-11) (done 2026-12-11 06:48) `scripts/run_minitest.lua` exits 0 before
