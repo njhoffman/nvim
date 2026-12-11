@@ -7,6 +7,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.54.0] - 2026-12-11
+
+### Added
+
+- `:Integrations keys` compares the Neovim, zsh and tmux keys: those tmux takes first, the same action on different
+  keys, and the same key with different actions.
+- `:Integrations scopes <file>` lists the scopes of a `.tmTheme` that the bat export doesn't color.
+
 ## [0.53.0] - 2026-12-11
 
 ### Removed

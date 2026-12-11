@@ -322,13 +322,13 @@ terminal environment.
 - [x] **Plugin skeleton.** (p2) [feature] (done 2026-12-11 11:21) A module under `lua/modules/integrations/` (see project 3) with one exporter
       per target and `:Integrations export <target>`. Reuse the existing colorscheme export
       (`docs/reference/colorscheme-export.md`). Targets in v0.52.0: bat, fzf, tmux.
-- [ ] **Highlight exporters.** (p2) [feature] Export the active highlights to other formats, starting with a bat /
+- [x] **Highlight exporters.** (p2) [feature] (done 2026-12-11 11:46) Export the active highlights to other formats, starting with a bat /
       sublime `.tmTheme`, then tmux and fzf colors. v0.52.0 exports
       colors to bat, fzf and tmux (`:Integrations export`), and bat 0.27 builds the theme without the error noted
       before. Left: write a report of two Lua tables, the highlight -> scope map used and the map
       of a full theme (catppuccin or tokyonight) with a best-guess match per scope or `""`, so missing highlights are
       easy to add.
-- [ ] **Keymap compatibility report.** (p2) [feature] Compare nvim keymaps with zsh (zle and fzf widgets) and tmux
+- [x] **Keymap compatibility report.** (p2) [feature] (done 2026-12-11 11:46) Compare nvim keymaps with zsh (zle and fzf widgets) and tmux
       bindings, list mismatches for the same action (file picker on `<C-p>` in nvim should be the fzf file widget in
       zsh; window navigation keys should match tmux pane navigation), and suggest changes.
 - [ ] **AI-assisted analysis.** (p3) [feature] Use the existing LLM setup (codecompanion, `lua/configs/codecompanion/`)
