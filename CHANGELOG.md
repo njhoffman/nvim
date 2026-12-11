@@ -7,6 +7,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.48.0] - 2026-12-11
+
+### Changed
+
+- `:Telescope frecency` runs the plugin's own picker and records opened files again. Its history starts over.
+
+### Removed
+
+- The old local frecency extension, which had recorded nothing since 2024.
+
 ## [0.47.0] - 2026-12-11
 
 ### Changed
