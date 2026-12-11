@@ -36,7 +36,7 @@ opt("foldlevel", 99)
 opt("foldminlines", 0)
 -- opt('formatoptions', 'jcroqlnt') -- (qjl1) Don't autoformat comments
 opt("grepformat", "%f:%l:%c:%m")
-opt("grepprg", "set grepprg=rg --vimgrep --no-heading --smart-case")
+opt("grepprg", "rg --vimgrep --no-heading --smart-case")
 -- vim.o.grepprg =
 --     "rg --smart-case --vimgrep --no-heading --follow --multiline-dotall --hidden --pcre2 --regexp" -- IMPORTANT: pipes should be escaped! e.g. `"text\.(Success\|Info)\("`
 opt("helpheight", 25)

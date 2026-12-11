@@ -650,16 +650,7 @@ map(
 -- use Q to record macro, qq to run macro (NeoComposer)
 -- map('n', 'q', '<nop>')
 
--- Taking from here: https://github.com/stoeffel/.dotfiles/blob/master/vim/visual-at.vim
--- function! ExecuteMacroOverVisualRange()
---   echo "@".getcmdline()
---   execute ":'<,'>normal @".nr2char(getchar())
--- endfunction
-map('x', '@', '<cmd><C-u>echo "@".getcmdline() | execute ":\'<,\'>normal @" . nr2char(getchar())<CR>', {
-  category = 'Macros',
-  desc = 'allows running macros only on selected files',
-})
-
+-- visual @ (a macro on each selected line) is in plugin/functions.user.vim
 map('x', '.', '<cmd>normal .<CR>', {
   category = 'Macros',
   desc = 'dot repeat macro',
@@ -1683,35 +1674,35 @@ map({ 'n' }, '<M-.>', "<cmd>lua require('configs.telescope.launcher')('builtin',
 --------------------------------------------------------------------------------------------------
 -- GIT -------------------------------------------------------------------------------------------
 
-map('n', '<leader>gf', "<cmd>require('configs.telescope.launcher')('builtin', 'git_files')<cr>", {
+map('n', '<leader>gf', "<cmd>lua require('configs.telescope.launcher')('builtin', 'git_files')<cr>", {
   category = 'Git',
   plugin = 'telescope.nvim',
   label = '󰊢 git files',
   desc = '󰊢 show git files in telescope',
 })
 
-map('n', '<leader>gb', "<cmd>require('configs.telescope.launcher')('builtin', 'git_files')<cr>", {
+map('n', '<leader>gb', "<cmd>lua require('configs.telescope.launcher')('builtin', 'git_branches')<cr>", {
   category = 'Git',
   plugin = 'telescope.nvim',
   label = '󰊢 git branches',
   desc = '󰊢 show git branches in telescope',
 })
 
-map('n', '<leader>gs', "<cmd>require('configs.telescope.launcher')('builtin', 'git_files')<cr>", {
+map('n', '<leader>gs', "<cmd>lua require('configs.telescope.launcher')('builtin', 'git_status')<cr>", {
   category = 'Git',
   plugin = 'telescope.nvim',
   label = '󰊢 git status',
   desc = '󰊢 show git status in telescope',
 })
 
-map('n', '<leader>gc', "<cmd>require('configs.telescope.launcher')('builtin', 'git_commits')<cr>", {
+map('n', '<leader>gc', "<cmd>lua require('configs.telescope.launcher')('builtin', 'git_commits')<cr>", {
   category = 'Git',
   plugin = 'telescope.nvim',
   label = '󰊢 git commits',
   desc = '󰊢 show git commits in telescope',
 })
 
-map('n', '<leader>gC', "<cmd>require('configs.telescope.launcher')('builtin', 'git_bcommits')<cr>", {
+map('n', '<leader>gC', "<cmd>lua require('configs.telescope.launcher')('builtin', 'git_bcommits')<cr>", {
   category = 'Git',
   plugin = 'telescope.nvim',
   label = '󰊢 git bcommits',
@@ -1819,15 +1810,15 @@ map('t', '<C-w><C-h>', '<C-\\><C-n><C-w>h', {
   category = 'Terminal',
   desc = 'terminal navigate left',
 })
-map('t', '<C-w><C-j>', '<C-\\><C-n>C-w>j', {
+map('t', '<C-w><C-j>', '<C-\\><C-n><C-w>j', {
   category = 'Terminal',
   desc = 'terminal navigate down',
 })
-map('t', '<C-w><C-k>', '<C-\\><C-n>C-w>k', {
+map('t', '<C-w><C-k>', '<C-\\><C-n><C-w>k', {
   category = 'Terminal',
   desc = 'terminal navigate up',
 })
-map('t', '<C-w><C-l>', '<C-\\><C-n>C-w>l', {
+map('t', '<C-w><C-l>', '<C-\\><C-n><C-w>l', {
   category = 'Terminal',
   desc = 'terminal navigate right',
 })
