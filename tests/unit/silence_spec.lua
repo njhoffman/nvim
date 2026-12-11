@@ -153,6 +153,33 @@ describe("silence", function()
     end)
   end)
 
+  it("restarts every language server in every buffer it had", function()
+    local get_clients, start = vim.lsp.get_clients, vim.lsp.start
+    local one, two = vim.api.nvim_create_buf(true, false), vim.api.nvim_create_buf(true, false)
+    local config, stopped, started = { name = "fake" }, 0, {}
+    vim.lsp.get_clients = function()
+      return {
+        {
+          config = config,
+          attached_buffers = { [one] = true, [two] = true },
+          stop = function()
+            stopped = stopped + 1
+          end,
+        },
+      }
+    end
+    vim.lsp.start = function(cfg, opts)
+      assert.equal(config, cfg)
+      started[opts.bufnr] = true
+    end
+    silence.silence_start()
+    silence.silence_stop()
+    vim.wait(50)
+    vim.lsp.get_clients, vim.lsp.start = get_clients, start
+    assert.equal(1, stopped)
+    assert.are.same({ [one] = true, [two] = true }, started)
+  end)
+
   it("never calls noice.setup, which would reset the user's options", function()
     silence.silence_start()
     silence.silence_stop()

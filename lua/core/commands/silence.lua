@@ -64,9 +64,13 @@ local function silence_start()
   end
 
   -- Save and stop LSP clients
-  state.lsp_clients = vim.lsp.get_clients()
-  if state.lsp_clients and #state.lsp_clients > 0 then
-    vim.lsp.stop_client(state.lsp_clients)
+  state.lsp_clients = {}
+  for _, client in ipairs(vim.lsp.get_clients()) do
+    table.insert(
+      state.lsp_clients,
+      { config = client.config, buffers = vim.tbl_keys(client.attached_buffers) }
+    )
+    client:stop()
   end
 
   -- Get notification statistics before clearing
@@ -125,14 +129,20 @@ local function silence_stop()
   end
 
   -- Restore notify level
-  notify.setup({ level = vim.log.levels.INFO })
+  package.loaded["configs.nvim-notify"] = nil
+  if not pcall(require, "configs.nvim-notify") then
+    notify.setup({ level = vim.log.levels.INFO })
+  end
 
   -- Restart LSP clients if they were stopped
   if state.lsp_clients and #state.lsp_clients > 0 then
+    local clients = state.lsp_clients
     vim.schedule(function()
-      for _, client in ipairs(state.lsp_clients) do
-        if client and client.name then
-          vim.lsp.start(client.config)
+      for _, client in ipairs(clients) do
+        for _, bufnr in ipairs(client.buffers) do
+          if vim.api.nvim_buf_is_loaded(bufnr) then
+            vim.lsp.start(client.config, { bufnr = bufnr })
+          end
         end
       end
     end)
