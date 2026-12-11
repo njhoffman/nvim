@@ -41,10 +41,11 @@ local function add(virtual, mode, lhs, rhs, opts, meta)
     table.insert(records.clues, { mode = record.mode, keys = record.lhs, desc = opts.desc })
   end
 
-  if vim.tbl_contains(records.list, unique_id) then
-    local existing = records.list[unique_id]
-    record.history = vim.fn.deepcopy(existing.history or {})
-    table.insert(record.history, vim.fn.deepcopy(existing))
+  local existing = records.list[unique_id]
+  if existing then
+    record.history = existing.history or {}
+    existing.history = nil
+    table.insert(record.history, existing)
   end
 
   records.list[unique_id] = record

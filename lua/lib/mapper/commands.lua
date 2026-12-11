@@ -46,7 +46,7 @@ end
 local map = function(modes, lhs, rhs, opts)
   opts = opts or {}
   modes = type(modes) == "string" and { modes } or modes
-  local meta = vim.fn.deepcopy(opts)
+  local meta = vim.deepcopy(opts)
   local key_opts = {
     desc = opts.desc or opts.label,
     remap = opts.remap == true or opts.noremap == false,
@@ -62,6 +62,9 @@ local map = function(modes, lhs, rhs, opts)
 
   vim.keymap.set(modes, lhs, rhs, key_opts)
   for _, mode in ipairs(modes) do
+    if not key_opts.buffer then
+      records.add(false, mode, lhs, rhs, key_opts, meta)
+    end
     whichkey_utils.map(mode, lhs, key_opts)
     whatkey_utils.map(mode, lhs, key_opts)
   end
