@@ -22,18 +22,24 @@ local edit_new_helpfile = function()
 end
 
 local export_help_files = function()
-  if vim.fn.isdirectory(cfg.dir_help) == 0 then
-    vim.fn.mkdir(cfg.dir_dest, "p")
-  end
+  vim.fn.mkdir(cfg.dir_dest, "p")
 
   local n = 0
-  local helpglob = vim.fn.glob(cfg.dir_src .. "/*", nil, true)
-  for _, file in ipairs(helpglob) do
-    if file ~= "_template.txt" then
-      vim.cmd("!cp " .. file .. " " .. cfg.dir_dest)
-      vim.cmd("helptags " .. cfg.dir_dest)
-      n = n + 1
+  for _, file in ipairs(vim.fn.glob(cfg.dir_src .. "/*", nil, true)) do
+    local name = vim.fs.basename(file)
+    if name ~= "_template.txt" then
+      local ok, err = vim.uv.fs_copyfile(file, cfg.dir_dest .. "/" .. name)
+      if ok then
+        n = n + 1
+      else
+        vim.notify("Could not export " .. name .. ": " .. err, vim.log.levels.ERROR)
+      end
     end
+  end
+  -- a duplicate tag is an error, after the tags file is written
+  local ok, err = pcall(vim.cmd.helptags, vim.fn.fnameescape(cfg.dir_dest))
+  if not ok then
+    vim.notify(err, vim.log.levels.WARN)
   end
   vim.notify("Exported " .. n .. " help files to " .. cfg.dir_dest)
 end
