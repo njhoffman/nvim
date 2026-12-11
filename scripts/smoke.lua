@@ -187,7 +187,7 @@ vim.api.nvim_create_autocmd("VimEnter", {
     end
 
     step("imports", function()
-      local state = require("import.commands.state")
+      local state = require("modules.importer.commands.state")
       for path in pairs(state.status.failures) do
         local info = state.status.info[path] or {}
         record(

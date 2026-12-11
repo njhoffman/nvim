@@ -11,7 +11,7 @@ local backup_import = function(mod_name, cb)
   end
 end
 
-local import_ok, importer = pcall(require, "import")
+local import_ok, importer = pcall(require, "modules.importer")
 if import_ok then
   importer.init({
     -- benchmarks = { "keymaps", "aucommands", "variables" },

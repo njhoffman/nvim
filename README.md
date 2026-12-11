@@ -47,8 +47,7 @@ them; "none found" means GitHub detects none, so check the project before reusin
 | `lua/early-retirement` | [chrisgrieser/nvim-early-retirement](https://github.com/chrisgrieser/nvim-early-retirement) | MIT |
 | `lua/feline` | [famiu/feline.nvim](https://github.com/famiu/feline.nvim) | GPL-3.0 |
 | `lua/file_history` | [dawsers/telescope-file-history.nvim](https://github.com/dawsers/telescope-file-history.nvim) | MIT |
-| `lua/frecency` | [nvim-telescope/telescope-frecency.nvim](https://github.com/nvim-telescope/telescope-frecency.nvim) | MIT |
-| `lua/import` | [miversen33/import.nvim](https://github.com/miversen33/import.nvim) | MIT |
+| `lua/modules/importer` | [miversen33/import.nvim](https://github.com/miversen33/import.nvim) | MIT |
 | `lua/lazy` | [folke/lazy.nvim](https://github.com/folke/lazy.nvim) | Apache-2.0 |
 | `lua/lib/lodash` | [axmat/lodash.lua](https://github.com/axmat/lodash.lua) | none found (header says MIT) |
 | `lua/live-command` | [smjonas/live-command.nvim](https://github.com/smjonas/live-command.nvim) | MIT |
@@ -70,7 +69,6 @@ them; "none found" means GitHub detects none, so check the project before reusin
 | `lua/telescope-helpgrep` | [catgoose/telescope-helpgrep.nvim](https://github.com/catgoose/telescope-helpgrep.nvim) | none found |
 | `lua/tint` | [levouh/tint.nvim](https://github.com/levouh/tint.nvim) | MIT |
 | `lua/treesitter-matchup`, `autoload/matchup` | [andymass/vim-matchup](https://github.com/andymass/vim-matchup) | MIT |
-| `lua/u` | [jrop/u.nvim](https://github.com/jrop/u.nvim) | none found |
 | `lua/yanky` | [gbprod/yanky.nvim](https://github.com/gbprod/yanky.nvim) | WTFPL |
 | `autoload/apathy.vim` | [tpope/vim-apathy](https://github.com/tpope/vim-apathy) | none found |
 | `autoload/asterisk.vim` | [haya14busa/vim-asterisk](https://github.com/haya14busa/vim-asterisk) | MIT |
