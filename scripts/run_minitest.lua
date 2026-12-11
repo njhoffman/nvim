@@ -1,57 +1,46 @@
--- Mini.test runner script
--- This script collects and runs all mini.test tests
+-- Runs the mini.test cases in tests/integration and exits 1 when any of them fails.
+-- Usage: nvim --headless --noplugin -u tests/minimal_init.lua -l scripts/run_minitest.lua [DIR]
 
--- Load mini.test
-local ok, MiniTest = pcall(require, 'mini.test')
+local ok, MiniTest = pcall(require, "mini.test")
 if not ok then
-  print('Error: mini.test not found')
-  print('Make sure mini.nvim is installed')
-  vim.cmd('cquit 1')
-  return
+  print("Error: mini.test not found")
+  os.exit(1)
 end
 
--- Get test directory from config path
-local config_dir = vim.fn.stdpath('config')
-local test_dir = config_dir .. '/tests/integration'
+local root = vim.fs.dirname(vim.fs.dirname(vim.fs.abspath(debug.getinfo(1, "S").source:sub(2))))
+local test_dir = arg[1] or (root .. "/tests/integration")
+local timeout_ms = 60000
 
--- Setup mini.test
 MiniTest.setup({
   collect = {
     find_files = function()
-      return vim.fn.globpath(test_dir, 'test_*.lua', true, true)
+      return vim.fn.globpath(test_dir, "test_*.lua", true, true)
     end,
     emulate_busted = false,
   },
   execute = {
-    reporter = MiniTest.gen_reporter.stdout({ group_depth = 2 }),
-    stop_on_error = false,
+    reporter = MiniTest.gen_reporter.stdout({ group_depth = 2, quit_on_finish = false }),
   },
-  silent = false,
 })
 
--- Run tests
-print('Running integration tests from: ' .. test_dir)
-print('')
+print("Running integration tests from: " .. test_dir)
+MiniTest.run()
 
-local cases = MiniTest.collect()
-if #cases == 0 then
-  print('No test files found')
-  vim.cmd('cquit 1')
-  return
+-- run() only queues the cases
+local finished = vim.wait(timeout_ms, function()
+  return not MiniTest.is_executing()
+end, 20)
+
+local cases = MiniTest.current.all_cases or {}
+local failed = 0
+for _, case in ipairs(cases) do
+  if not (case.exec and case.exec.state:find("^Pass")) then
+    failed = failed + 1
+  end
 end
 
-local stats = MiniTest.run(cases)
-
--- Print summary
-print('')
-if stats and type(stats) == "table" then
-  print(string.format('Tests: %d total, %d passed, %d failed',
-    stats.total or 0, stats.pass or 0, stats.fail or 0))
-
-  -- Exit with appropriate code
-  vim.cmd('cquit ' .. ((stats.fail or 0) == 0 and '0' or '1'))
-else
-  -- Fallback: assume success if we got this far
-  print('Tests completed')
-  vim.cmd('cquit 0')
+print(("\nTests: %d total, %d failed"):format(#cases, failed))
+if not finished then
+  print(("Timeout: not finished within %d s"):format(timeout_ms / 1000))
 end
+os.exit((finished and #cases > 0 and failed == 0) and 0 or 1)

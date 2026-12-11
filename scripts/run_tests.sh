@@ -52,6 +52,8 @@ setup_test_home() {
     mkdir -p "$TEST_HOME/data/nvim" "$TEST_HOME/state" "$TEST_HOME/cache"
     [ -d "$real_data/lazy" ] && ln -s "$(readlink -f "$real_data/lazy")" "$TEST_HOME/data/nvim/lazy"
     TEST_ENV=(
+        # No terminal multiplexer, display or parent Neovim to reach into
+        -u TMUX -u TMUX_PANE -u NVIM -u DISPLAY -u WAYLAND_DISPLAY
         "XDG_DATA_HOME=$TEST_HOME/data"
         "XDG_STATE_HOME=$TEST_HOME/state"
         "XDG_CACHE_HOME=$TEST_HOME/cache"
@@ -74,11 +76,11 @@ run_one_spec() {
     # plenary.busted.run exits Neovim with the result (0 passed, 1 failed, 2 errored)
     local run_cmd="lua require('plenary.busted').run('$spec')"
     if [ -n "$COVERAGE_OUT" ]; then
-        NVIM_COVERAGE="$WORK_DIR/$name.stats" timeout "$TEST_TIMEOUT" nvim --headless --noplugin \
+        NVIM_COVERAGE="$WORK_DIR/$name.stats" timeout -k 5 "$TEST_TIMEOUT" nvim --headless --noplugin \
             -i NONE -u "$NVIM_CONFIG_DIR/tests/minimal_init.lua" -c "$run_cmd" \
             >"$WORK_DIR/$name.log" 2>&1
     else
-        env -u NVIM_COVERAGE timeout "$TEST_TIMEOUT" nvim --headless --noplugin \
+        env -u NVIM_COVERAGE timeout -k 5 "$TEST_TIMEOUT" nvim --headless --noplugin \
             -i NONE -u "$NVIM_CONFIG_DIR/tests/minimal_init.lua" -c "$run_cmd" \
             >"$WORK_DIR/$name.log" 2>&1
     fi
@@ -86,7 +88,7 @@ run_one_spec() {
     echo "$status" >"$WORK_DIR/$name.status"
     case "$status" in
         0) result="ok" ;;
-        124) result="TIMEOUT after ${TEST_TIMEOUT}s" ;;
+        124 | 137) result="TIMEOUT after ${TEST_TIMEOUT}s" ;;
         *) result="FAIL (exit $status)" ;;
     esac
     elapsed="$(awk -v s="$start" -v e="$(date +%s.%N)" 'BEGIN { printf "%.1f", e - s }')"
@@ -129,7 +131,7 @@ run_plenary_tests() {
         status="$(cat "$WORK_DIR/$name.status" 2>/dev/null || echo 1)"
         if [ "$status" -ne 0 ]; then
             failed=1
-            [ "$status" -eq 124 ] && echo "Timeout: $spec did not finish within ${TEST_TIMEOUT}s"
+            { [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; } && echo "Timeout: $spec did not finish within ${TEST_TIMEOUT}s"
         fi
     done
 
@@ -154,7 +156,7 @@ run_minitest_tests() {
     echo -e "${YELLOW}Running Mini.test (Integration) Tests...${NC}"
     progress "integration: mini.test"
     setup_test_home
-    if env "${TEST_ENV[@]}" nvim --headless --noplugin -u "$NVIM_CONFIG_DIR/tests/minimal_init.lua" \
+    if env "${TEST_ENV[@]}" timeout -k 5 "$TEST_TIMEOUT" nvim --headless --noplugin -u "$NVIM_CONFIG_DIR/tests/minimal_init.lua" \
         -l "$NVIM_CONFIG_DIR/scripts/run_minitest.lua" 2>&1; then
         echo -e "${GREEN}✓ Mini.test tests passed${NC}"
         progress "integration: ok"
@@ -169,7 +171,7 @@ run_python_tests() {
     echo -e "${YELLOW}Running Python (benchmark harness) Tests...${NC}"
     progress "python: benchmark harness"
     # unittest reports on stderr; keep it with the other test output
-    if PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s "$NVIM_CONFIG_DIR/tests/bench" -p 'test_*.py' 2>&1; then
+    if PYTHONDONTWRITEBYTECODE=1 timeout -k 5 300 python3 -m unittest discover -s "$NVIM_CONFIG_DIR/tests/bench" -p 'test_*.py' 2>&1; then
         echo -e "${GREEN}✓ Python tests passed${NC}"
         progress "python: ok"
         return 0
@@ -188,7 +190,7 @@ run_script_tests() {
     fi
     progress "scripts: bats"
     # The bats tests run run_tests.sh on throwaway specs; keep them out of a coverage run
-    if env -u NVIM_COVERAGE bats "$NVIM_CONFIG_DIR/tests/scripts"; then
+    if env -u NVIM_COVERAGE timeout -k 5 600 bats "$NVIM_CONFIG_DIR/tests/scripts"; then
         echo -e "${GREEN}✓ bats tests passed${NC}"
         progress "scripts: ok"
         return 0

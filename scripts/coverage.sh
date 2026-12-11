@@ -10,6 +10,8 @@ STATS="$OUT/luacov.stats.out"
 mkdir -p "$OUT"
 cd "$ROOT" || exit 1
 
+# luacov adds to existing statistics; a failed run leaves some behind
+rm -f "$STATS"
 NVIM_COVERAGE="$STATS" ./scripts/run_tests.sh all || exit 1
 
 cat >"$OUT/.luacov" <<LUACOV

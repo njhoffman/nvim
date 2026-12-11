@@ -53,6 +53,24 @@ if coverage_stats and coverage_stats ~= "" then
   end
 end
 
+-- A clipboard in memory, so tests neither read nor replace the real one
+local clipboard = {}
+local function copy(register)
+  return function(lines, regtype)
+    clipboard[register] = { lines, regtype }
+  end
+end
+local function paste(register)
+  return function()
+    return clipboard[register] or { {}, "v" }
+  end
+end
+vim.g.clipboard = {
+  name = "test",
+  copy = { ["+"] = copy("+"), ["*"] = copy("*") },
+  paste = { ["+"] = paste("+"), ["*"] = paste("*") },
+}
+
 -- Set up basic test environment
 vim.o.swapfile = false
 vim.o.backup = false

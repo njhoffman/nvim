@@ -95,3 +95,31 @@ LUA
   [ "$status" -eq 1 ]
   [[ "$output" == *"Invalid test type: nope"* ]]
 }
+
+@test "stops a spec stuck in a Lua loop" {
+  cat >"$UNIT/stuck_spec.lua" <<'LUA'
+describe("stuck", function()
+  it("loops", function()
+    while true do
+    end
+  end)
+end)
+LUA
+  run_unit TEST_TIMEOUT=2
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"stuck_spec TIMEOUT"* ]]
+}
+
+@test "a failing integration case fails the runner" {
+  cat >"$UNIT/test_bad.lua" <<'LUA'
+local T = MiniTest.new_set()
+T["fails"] = function()
+  MiniTest.expect.equality(1, 2)
+end
+return T
+LUA
+  cd "$ROOT"
+  run nvim --headless --noplugin -i NONE -u tests/minimal_init.lua -l scripts/run_minitest.lua "$UNIT"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"1 failed"* ]]
+}
