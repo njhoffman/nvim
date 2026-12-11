@@ -1,3 +1,6 @@
+-- Renamed in Neovim 0.14
+local uri_from_buf = vim.uri and vim.uri.from_buf or vim.uri_from_bufnr
+
 local utils = require('quickfix.diagnostics.utils')
 local state = require('quickfix.diagnostics.state')
 local config = require('quickfix.diagnostics.config')
@@ -26,8 +29,8 @@ local sort_by_type = function(priority_uri)
     end
 
     if atypen == btypen then
-      local aok, auri = pcall(vim.uri_from_bufnr(a.bufnr))
-      local bok, buri = pcall(vim.uri_from_bufnr(b.bufnr))
+      local aok, auri = pcall(uri_from_buf, a.bufnr)
+      local bok, buri = pcall(uri_from_buf, b.bufnr)
 
       if aok and bok and auri == buri then
         return a.lnum < b.lnum
@@ -52,7 +55,7 @@ local get_qflist = function(opts)
 end
 
 local populate_qflist = function()
-  local priority_uri = vim.uri_from_bufnr(0)
+  local priority_uri = uri_from_buf(0)
 
   -- entering same buffer as we were before focusing quickfix
   -- if not state.change_since_render and priority_uri == state.last_priority_uri then

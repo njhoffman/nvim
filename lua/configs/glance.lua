@@ -86,7 +86,7 @@ local cfg = {
   hooks = {
     -- don't open if only one result and in current buf
     before_open = function(results, open, jump, method)
-      local uri = vim.uri_from_bufnr(0)
+      local uri = (vim.uri and vim.uri.from_buf or vim.uri_from_bufnr)(0)
       if #results == 1 then
         local target_uri = results[1].uri or results[1].targetUri
 

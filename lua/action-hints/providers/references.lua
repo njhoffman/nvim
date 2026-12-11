@@ -14,7 +14,7 @@ local function references(config)
 
   local bufnr = vim.api.nvim_get_current_buf()
   local cursor = vim.api.nvim_win_get_cursor(0)
-  local bufname = vim.uri_from_bufnr(bufnr)
+  local bufname = (vim.uri and vim.uri.from_buf or vim.uri_from_bufnr)(bufnr)
 
   local params = {
     textDocument = { uri = bufname },
