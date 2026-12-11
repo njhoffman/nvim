@@ -1011,7 +1011,6 @@ call s:h('BufferScrollArrow',    s:base8,          s:bg_other,       'bold')
     dependencies = { "nvim-lua/plenary.nvim", "MunifTanjim/nui.nvim" },
   },
   -- { 'rmagatti/auto-session', event = 'VimEnter' },
-  { "LunarVim/bigfile.nvim" },
   -- https://github.com/miversen33/netman.nvim
   {
     "glacambre/firenvim",
@@ -1324,31 +1323,6 @@ call s:h('BufferScrollArrow',    s:base8,          s:bg_other,       'bold')
   { "AndrewRadev/id3.vim", ft = "mp3" },
   { "susensio/magic-bang.nvim", event = "BufNewFile", cmd = "Bang" },
   { "ray-x/go.nvim", dependencies = { "ray-x/guihua.lua" }, ft = "go" },
-  {
-    "llllvvuu/nvim-js-actions",
-    dependencies = { "nvim-treesitter/nvim-treesitter" },
-    ft = {
-      "javascript",
-      "javascriptreact",
-      "javascript.jsx",
-      "typescript",
-      "typescriptreact",
-      "typescript.tsx",
-    },
-    init = function()
-      vim.api.nvim_create_autocmd("FileType", {
-        pattern = {
-          "javascript",
-          "javascriptreact",
-          "typescript",
-          "typescriptreact",
-        },
-        command = "nnoremap <buffer> gta "
-          .. ":lua require('nvim-js-actions').js_arrow_fn.toggle()<CR>",
-        -- can also do `require('nvim-js-actions/js-arrow-fn').toggle()`
-      })
-    end,
-  },
   -- for rendering panda dataframes in dap using visidata
   -- https://github.com/Willem-J-an/visidata.nvim
   {
@@ -1367,7 +1341,6 @@ call s:h('BufferScrollArrow',    s:base8,          s:bg_other,       'bold')
   -- https://github.com/fredrikaverpil/godoc.nvim
   -- https://github.com/fredrikaverpil/pydoc.nvim
   -- https://github.com/Zeioth/markmap.nvim
-  { "AckslD/nvim-FeMaco.lua", ft = { "markdown", "pandoc" } },
   {
     "MeanderingProgrammer/render-markdown.nvim",
     dependencies = { "nvim-treesitter/nvim-treesitter", "echasnovski/mini.icons", opts = {} },
