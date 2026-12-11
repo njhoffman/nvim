@@ -160,7 +160,7 @@ local oldfiles = function(user_opts)
   opts = vim.tbl_extend("force", opts, user_opts or {})
   opts.include_current_session = vim.nonnil(opts.include_current_session, true)
 
-  vim.cmd("silent! rshada!")
+  require("modules.oldfiles.recent").refresh()
 
   local current_buffer = vim.api.nvim_get_current_buf()
   local current_file = vim.api.nvim_buf_get_name(current_buffer)
