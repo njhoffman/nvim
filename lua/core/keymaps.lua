@@ -620,8 +620,12 @@ map("n", "<leader>ur", function()
 end, { desc = "󰑏redo all" })
 
 map("n", "<leader>uo", function()
-  local now = os.time()
-  local secsPassed = now - vim.b.timeOpened
+  -- a new file was never read, so it has no time
+  if not vim.b.timeOpened then
+    vim.notify("No open time for this buffer", vim.log.levels.WARN)
+    return
+  end
+  local secsPassed = os.time() - vim.b.timeOpened
   vim.cmd.earlier(tostring(secsPassed) .. "s")
 end, { desc = "󰑏undo since last open" })
 
@@ -961,10 +965,14 @@ map({'n', 'o', 'x'}, '[]', 'k$][%?}<CR>', {
 map('x', 'I', function() return vim.fn.mode() == 'V' and '^<C-v>I' or 'I' end, { expr = true, desc = "Block insert in line visual mode" })
 map('x', 'A', function() return vim.fn.mode() == 'V' and '$<C-v>A' or 'A' end, { expr = true, desc = "Block insert in line visual mode" })
 
-local searching_google_in_normal = [[:lua fn.system({'open', 'https://google.com/search?q=' .. vim.fn.expand("<cword>")})<CR>]]
-local searching_google_in_visual = [[<ESC>gv"gy<ESC>:lua fn.system({'open', 'https://google.com/search?q=' .. vim.fn.getreg('g')})<CR>]]
-map("n", "g!!", searching_google_in_normal)
-map("x", "g!!", searching_google_in_visual)
+local search_web = function(text)
+  vim.ui.open("https://google.com/search?q=" .. (vim.uri and vim.uri.encode or vim.uri_encode)(text))
+end
+map("n", "g!!", function() search_web(vim.fn.expand("<cword>")) end, { desc = "search the web for the word" })
+map("x", "g!!", function()
+  local lines = vim.fn.getregion(vim.fn.getpos("v"), vim.fn.getpos("."), { type = vim.fn.mode() })
+  search_web(table.concat(lines, " "))
+end, { desc = "search the web for the selection" })
 
 -- Shift-CR, Ctrl-CR in alacritty
 -- - { key: Return,   mods: Shift,   chars: "\x1b[13;2u" }
@@ -1655,7 +1663,7 @@ map({ 'n' }, '<leader><space>', "<cmd>lua Snacks.picker.pickers()<cr>", {
 })
 
 -- map({ 'n' }, '<M-,>', "<cmd>lua require('configs.telescope.actions.picker-history').prev_picker()<cr>", {
-map({ 'n' }, '<M-,>', "<cmd>lua require('configs.telescope.launcher')('builtin','resume', { cache_direction = prev })<cr>", {
+map({ 'n' }, '<M-,>', "<cmd>lua require('configs.telescope.actions.picker-history').prev_picker()<cr>", {
   category = 'Pickers',
   plugin = 'telescope.nvim',
   label = 'find pickers',
@@ -1663,7 +1671,7 @@ map({ 'n' }, '<M-,>', "<cmd>lua require('configs.telescope.launcher')('builtin',
 })
 
 
-map({ 'n' }, '<M-.>', "<cmd>lua require('configs.telescope.launcher')('builtin','resume', { cache_direction = next })<cr>", {
+map({ 'n' }, '<M-.>', "<cmd>lua require('configs.telescope.actions.picker-history').next_picker()<cr>", {
     category = 'Pickers',
     plugin = 'telescope.nvim',
     label = 'find pickers',

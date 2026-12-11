@@ -55,7 +55,7 @@ function! Toggle_verbose()
   endif
 endfunction
 
-command ToggleVerbose call Toggle_verbose()<cr>
+command! ToggleVerbose call Toggle_verbose()
 
 function! MergeTabs()
  if tabpagenr() == 1
@@ -107,11 +107,11 @@ function! Remove_comments(code)
 endfunction
 
 function Refresh_lsp()
-  lua vim.lsp.stop_client(vim.lsp.get_active_clients())
+  lua for _, client in ipairs(vim.lsp.get_clients()) do client:stop() end
   sleep 500m
   edit
 endfunction
-command RefreshLSP call Refresh_lsp()
+command! RefreshLSP call Refresh_lsp()
 
 function! ExecuteMacroOverVisualRange()
   echo "@".getcmdline()

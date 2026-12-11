@@ -96,10 +96,9 @@ end
 local function find_filename_in_parent_node(path_node, bufnr)
   local text = vim.treesitter.get_node_text(path_node, bufnr)
   local _, _, filename = string.find(text, '(.*)%.text$')
-  filename = string.sub(filename, 2, -2)
 
   if filename ~= nil then
-    return filename
+    return string.sub(filename, 2, -2)
   end
 
   local parent = path_node:parent()
@@ -119,7 +118,12 @@ end
 ---@param predicate string[]
 ---@return boolean
 local function hmts_path_handler(match, _, bufnr, predicate)
-  local node = match[predicate[2]]:parent()
+  local node = match[predicate[2]]
+  -- Neovim 0.12 gives a list of nodes per capture
+  if type(node) == 'table' then
+    node = node[#node]
+  end
+  node = node and node:parent()
   local target_path = vim.list_slice(predicate, 3, nil)
 
   while node do
@@ -148,7 +152,13 @@ end
 ---@param metadata table<string, string>
 local function hmts_inject_handler(match, _, bufnr, predicate, metadata)
   local path_node = match[predicate[2]]
-  local filename = find_filename_in_parent_node(path_node, bufnr)
+  if type(path_node) == 'table' then
+    path_node = path_node[#path_node]
+  end
+  local filename = path_node and find_filename_in_parent_node(path_node, bufnr)
+  if not filename then
+    return
+  end
   local alias = vim.filetype.match({ filename = filename })
 
   if alias == nil then
