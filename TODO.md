@@ -8,7 +8,7 @@ Items: `- [ ] **Title.** (pN) [category] summary`, with details on indented line
 (p3) low; categories are bug, feature, refactor, docs, test, chore and perf. `(due YYYY-MM-DD)` adds a deadline.
 `/todo`, `/todo-pop` and `todo-status` (`~/.shell/scripts`) read this file.
 
-Reviewed: 2026-11-27
+Reviewed: 2026-12-10
 
 ## 1. Update deprecated code after the Neovim update
 
@@ -195,6 +195,9 @@ implementing.
 - [ ] **nvim-hlslens lens templating.** (p3) [feature] Template the lens virtual text with default / near / nearest
       modes and rename the HlSearch groups, in the `~/git/nvim-hlslens` fork. Draft in
       `docs/reference/hlslens-templating.md`.
+- [x] **Coverage cannot find luacov.** (p2) [test] (added 2026-12-10) (done 2026-12-10 21:55) `tests/minimal_init.lua:29` adds only
+      `/usr/local/share/lua/5.1` to `package.path`, but luacov is in `~/.luarocks/share/lua/5.1`. Coverage runs collect
+      nothing and bats test 22 in `tests/scripts/run_tests.bats` fails. Add the `~/.luarocks` tree to the path.
 
 ## 6. Bugs
 
@@ -249,6 +252,18 @@ implementing.
       for `vim.notify`, barbecue's removed `BufModifiedSet` event (the "error with your imports" notice) is `OptionSet
       modified`, and `guifont` uses Neovide's syntax. The vim-matchup E216 and markdown E31 seen with `verbosefile`
       are `silent!` errors and never reach the screen.
+- [x] **lua-mimetypes fails to build on plugin update.** (p2) [bug] (added 2026-12-10) (done 2026-12-10 21:55) lazy.nvim runs `luarocks
+      --lua-version 5.1`, which picks the LuaJIT binary `~/.local/bin/lua` (2023) from PATH, so luarocks looks for headers
+      under `~/.local` and stops with "Failed finding Lua header files". Nothing is installed, so a rest.nvim request with
+      an external file body cannot load `mimetypes`. The plugin is pure Lua: in `lua/plugins/main.lua`, set
+      `build = false` and add its directory to `package.path`, as `xml2lua` does.
+- [ ] **oldfiles runs an unquoted filename in a shell.** (p3) [bug] (added 2026-12-10) `lua/modules/oldfiles/init.lua:22`
+      passes `"touch -a " .. args.file` to `os.execute`, so spaces or shell characters in a filename break it or run as
+      commands. Use `vim.uv.fs_utime` or `vim.system` with a list.
+- [ ] **Empty `v:null/` directory in the repo root.** (p3) [bug] (added 2026-12-10) Created 2026-11-14, probably by a
+      `mkdir` given an unset (`v:null`) path. Find the caller, then remove the directory.
+- [ ] **Packer key in the sqlite.lua spec.** (p3) [bug] (added 2026-12-10) `lua/plugins/main.lua:876` uses `run =`, which
+      lazy.nvim ignores (its key is `build`). Drop it, unless the `sqlite` and `luv` rocks are really needed.
 
 ## 7. Docs and code consistency
 
@@ -281,6 +296,8 @@ implementing.
       `vim.tbl_get` in `resize/` and `keymaps.lua`, none of which exist any more, and "Testing" says no tests exist
       while `tests/unit/tmux_*_spec.lua` has five specs. Rewrite both sections; note that tmux next-3.9 prints
       `window_layout` as JSON, which `layout/parse.lua` handles alongside the classic format.
+- [ ] **Wrong luacheck path in CLAUDE.md.** (p3) [docs] (added 2026-12-10) "Formatting" names `.luacheck`; the file is
+      `.luacheckrc`.
 
 ## 8. Editing behavior
 

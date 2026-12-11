@@ -569,7 +569,15 @@ call s:h('BufferScrollArrow',    s:base8,          s:bg_other,       'bold')
           package.path = package.path .. ";" .. plugin.dir .. "/?.lua"
         end,
       },
-      "lunarmodules/lua-mimetypes",
+      {
+        -- Pure Lua, but without a lua/ directory, so lazy.nvim builds it with luarocks. Skip that
+        -- and add it to the package path.
+        "lunarmodules/lua-mimetypes",
+        build = false,
+        config = function(plugin)
+          package.path = package.path .. ";" .. plugin.dir .. "/?.lua"
+        end,
+      },
     },
   },
   {

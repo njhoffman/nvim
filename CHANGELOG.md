@@ -7,6 +7,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.38.7] - 2026-12-10
+
+### Fixed
+
+- Plugin updates no longer fail on `lua-mimetypes` with "Failed finding Lua header files". It is pure Lua, so it now
+  loads through `package.path` instead of a luarocks build. rest.nvim requests with an external file body can use it
+  again.
+- Test coverage finds luacov in `~/.luarocks` as well as `/usr/local`; coverage runs collected nothing before.
+
 ## [0.38.6] - 2026-11-27
 
 ### Removed
