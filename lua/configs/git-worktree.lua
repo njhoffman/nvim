@@ -6,7 +6,6 @@
 -- clearjumps_on_change: Every time you switch branches, your jumplist will be cleared so that you don't accidentally go backward to a different branch and edit the wrong files.
 -- autopush: When creating a new worktree, it will push the branch to the upstream then perform a git rebase
 require("git-worktree").setup({})
-require("telescope").load_extension("git_worktree")
 
 -- -- op = Operations.Switch, Operations.Create, Operations.Delete
 -- -- metadata = table of useful values (structure dependent on op)

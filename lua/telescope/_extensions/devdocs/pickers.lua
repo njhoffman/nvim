@@ -12,6 +12,10 @@ local operations = require("modules.devdocs2.operations")
 local plugin_state = require("modules.devdocs2.state")
 local plugin_config = require("modules.devdocs2.config")
 
+local picker_options = function()
+  return plugin_config.options.telescope or require("telescope.themes").get_dropdown()
+end
+
 local devdoc_actions = require("telescope._extensions.devdocs.actions")
 local previewers = require("telescope._extensions.devdocs.previewers")
 local create_registry_maker = require("telescope._extensions.devdocs.display.registry")
@@ -23,13 +27,13 @@ local docitems_entry_maker = require("telescope._extensions.devdocs.display.doci
 ---@param on_attach function
 ---@return Picker
 local function new_registry_picker(prompt, entries, on_attach)
-  return pickers.new(plugin_config.options.telescope, {
+  return pickers.new(picker_options(), {
     prompt_title = prompt,
     finder = finders.new_table({
       results = entries,
       entry_maker = create_registry_maker(entries),
     }),
-    sorter = config.generic_sorter(plugin_config.options.telescope),
+    sorter = config.generic_sorter(picker_options()),
     previewer = previewers.metadata_previewer,
     attach_mappings = on_attach,
   })
@@ -100,13 +104,13 @@ end
 ---@param entries DocEntry[]
 ---@param float? boolean
 M.open_picker = function(entries, float)
-  local picker = pickers.new(plugin_config.options.telescope, {
+  local picker = pickers.new(picker_options(), {
     prompt_title = "Select an entry",
     finder = finders.new_table({
       results = entries,
       entry_maker = docitems_entry_maker,
     }),
-    sorter = config.generic_sorter(plugin_config.options.telescope),
+    sorter = config.generic_sorter(picker_options()),
     previewer = previewers.doc_previewer,
     attach_mappings = function(prompt_bufnr)
       actions.select_default:replace(function()
@@ -146,7 +150,7 @@ M.open_picker_alias_dyn = function(opts)
   opts.entry_maker = (opts.entry_maker or create_docitems_maker)(installed)
   local script_file = vim.fn.stdpath("config") .. "/luarocks/devdocs/lua_modules/bin/list"
   local command = { script_file }
-  local picker = pickers.new(plugin_config.options.telescope, {
+  local picker = pickers.new(picker_options(), {
     prompt_title = "Select an entry",
     finder = finders.new_oneshot_job(command, opts),
     previewer = previewers.doc_previewer,

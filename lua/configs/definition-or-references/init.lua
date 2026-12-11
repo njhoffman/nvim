@@ -12,7 +12,10 @@ local default_cfg = {
   on_references_result = nil,
 }
 
-local telescope_handler = require("configs.definition-or-references.telescope")
+-- on first use: this loads Telescope
+local telescope_handler = function(...)
+  return require("configs.definition-or-references.telescope")(...)
+end
 local cfg = { on_references_result = telescope_handler, debug = false }
 require("definition-or-references").setup(cfg)
 require("lib.mapper").map(

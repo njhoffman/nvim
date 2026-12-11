@@ -13,7 +13,7 @@ recall.setup({
     only_loaded = false,
   },
   telescope = {
-    autoload = true,
+    autoload = false,
     mappings = {
       unmark_selected_entry = {
         normal = "dd",

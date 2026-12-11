@@ -14,7 +14,6 @@ local cfg = {
       "telescope",
       "nui",
     },
-    telescope = require("telescope.themes").get_dropdown(),
     get_config = function(opts)
       if opts.select_options then
         return opts.select_options

@@ -5,7 +5,8 @@ local custom_filetypes = require("modules.devdocs2.config.filetypes")
 ---@class nvim_devdocs.Config
 local defaults = {
   dir_path = vim.fn.stdpath("data") .. "/devdocs",
-  telescope = require("telescope.themes").get_dropdown(),
+  -- options of the Telescope pickers; nil: the dropdown theme
+  telescope = nil,
   filetypes = custom_filetypes,
   float_win = {
     relative = "editor",

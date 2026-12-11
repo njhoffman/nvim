@@ -762,7 +762,6 @@ call s:h('BufferScrollArrow',    s:base8,          s:bg_other,       'bold')
     event = "VeryLazy",
     dependencies = {
       "echasnovski/mini.hipatterns", -- Optional: Needed for line highlighting ('fine-grained' hipatterns plugin)
-      "nvim-telescope/telescope.nvim", -- Optional: If you want to use the `:Debugprint search` command with telescope.nvim
       "folke/snacks.nvim", -- Optional: If you want to use the `:Debugprint search` command with snacks.nvim
     },
   },
@@ -815,7 +814,9 @@ call s:h('BufferScrollArrow',    s:base8,          s:bg_other,       'bold')
     "nvim-telescope/telescope.nvim",
     dir = vim.env.HOME .. "/git/telescope.nvim",
     cmd = "Telescope",
-    lazy = false,
+    init = function()
+      require("configs.telescope.idle").setup()
+    end,
     -- opts = { extensions = { gpt = { title = "Gpt Actions", } } },
     -- event = 'VeryLazy',
     dependencies = {

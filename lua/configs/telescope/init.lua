@@ -7,6 +7,13 @@ telescope.run = launcher
 local internal = require("telescope.builtin.__internal")
 internal.reloader = require("configs.telescope.reloader")
 
+-- the fork draws separators between results, without a color of their own
+vim.api.nvim_set_hl(
+  0,
+  "TelescopeResultsEntrySeparator",
+  { default = true, link = "TelescopeNormal" }
+)
+
 local commands = require("configs.telescope.commands")
 local mappings = require("configs.telescope.mappings")
 local pickers = require("configs.telescope.pickers")
@@ -122,30 +129,32 @@ local basecfg = {
 
 require("configs.telescope.log").setup()
 
-vim.api.nvim_create_augroup("Hacks", { clear = true })
-vim.api.nvim_create_autocmd("VimEnter", {
-  pattern = "*",
-  callback = function()
-    local defaults = vim.tbl_deep_extend("force", basecfg, require("telescope._layouts.default"))
-    local telescope_config = {
-      defaults = defaults,
-      pickers = pickers,
-      extensions = extensions.get(),
-    }
-    if telescope_config.debug then
-      logger:info("pre-layout: ", vim.inspect(telescope_config.defaults.layout_config))
-    end
+local setup = function()
+  local defaults = vim.tbl_deep_extend("force", basecfg, require("telescope._layouts.default"))
+  local telescope_config = {
+    defaults = defaults,
+    pickers = pickers,
+    extensions = extensions.get(),
+  }
+  if telescope_config.debug then
+    logger:info("pre-layout: ", vim.inspect(telescope_config.defaults.layout_config))
+  end
 
-    telescope.setup(telescope_config)
+  telescope.setup(telescope_config)
 
-    if telescope_config.debug then
-      logger:info("post-layout: ", vim.inspect(require("telescope.config").values.layout_config))
-    end
+  if telescope_config.debug then
+    logger:info("post-layout: ", vim.inspect(require("telescope.config").values.layout_config))
+  end
 
-    extensions.load()
-  end,
-  desc = "Create startup time notification when vim is finished loading",
-})
+  extensions.load()
+end
+
+-- Telescope loads on first use, usually after startup
+if vim.v.vim_did_enter == 1 then
+  setup()
+else
+  vim.api.nvim_create_autocmd("VimEnter", { once = true, callback = setup })
+end
 
 vim.api.nvim_create_autocmd("VimResized", {
   pattern = "*",

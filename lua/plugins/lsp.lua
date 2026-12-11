@@ -3,6 +3,12 @@ local utils = require("utils.lazy")
 local plugins = {
   { "bassamsdata/namu.nvim" },
   {
+    "rachartier/tiny-code-action.nvim",
+    -- on require() only: its setup loads Telescope
+    lazy = true,
+    dependencies = { "nvim-lua/plenary.nvim", "ibhagwan/fzf-lua" },
+  },
+  {
     "neovim/nvim-lspconfig",
     opts = { inlay_hints = { enabled = true } },
     event = { "BufReadPost", "BufNewFile", "LspAttach" },
@@ -18,7 +24,7 @@ local plugins = {
         config = function()
           require("lsp-toggle").setup({
             create_cmds = true, -- Whether to create user commands
-            telescope = true, -- Whether to load telescope extensions
+            telescope = false, -- configs/telescope/extensions.lua loads the extension
           })
         end,
       },
@@ -27,16 +33,6 @@ local plugins = {
       { "artemave/workspace-diagnostics.nvim" },
       "b0o/schemastore.nvim", -- for jsonls
       { "yarospace/dev-tools.nvim" },
-      {
-        "rachartier/tiny-code-action.nvim",
-        dependencies = {
-          "nvim-lua/plenary.nvim",
-          -- optional pickers
-          "nvim-telescope/telescope.nvim",
-          "ibhagwan/fzf-lua",
-        },
-        -- .. or via snacks { "folke/snacks.nvim", opts = { terminal = {}, }
-      },
       {
         "piersolenski/wtf.nvim",
         dependencies = { "MunifTanjim/nui.nvim" },

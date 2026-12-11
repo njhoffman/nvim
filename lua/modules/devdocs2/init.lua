@@ -5,16 +5,20 @@ local M = {}
 local log = require("modules.devdocs2.log")
 local list = require("modules.devdocs2.list")
 local state = require("modules.devdocs2.state")
-local pickers = require("telescope._extensions.devdocs.pickers")
 local operations = require("modules.devdocs2.operations")
 local config = require("modules.devdocs2.config")
 local completion = require("modules.devdocs2.completion")
+
+-- on first use: this loads Telescope
+local pickers = function()
+  return require("telescope._extensions.devdocs.pickers")
+end
 
 M.fetch_registry = operations.fetch
 
 M.install_doc = function(args)
   if vim.tbl_isempty(args.fargs) then
-    pickers.installation_picker()
+    pickers().installation_picker()
   else
     operations.install_args(args.fargs, true)
   end
@@ -22,7 +26,7 @@ end
 
 M.uninstall_doc = function(args)
   if vim.tbl_isempty(args.fargs) then
-    pickers.uninstallation_picker()
+    pickers().uninstallation_picker()
   end
 
   for _, arg in pairs(args.fargs) do
@@ -35,11 +39,11 @@ M.open_doc = function(args, float)
     log.debug("Opening all installed entries")
     local installed = list.get_installed_alias()
     local entries = list.get_doc_entries(installed)
-    pickers.open_picker(entries or {}, float)
+    pickers().open_picker(entries or {}, float)
   else
     local alias = args.fargs[1]
     log.debug("Opening " .. alias .. " entries")
-    pickers.open_picker_alias(alias, float)
+    pickers().open_picker_alias(alias, float)
   end
 end
 
@@ -68,7 +72,7 @@ M.open_doc_current_file = function(float)
   local entries = list.get_doc_entries(docs)
 
   if entries and not vim.tbl_isempty(entries) then
-    pickers.open_picker(entries, float)
+    pickers().open_picker(entries, float)
   else
     log.error("No documentation found for the current filetype")
   end
@@ -76,7 +80,7 @@ end
 
 M.update = function(args)
   if vim.tbl_isempty(args.fargs) then
-    pickers.update_picker()
+    pickers().update_picker()
   else
     operations.install_args(args.fargs, true, true)
   end

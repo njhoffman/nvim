@@ -7,6 +7,11 @@ local c_actions = require("configs.telescope.actions")
 local extension_configs = {
   ["devhints"] = {},
   ["nerdy"] = {},
+  -- nvim-notify only loads its own when it is set up after Telescope
+  ["notify"] = {},
+  ["recall"] = {},
+  ["ToggleLSP"] = {},
+  ["git_worktree"] = {},
   ["unicode"] = {},
 
   ["oldfiles"] = {

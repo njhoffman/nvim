@@ -85,4 +85,5 @@ local defaults = {
   },
 }
 
-require("tiny-code-action").setup()
+-- without a picker, setup() loads Telescope to see whether it is there
+require("tiny-code-action").setup({ picker = "telescope" })

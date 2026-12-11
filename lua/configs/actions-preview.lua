@@ -67,10 +67,20 @@ local cfg = {
     -- "patience" patience diff algorithm
     -- "histogram" histogram diff algorithm
   },
-  telescope = require("telescope.themes").get_ivy({
-    winblend = 10,
+  -- telescope.themes.get_ivy(), spelled out so that Telescope is not loaded for it
+  telescope = {
+    theme = "ivy",
+    sorting_strategy = "ascending",
+    layout_strategy = "bottom_pane",
     layout_config = { height = 10 },
-  }),
+    border = true,
+    borderchars = {
+      prompt = { "─", " ", " ", " ", "─", "─", " ", " " },
+      results = { " " },
+      preview = { "─", "│", "─", "│", "╭", "╮", "╯", "╰" },
+    },
+    winblend = 10,
+  },
   -- telescope = vim.tbl_extend('force', require('telescope.themes').get_cursor({ winblend = 10 }), {
   -- telescope = vim.tbl_extend('force', require('telescope.themes').get_dropdown({ winblend = 10 }), {
   -- a function to make a table containing the values to be displayed.
