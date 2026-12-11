@@ -8,8 +8,10 @@ local cfg = {
     "s", -- Space
     "t", -- Tab
   },
+  -- its [s and ]s would replace the spelling motions
+  mappings = { motion = false },
 }
-require("sort").setup()
+require("sort").setup(cfg)
 
 -- vim.cmd([[
 --   nnoremap <silent> go <Cmd>Sort<CR>

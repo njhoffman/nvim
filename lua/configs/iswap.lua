@@ -55,8 +55,6 @@ end
 
 map("n", "<leader><", swap_with_left, { desc = "Swap with [count] left node", expr = true })
 map("n", "<leader>>", swap_with_right, { desc = "Swap with [count] right node", expr = true })
-map("n", "[s", swap_with_left, { desc = "Swap with [count] left node", expr = true })
-map("n", "]s", swap_with_right, { desc = "Swap with [count] right node", expr = true })
 map({ "n" }, "<M-;>", "<cmd>ISwapNodeWith<cr>", {
   category = "Format",
   label = "󰓡swap node with",

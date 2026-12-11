@@ -64,21 +64,6 @@ local plugins = {
       "SSHEdit",
       "SSHBrowse",
     },
-    keys = {
-      { "<leader>mm", desc = "Mount an SSH host" },
-      { "<leader>mu", desc = "Unmount an SSH host" },
-      { "<leader>mU", desc = "Unmount all SSH hosts" },
-      { "<leader>me", desc = "Explore an SSH mount" },
-      { "<leader>md", desc = "Change dir to an SSH mount" },
-      { "<leader>mo", desc = "Run a command on an SSH mount" },
-      { "<leader>mc", desc = "Edit the SSH config" },
-      { "<leader>mr", desc = "Reload the SSH config" },
-      { "<leader>mf", desc = "Find files on an SSH mount" },
-      { "<leader>mg", desc = "Grep an SSH mount" },
-      { "<leader>mF", desc = "Find files on an SSH host" },
-      { "<leader>mG", desc = "Grep on an SSH host" },
-      { "<leader>mt", desc = "SSH terminal" },
-    },
     config = function()
       -- Refer to the configuration section below
       -- or leave empty for defaults
@@ -154,20 +139,9 @@ local plugins = {
             preferred_picker = "auto", -- one of: "auto", "snacks", "fzf-lua", "telescope", "mini"
           },
         },
-        lead_prefix = "<leader>m", -- change keymap prefix (default: <leader>m)
-        keymaps = {
-          mount = "<leader>mm", -- creates an ssh connection and mounts via sshfs
-          unmount = "<leader>mu", -- disconnects an ssh connection and unmounts via sshfs
-          unmount_all = "<leader>mU", -- disconnects all ssh connections and unmounts via sshfs
-          explore = "<leader>me", -- explore an sshfs mount using your native editor
-          change_dir = "<leader>md", -- change dir to mount
-          command = "<leader>mo", -- run command on mount
-          config = "<leader>mc", -- edit ssh config
-          reload = "<leader>mr", -- manually reload ssh config
-          files = "<leader>mf", -- browse files using chosen picker
-          grep = "<leader>mg", -- grep files using chosen picker
-          terminal = "<leader>mt", -- open ssh terminal session
-        },
+        -- No keys: the plugin always maps some, so they go where nothing can type them. <leader>m is
+        -- multicursor's
+        lead_prefix = "<Plug>(sshfs)",
       }
       require("sshfs").setup(defaults)
       -- 🔧 Commands
@@ -185,25 +159,6 @@ local plugins = {
       -- :SSHChangeDir - Change directory to mount (tcd)
       -- :SSHCommand [cmd] - Run custom command (e.g. Oil, Telescope)
       -- :SSHTerminal - Open terminal session (reuses auth)
-      -- 🎹 Key Mapping
-      -- Default keybindings under <leader>m (fully customizable):
-      --
-      -- Mapping	Description
-      -- <leader>mm	Mount an SSH host
-      -- <leader>mu	Unmount an active session
-      -- <leader>mU	Unmount all active sessions
-      -- <leader>me	Explore SSH mount via native edit
-      -- <leader>md	Change dir to mount
-      -- <leader>mo	Run command on mount
-      -- <leader>mc	Edit SSH config
-      -- <leader>mr	Reload SSH configuration
-      -- <leader>mf	Find files
-      -- <leader>mg	Grep files
-      -- <leader>mF	Live find (remote)
-      -- <leader>mG	Live grep (remote)
-      -- <leader>mt	Open SSH terminal session
-      -- If which-key.nvim is installed, the <leader>m group will be labeled with a custom icon (󰌘).
-      --
       -- 🚀 Usage
       -- :SSHConnect — pick a host and mount path (home/root/custom/global_paths/host_paths).
       -- Work from the mount:

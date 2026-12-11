@@ -24,7 +24,7 @@ local function map_repl(keys, shell, opts)
   end, { desc = opts.desc })
 end
 
-map_repl("p", "python", {
+map_repl("P", "python", {
   desc = "Open a  Python REPL",
 })
 map_repl("n", "node", {

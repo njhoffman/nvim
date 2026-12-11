@@ -106,11 +106,10 @@ map("n", "<leader>iS", function()
   Snacks.profiler.scratch()
 end, { desc = "Profiler Scratch Bufer" })
 
-map("n", "<leader><", function()
+map("n", "<leader>.", function()
   Snacks.scratch()
 end, { desc = "Toggle scratch buffer" })
 
--- { "<leader>.",  function() Snacks.scratch() end, desc = "Toggle Scratch Buffer" },
 -- { "<leader>S",  function() Snacks.scratch.select() end, desc = "Select Scratch Buffer" },
 
 -- Highlight                 Group                 Default      Group  Description
