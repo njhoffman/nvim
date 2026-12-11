@@ -116,12 +116,15 @@ local function build_undolist(opts)
   local ut = vim.fn.undotree()
 
   -- TODO: maybe use this opportunity to limit the number of root nodes we process overall, to ensure good performance
-  local undolist = _traverse_undotree(opts, ut.entries, 0)
+  local ok, undolist = pcall(_traverse_undotree, opts, ut.entries, 0)
 
-  -- restore everything after all diffs have been created
+  -- restore the text even when a diff failed, or the buffer would keep an old state
   -- BUG: `gi` (last insert location) is being killed by our method, we should save that as well
   vim.cmd('silent undo ' .. ut.seq_cur)
-  vim.api.nvim_win_set_cursor(0, cursor)
+  pcall(vim.api.nvim_win_set_cursor, 0, cursor)
+  if not ok then
+    error(undolist, 0)
+  end
 
   return undolist
 end

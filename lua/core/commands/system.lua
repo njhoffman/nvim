@@ -42,14 +42,22 @@ local function trash_file()
 
   local basename = vim.fn.expand("%:t")
 
-  local res = vim.fn.jobstart({ "trash-put", fname })
-  if res > 0 then
-    vim.cmd.bwipeout()
-    vim.notify('"' .. basename .. '" sent to trash', vim.log.levels.INFO)
-  else
-    vim.notify("Could not delete file: " .. fname, vim.log.levels.ERROR)
-  end
+  local buf = vim.api.nvim_get_current_buf()
+  vim.system({ "trash-put", "--", fname }, { text = true }, function(result)
+    vim.schedule(function()
+      if result.code ~= 0 then
+        local reason = vim.trim(result.stderr or "")
+        vim.notify("Could not trash " .. fname .. ": " .. reason, vim.log.levels.ERROR)
+        return
+      end
+      if vim.api.nvim_buf_is_valid(buf) then
+        pcall(vim.api.nvim_buf_delete, buf, { force = true })
+      end
+      vim.notify('"' .. basename .. '" sent to trash', vim.log.levels.INFO)
+    end)
+  end)
 end
+
 return {
   trash_file = trash_file,
   yank_path = yank_path,
