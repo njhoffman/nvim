@@ -55,6 +55,7 @@ end
 local enhanced_find_files = function(opts)
   opts = opts or {}
   local results = oldfiles_list(opts)
+  local was_empty = true
 
   pickers
     .new(opts, {
@@ -68,6 +69,11 @@ local enhanced_find_files = function(opts)
       sorter = conf.file_sorter(opts),
       on_input_filter_cb = function(prompt)
         local is_empty = prompt == nil or prompt == ""
+        -- the finder keeps its results while the prompt changes, so start fd once
+        if is_empty == was_empty then
+          return { prompt = prompt }
+        end
+        was_empty = is_empty
         if is_empty then
           return {
             prompt = prompt,
