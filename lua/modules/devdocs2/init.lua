@@ -54,8 +54,7 @@ M.get_by_filetype = function()
 end
 
 M.open_doc_current_file = function(float)
-  local installed = list.get_installed_alias()
-  local aliases = installed
+  local aliases = M.get_by_filetype()
   if type(aliases) == "string" then
     aliases = { aliases }
   end

@@ -42,13 +42,13 @@ end
 
 local get_alias_filetypes = function(aliases, unmatched)
   unmatched = unmatched or {}
-  for _, alias in ipairs(aliases) do
+  for _, alias in ipairs(aliases or {}) do
     alias.filetypes = vim.fn.join(match_filetypes(alias.slug), ",")
     if #alias.filetypes == 0 then
       unmatched[alias.slug] = true
     end
   end
-  return aliases, unmatched
+  return aliases or {}, unmatched
 end
 
 return {

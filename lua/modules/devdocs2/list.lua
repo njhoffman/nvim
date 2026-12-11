@@ -151,7 +151,8 @@ M.get_doc_variants = function(name)
   end
 
   for _, entry in pairs(entries) do
-    if vim.startswith(entry.slug, name) then
+    -- "c" is not "cpp": a variant only adds a version
+    if entry.slug == name or vim.startswith(entry.slug, name .. "~") then
       local alias = entry.slug:gsub("~", "-")
       table.insert(variants, alias)
     end

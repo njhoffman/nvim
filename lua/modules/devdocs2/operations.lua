@@ -23,14 +23,19 @@ M.fetch = function()
     headers = {
       ["User-agent"] = "chrome", -- fake user agent, see #25
     },
-    callback = function(response)
+    callback = vim.schedule_wrap(function(response)
+      local ok, registry = pcall(vim.json.decode, response.body or "")
+      if response.status ~= 200 or not ok or type(registry) ~= "table" then
+        log.error("No registry received, HTTP status: " .. tostring(response.status))
+        return
+      end
       if not DATA_DIR:exists() then
         log.debug("Docs directory not found, creating a new directory")
         DATA_DIR:mkdir()
       end
       fs.write_registry(response.body)
       log.info("DevDocs registry has been written to the disk")
-    end,
+    end),
     on_error = function(error)
       log.error("Error when fetching registry, exit code: " .. error.exit)
     end,
