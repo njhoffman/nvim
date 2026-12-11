@@ -482,3 +482,170 @@ drop what no longer is.
 - [x] **Deprecated API migration.** (p1) [chore] Replaced every deprecated API in the config and added
       `tests/unit/deprecated_api_spec.lua` to keep them out (v0.13.0 - v0.14.0). The table and what was left upstream
       are in `docs/reference/deprecated-apis.md`.
+
+### 15. Own modules (completed 2026-12-11)
+
+- [x] **Timers and autocommands that never stop.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:55)
+      `modules/tmux/resize/resize.lua:33`: a 1 s timer keeps running and mini.animate stays off after resizing from a
+      right or lower split. `modules/tail/commands.lua:78`: `:TailStop` errors first, so the 5 s timer runs on.
+      `components/beacon.lua:402,538`: an error every 100 ms after `G` then `dap`; `:Beacon enable` fails.
+- [x] **Color scan is slow.** (p2) [perf] (added 2026-12-11) (done 2026-12-11 06:58) `modules/components/color.lua:277` rescans buffers
+      under 500 lines when the cursor settles, compiling 3 regexes per line; group names collide and `#abc` expands
+      wrongly. Compile once and scan only visible changes.
+- [x] **gitops picker errors.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:58) `search/show_custom_functions.lua:94` omits
+      `opts`, so "Git branches" and "Search in content history" fail. `utils/git.lua:27-153` builds wrong or unquoted
+      shell commands; use `vim.system` with argument lists.
+- [x] **Quickfix list shows wrong names.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:55)
+      `modules/components/quickfix/init.lua:189` treats entries with no buffer (`:make`, `:cexpr`) as the current
+      file.
+- [x] **Picker history is empty.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:55)
+      `telescope/_extensions/pickers_history/handler.lua:54` clears its list and never reloads it, so previous and
+      next do nothing and the database grows.
+- [x] **`:Stats` subcommands fail.** (p3) [bug] (added 2026-12-11) (done 2026-12-11 07:03) `modules/stats/`: keys `list`, `table` and
+      `tree` error, views stay empty (swapped arguments in `sinks.lua`), and the file count freezes the editor.
+- [x] **`:AltAssign` and `:AltClose` fail.** (p3) [bug] (added 2026-12-11) (done 2026-12-11 06:58) `modules/alt/assign.lua:10,77`
+      indexes a string and uses an undefined `file`; `alt.lua` does not escape paths.
+- [x] **devdocs2 fails without a registry.** (p3) [bug] (added 2026-12-11) (done 2026-12-11 07:09) The list errors when no registry
+      exists, a failed download is saved as one, and `:DevdocsOpenCurrent` ignores the file type.
+- [x] **Pane navigation calls tmux every time.** (p3) [perf] (added 2026-12-11) (done 2026-12-11 07:03)
+      `modules/tmux/navigation/navigate.lua:27` blocks on 1-3 `tmux` calls per press, even between splits.
+- [x] **Enhanced find files runs `fd` per key.** (p3) [perf] (added 2026-12-11) (done 2026-12-11 07:14)
+      `telescope/_extensions/enhanced_find_files.lua`.
+- [x] **Smaller module bugs.** (p3) [bug] (added 2026-12-11) (done 2026-12-11 07:14) `:RunFile` does nothing; the oldfiles picker maps
+      keys in one mode only; the `dotfiles`, `dumb_jump` and `fences` extensions require missing modules;
+      `modules.tracker.setup` is all comments; `lsp_hover` autocommands run though their key is overridden.
+
+### 13. Broken keys, commands and file types (completed 2026-12-11)
+
+- [x] **Colorscheme changes raise an error.** (p1) [bug] (added 2026-12-11) (done 2026-12-11 06:48)
+      `modules/components/term_sync.lua:22` calls `_G.is_within_termux`, which nothing defines. Reproduced: `doautocmd
+      ColorScheme` fails; UIEnter and UILeave use it too. Remove the check and give the autocommands a group.
+- [x] **`:grep` does not search.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:52) `core/options/vim.lua:39` sets `grepprg` to the
+      text `set grepprg=rg ...` (seen live). Use `rg --vimgrep --no-heading --smart-case`.
+- [x] **`<leader>g` picker keys lack `lua`.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:52) `core/keymaps.lua:1686-1714` uses
+      `<cmd>require(...)`, an unknown command. `gb` is hidden by the gitsigns map; `gs` also names the wrong picker.
+- [x] **Opening some files changes keys everywhere.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:52) `after/ftplugin/lua.lua:25`
+      maps `<F5>` globally to `:Reload3`, replacing DAP Continue; `vue.lua` maps `]]` and `[[` globally to a search
+      that never matches; `c.lua` sets indent options globally. Make them buffer-local.
+- [x] **HTML and spidercode matches pile up.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:52) `after/ftplugin/html.lua:16` adds 7
+      `matchadd()` patterns per FileType event and never removes them; they stay in the window for the next file.
+- [x] **HTML uses a missing indent function.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:52) `core/autocommands/init.lua:19`
+      sets `indentexpr=JavascriptIndent()`, which nothing defines. Delete it.
+- [x] **Dockerfiles get filetype `Dockerfile`.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:52) `core/autocommands/init.lua:76`
+      sets a capital D after `filetype.lua` has set `dockerfile`, so ftplugin and syntax do not match. Delete both
+      lines.
+- [x] **Visual `@` fails.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:52) `core/keymaps.lua:658` has `<C-u>` inside `<cmd>` (the
+      map is live) and hides the working one in `plugin/functions.user.vim`. Delete it.
+- [x] **Terminal window keys miss a `<`.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:52) `core/keymaps.lua:1822-1830`:
+      `<C-w><C-j/k/l>` type `C-w>j` instead of moving.
+- [x] **`:Reload` is unreliable.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:52) `core/commands/reload.lua`: errors on top-level
+      files, tests `filereadable()` as a boolean (0 is true in Lua), and runs each module twice.
+- [x] **`vim.print` is replaced by a lossy version.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:58)
+      `lib/logger/debug/init.lua:44` shows only the first argument, shows nil as `{}`, returns nothing, and leaves a
+      global `gF` map that errors.
+- [x] **Buffer history errors on deleted buffers.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:52)
+      `core/commands/buffer.lua:50,63,74` (`<M-Tab>`, `<leader>bb`, `<M-C-O>`) does not check that a buffer still
+      exists.
+- [x] **SilenceToggle does not restore.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:52) `core/commands/silence.lua:102-135`
+      resets nvim-notify to its defaults and restarts LSP only in the current buffer.
+- [x] **Format keys set too early.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:52) `core/lsp/init.lua:74` sets keys before
+      per-server capabilities are turned off, so `<leader>ff` fails in Lua, TypeScript, bash and CSS. It should call
+      conform.
+- [x] **Command abbreviations fire in searches.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:52) `cabbrev` in
+      `configs/nvim-genghis.lua:39-46` and `core/abbreviations.lua:55` also expands after `/`, so `/File` searches for
+      `Genghis`; codecompanion's `cc` replaces quickfix `:cc`. Guard with `getcmdtype()`.
+- [x] **Clashing plugin keys.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 08:11) sshfs and multicursor both use `<leader>m*` (`mm`,
+      `mu`); snacks scratch and iswap both use `<leader><`; iswap takes the spelling motions `[s` and `]s`;
+      `<leader>Gp` is both git push and a Python REPL.
+- [x] **Smaller broken keys and commands.** (p3) [bug] (added 2026-12-11) (done 2026-12-11 07:09) `core/keymaps.lua`: `g!!`, `<M-,>`,
+      `<M-.>` and `<leader>uo` use undefined values. `after/ftplugin/sql.lua` takes `<leader>w` for a missing plugin.
+      `:ToggleVerbose` and `:RefreshLSP` fail; `:KeymapsTree` is always empty; the eslint autofix names an old
+      command. `plugin/hmts.lua:122` may fail on Nix files.
+
+### 14. Plugin configs (completed 2026-12-11)
+
+- [x] **`:FormatDisable` does not stop formatting.** (p1) [bug] (added 2026-12-11) (done 2026-12-11 06:48) `configs/conform.lua:136`:
+      `format_after_save` ignores the flag and formats again after each save. Remove it, and add the commands to the
+      spec's `cmd`, since they do not exist before the first save.
+- [x] **Debugging cannot start.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 08:03) `plugins/dap.lua` has keys but the config
+      defines no adapters or configurations. Add `configs/nvim-dap.lua` (Lua, Python) and call `utils.apply_configs`.
+- [x] **CodeCompanion extensions are never loaded.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 08:03) `extensions/` and `adapters/` in
+      `configs/codecompanion/` are dead, so `:CodeCompanionHistory` does not exist. Enabling history saves every chat
+      and asks the model for titles. Needs a decision.
+- [x] **Kiwi ignores its wiki paths.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:55) `configs/kiwi.lua:1` passes two tables
+      where `setup` takes one list, so it uses `~/wiki`. The two names look swapped as well.
+- [x] **tiny-code-action loses its config.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:55) In `plugins/lsp.lua:30` the Telescope
+      and fzf-lua specs are list entries of the plugin instead of `dependencies`.
+- [x] **`:Other` loses most of its mappings.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:55) `configs/other.lua:272`: `unpack()`
+      in mid-table keeps one value. Use `vim.list_extend`.
+- [x] **"Share with CodeCompanion" errors.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:55) `ga` in `configs/oil.lua` and
+      `configs/mini-files.lua` uses fields codecompanion has renamed. Share one helper, as `:CodeCompanionShare` does.
+- [x] **Plugins broken by nvim-treesitter `main`.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 07:14) FeMaco and nvim-js-actions
+      require modules that branch no longer has; LunarVim/bigfile's treesitter feature does nothing, and
+      snacks.bigfile is on too. Remove all three; otter.nvim covers FeMaco.
+- [x] **Mappings to functions that no longer exist.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:55) refactoring's `gor` and
+      `<leader>rr` (`configs/refactoring.lua:37,51`) and yanky's `<leader>p[` / `<leader>p]`
+      (`configs/yanky.lua:109`).
+- [x] **Markdown opens slowly.** (p2) [perf] (added 2026-12-11) (done 2026-12-11 08:03) The site's `queries/markdown/injections.scm` combines
+      HTML blocks, so any parse scans the whole file (515 ms, 230 ms without, for 888 lines; measured by the nvcat
+      session with `--clean`). A copy in `queries/markdown/` without that line fixes it, but a lone `</details>` loses
+      its color and the copy needs refreshing. Needs a decision.
+- [x] **lazy.nvim settings at the wrong level.** (p3) [perf] (added 2026-12-11) (done 2026-12-11 08:37) `utils/lazy/setup.lua:78,87`:
+      `rtp.disabled_plugins` belongs under `performance` and `custom_keys` under `ui`; both are ignored.
+- [x] **Config files silently replace `opts`.** (p2) [refactor] (added 2026-12-11) (done 2026-12-11 07:14) `utils/lazy/configs.lua:35`
+      drops a spec's `opts` and inline `config` when a config file matches (nvim-cmp, jq-playground, mini.jump2d,
+      leetcode). Warn, or pass `opts` on.
+- [x] **Smaller dead plugin settings.** (p3) [bug] (added 2026-12-11) (done 2026-12-11 07:14) The `gitcommit` completion sources are never
+      registered; dev-tools leaks a global `opts` and wraps `vim.ui.select`.
+- [x] **Prune old and duplicate plugins.** (p3) [chore] (added 2026-12-11) (done 2026-12-11 08:03) telescope-rg (old name of
+      telescope-live-grep-args), nvim-code-action-menu (listed twice), lspsaga fork, ntangle-lsp, lsp-colors,
+      codeexplain, dressing (archived), taskwiki (its build uses a dead URL).
+- [x] **Lint on save.** (p3) [feature] (added 2026-12-11) (done 2026-12-11 08:37) nvim-lint loads on every BufReadPre but runs only
+      through `:Lint`. Run it on BufWritePost, or load it on the command.
+- [x] **Load more plugins on demand.** (p3) [perf] (added 2026-12-11) (done 2026-12-11 07:41) No trigger, so loaded at start:
+      github-nvim-theme, dbee, graphql, jq, convert, kiwi, grug-far, sshfs. nvim-projector pulls in neotest every
+      session. Measure before and after.
+
+### 12. Data loss and safety (completed 2026-12-11)
+
+- [x] **Saving .jsonc and .json5 deletes comments.** (p1) [bug] (added 2026-12-11) (done 2026-12-11 06:48) `configs/conform.lua:28` runs
+      fixjson on json, jsonc and json5; run by hand, it dropped a comment and rounded a 20-digit number. Use prettierd
+      alone for all three.
+- [x] **Triple Backspace quits without saving.** (p1) [bug] (added 2026-12-11) (done 2026-12-11 06:48)
+      `core/commands/termints/init.lua:6` maps normal-mode `<BS><BS><BS>` to a silent `:qall!` (seen live). Line 12
+      also maps `<BS>` to `:noh`, which overrides the AltLoad map in `core/keymaps.lua:343` and adds a wait. Delete
+      both.
+- [x] **`:Restart` and `:RestartCmd` discard unsaved buffers.** (p1) [bug] (added 2026-12-11) (done 2026-12-11 06:48)
+      `modules/runner/commands/restart.lua` writes a session, then `quitall!`. Use `confirm qall` or the built-in
+      `:restart`.
+- [x] **Skeletons can overwrite a buffer.** (p1) [bug] (added 2026-12-11) (done 2026-12-11 06:48)
+      `core/autocommands/skeletons.lua:31-46`: on FileType it takes "not on disk" for "empty" and replaces all of
+      buffer 0 after a delay. Pasting into an unnamed buffer and `:set ft=python` loses the text; remote (scp) files
+      are at risk too. Use `ctx.buf`, require one empty line, and run on BufNewFile.
+- [x] **CSS files run `.nvim.lua` from any directory.** (p1) [bug] (added 2026-12-11) (done 2026-12-11 06:48)
+      `after/ftplugin/css.lua:16` sources it from the cwd without a trust check, so opening CSS in a cloned repo runs
+      its code. Use `vim.secure.read()` or `exrc`.
+- [x] **Avante approves every tool call.** (p1) [bug] (added 2026-12-11) (done 2026-12-11 06:48) The installed default is
+      `behaviour.auto_approve_tool_permissions = true` and `configs/avante.lua` does not change it, so the agent can
+      run shell commands and edits without asking. Set it to false or to a list of read-only tools. The unpinned `npx
+      @zed-industries/claude-code-acp` also looks superseded upstream.
+- [x] **Shada rereads overwrite registers and marks.** (p1) [bug] (added 2026-12-11) (done 2026-12-11 06:48) `modules/oldfiles/init.lua`
+      runs `wshada` and `rshada!` after every save, which pulls in other instances' registers;
+      `telescope/_extensions/oldfiles.lua:163` runs `rshada!` with no write first, so a fresh `"a` register is lost.
+      Drop the `!`, or refresh only `v:oldfiles`.
+- [x] **`:FormatCommandLine` hangs on `&`.** (p1) [bug] (added 2026-12-11) (done 2026-12-11 06:48) The tokenizer in
+      `modules/format_cmdline.lua:100` never advances past a lone `&`, so `2>&1` or `cmd &` loops forever. It also
+      puts `&&` and `|` at the start of the next line without a `\`.
+- [x] **`:GlyphEscape` can corrupt code.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:58) `modules/glyph-guard/fixer.lua:22`
+      takes `--` or `#` inside a string for a comment, and escapes inside `[[ ]]` where they do not work.
+      `:GlyphEscapeQF` then saves every file in the current quickfix list without asking.
+- [x] **Undo picker edits the live buffer.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:55) `modules/undo/generate.lua` walks
+      history with `:undo` and has no restore on error, so a failure midway leaves old text. Replay in a scratch
+      buffer, or always restore.
+- [x] **`:Trash` reports success too early.** (p3) [bug] (added 2026-12-11) (done 2026-12-11 06:55) `core/commands/system.lua:45` wipes
+      the buffer when `trash-put` starts, not when it succeeds. Check the exit code.
+- [x] **Save backups are never pruned.** (p3) [chore] (added 2026-12-11) (done 2026-12-11 08:53) `core/autocommands/misc.lua:72` writes
+      one per save and minute; `~/.local/share/nvim/backup` has 5,468 files (41 MB). Prune by age or count.
+- [x] **Claude settings are tracked in a public repo.** (p2) [chore] (added 2026-12-11) (done 2026-12-11 08:03)
+      `.claude/settings.local.json` and `lua/modules/tmux/.claude/settings.local.json` hold local permissions and home
+      paths (no credentials found). Both are already gitignored; untrack them.
