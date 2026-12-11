@@ -37,14 +37,14 @@ removing it. Move removals to `~/.local/backup/nvim/`, keeping their repo paths 
       disabled plugin specs moved to `docs/reference/commented-out-plugin-specs.md`, the rest is in
       `~/.local/backup/nvim/commented-code-2026-11-04.md`. Left: about 2,200 lines of mixed notes and code that need
       reading, and blocks under 5 lines, kept on purpose as option toggles.
-- [ ] **`lib/mapper/utils.lua` does not parse.** (p3) [bug] Line 6-7 has a statement after `return`, and nothing requires
+- [x] **`lib/mapper/utils.lua` does not parse.** (p3) [bug] (done 2026-12-11 07:09) Line 6-7 has a statement after `return`, and nothing requires
       the file. Fix or back it up.
 - [ ] **Orphaned top-level modules.** (p2) [chore] Nothing requires `lua/quickfix/`, `lua/notifications/` (only a
       commented-out line in `init.lua`), `lua/histories/`, `lua/watcher/`, `lua/winsizer/`, `lua/llm-prompts.lua` or
       `lua/llm-providers.lua` (used only by `llm-prompts`). Found during the `lua/` layout refactor, which left them in
       place. Move the ones worth keeping to `lua/modules/` and wire them up, back up the rest.
 
-- [ ] **Drop the `tmux setenv custom_path` call in `set_window_title`.** (p3) [bug]
+- [x] **Drop the `tmux setenv custom_path` call in `set_window_title`.** (p3) [bug] (done 2026-12-11 07:09)
   `lua/core/autocommands/misc.lua` runs `tmux setenv custom_path <cwd>` only when `$TMUX` is unset (inverted), so
   it writes to whatever default server is running, blocks startup with `os.execute`, and splits a cwd with spaces.
   Nothing reads `custom_path` any more (only archived tmux snippets and a commented line in `dirhistory.zsh`).
@@ -172,7 +172,7 @@ implementing.
       reachable through `minimal_init.lua`.
       Done in v0.38.2: unit and integration Neovims get a temp `NVIM_TEST_HOME` with `nvim/lazy` linked to the real
       plugin dir; `tests/unit/test_isolation_spec.lua` checks it.
-- [ ] **StyLua is not checked at release.** (p3) [chore] v0.37.1 left `lua/core/autocommands/misc.lua` unformatted
+- [x] **StyLua is not checked at release.** (p3) [chore] (done 2026-12-11 07:09) v0.37.1 left `lua/core/autocommands/misc.lua` unformatted
       (`stylua --check` diffs it), and nothing between editing and tagging catches that. Have `scripts/release.sh` run
       `stylua --check` on the staged own-code Lua files (`lua/core`, `lua/lib`, `lua/modules`, `tests`) and refuse on a
       diff, skipping the files listed in "Consistent comments, style and structure" that StyLua cannot parse.
@@ -236,7 +236,7 @@ implementing.
 - [ ] **neovim-tips writes into the config dir.** (p3) [bug] Loading `saxon1964/neovim-tips` creates
       `neovim_tips/user_tips.md` in `~/.config/nvim` (seen in the smoke test). Set its `user_file` option to a path
       under `stdpath("data")`.
-- [ ] **action-hints errors are not contained.** (p3) [bug] `throttle` in `lua/action-hints/utils.lua` wraps `pcall`
+- [x] **action-hints errors are not contained.** (p3) [bug] (done 2026-12-11 07:09) `throttle` in `lua/action-hints/utils.lua` wraps `pcall`
       around `vim.schedule_wrap(...)`, which only schedules the callback; errors inside a provider still surface on
       every cursor move. `pcall` the provider inside the scheduled function and log failures once.
 - [ ] **nvim.run errors in a non-interactive shell.** (p3) [bug] `nvim` is an alias for the zsh function `nvim.run`,
@@ -264,7 +264,7 @@ implementing.
       commands. Use `vim.uv.fs_utime` or `vim.system` with a list.
 - [ ] **Empty `v:null/` directory in the repo root.** (p3) [bug] (added 2026-12-10) Created 2026-11-14, probably by a
       `mkdir` given an unset (`v:null`) path. Find the caller, then remove the directory.
-- [ ] **Packer key in the sqlite.lua spec.** (p3) [bug] (added 2026-12-10) `lua/plugins/main.lua:876` uses `run =`, which
+- [x] **Packer key in the sqlite.lua spec.** (p3) [bug] (added 2026-12-10) (done 2026-12-11 07:09) `lua/plugins/main.lua:876` uses `run =`, which
       lazy.nvim ignores (its key is `build`). Drop it, unless the `sqlite` and `luv` rocks are really needed.
 - [x] **copilot-cmp errors on Neovim 0.14.** (p2) [bug] (added 2026-12-10) (done 2026-12-11 04:38) Its `client.is_stopped()` call
       raised an error on every Copilot attach; `lua/configs/copilot-cmp.lua` replaces the check since v0.39.0.
@@ -281,7 +281,7 @@ implementing.
       `template.txt` (a filled-in `_template.txt`). `doc/ack-test.txt` duplicates `doc/helpfiles/ack-test.txt`, and
       `doc/mini-surround.txt` and `doc/noice.nvim.txt` are copies of the plugins' own help, so `doc/tags` defines
       their tags twice. Keep one of each.
-- [ ] **Help export bugs.** (p3) [bug] `export_help_files` in `lua/core/commands/help.lua` checks `cfg.dir_help`, which
+- [x] **Help export bugs.** (p3) [bug] (done 2026-12-11 07:09) `export_help_files` in `lua/core/commands/help.lua` checks `cfg.dir_help`, which
       doesn't exist (so it always calls mkdir), compares the full glob path to `'_template.txt'` (so the template is
       always exported), and runs `:helptags` once per file. Fix the checks and run `:helptags` once at the end.
 - [ ] **Fold sub-TODO files into this one.** (p2) [docs] `lua/configs/bars/TODO.md`, `lua/configs/vimade/TODO.md` and
@@ -296,11 +296,11 @@ implementing.
       use `goto` (this build only has Lua 5.1 syntax; `stylua --check` lists them), 17 files v0.31.4 did not format
       (13 in `modules/tmux`, 2 in `lib/lodash`, 2 in `modules/devdocs2`), and one structure for plugin configs (spec in
       `plugins/`, options in `configs/<name>.lua`), to do per directory after project 3.
-- [ ] **Stale `lua/modules/tmux/CLAUDE.md`.** (p3) [docs] "Refactoring Status" lists `step_size`, `get_state()` and a broken
+- [x] **Stale `lua/modules/tmux/CLAUDE.md`.** (p3) [docs] (done 2026-12-11 07:09) "Refactoring Status" lists `step_size`, `get_state()` and a broken
       `vim.tbl_get` in `resize/` and `keymaps.lua`, none of which exist any more, and "Testing" says no tests exist
       while `tests/unit/tmux_*_spec.lua` has five specs. Rewrite both sections; note that tmux next-3.9 prints
       `window_layout` as JSON, which `layout/parse.lua` handles alongside the classic format.
-- [ ] **Wrong luacheck path in CLAUDE.md.** (p3) [docs] (added 2026-12-10) "Formatting" names `.luacheck`; the file is
+- [x] **Wrong luacheck path in CLAUDE.md.** (p3) [docs] (added 2026-12-10) (done 2026-12-11 07:09) "Formatting" names `.luacheck`; the file is
       `.luacheckrc`.
 
 ## 8. Editing behavior
@@ -501,7 +501,7 @@ confirm before fixing.
 - [ ] **Clashing plugin keys.** (p2) [bug] (added 2026-12-11) sshfs and multicursor both use `<leader>m*` (`mm`,
       `mu`); snacks scratch and iswap both use `<leader><`; iswap takes the spelling motions `[s` and `]s`;
       `<leader>Gp` is both git push and a Python REPL.
-- [ ] **Smaller broken keys and commands.** (p3) [bug] (added 2026-12-11) `core/keymaps.lua`: `g!!`, `<M-,>`,
+- [x] **Smaller broken keys and commands.** (p3) [bug] (added 2026-12-11) (done 2026-12-11 07:09) `core/keymaps.lua`: `g!!`, `<M-,>`,
       `<M-.>` and `<leader>uo` use undefined values. `after/ftplugin/sql.lua` takes `<leader>w` for a missing plugin.
       `:ToggleVerbose` and `:RefreshLSP` fail; `:KeymapsTree` is always empty; the eslint autofix names an old
       command. `plugin/hmts.lua:122` may fail on Nix files.
@@ -572,7 +572,7 @@ confirm before fixing.
       `tree` error, views stay empty (swapped arguments in `sinks.lua`), and the file count freezes the editor.
 - [x] **`:AltAssign` and `:AltClose` fail.** (p3) [bug] (added 2026-12-11) (done 2026-12-11 06:58) `modules/alt/assign.lua:10,77`
       indexes a string and uses an undefined `file`; `alt.lua` does not escape paths.
-- [ ] **devdocs2 fails without a registry.** (p3) [bug] (added 2026-12-11) The list errors when no registry
+- [x] **devdocs2 fails without a registry.** (p3) [bug] (added 2026-12-11) (done 2026-12-11 07:09) The list errors when no registry
       exists, a failed download is saved as one, and `:DevdocsOpenCurrent` ignores the file type.
 - [x] **Pane navigation calls tmux every time.** (p3) [perf] (added 2026-12-11) (done 2026-12-11 07:03)
       `modules/tmux/navigation/navigate.lua:27` blocks on 1-3 `tmux` calls per press, even between splits.

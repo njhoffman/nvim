@@ -7,6 +7,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.40.5] - 2026-12-11
+
+### Changed
+
+- `release.sh` refuses own Lua files that StyLua would change, unless they were already so at the last tag.
+
+### Fixed
+
+- `g!!` searches the web for the word or selection, `<M-,>` and `<M-.>` step through picker history, and `<leader>uo`
+  no longer errors in a new file.
+- `:ToggleVerbose` and `:RefreshLSP` work, and `:KeymapsTree` shows the keys.
+- Nix files with embedded code no longer fail in the injection handler.
+- The DevDocs lists open without a registry, a failed download is not saved as one, and `:DevdocsOpenCurrent` opens
+  the docs of the file type.
+- A failing action hint reports once instead of on every cursor move.
+- The help file export copies the right files, and duplicate tags no longer stop it.
+- Starting outside tmux no longer runs a `tmux` command.
+
+### Removed
+
+- The SQL file type keys for vim-dadbod, which is not installed; `<leader>w` works there again.
+
 ## [0.40.4] - 2026-12-11
 
 ### Changed
