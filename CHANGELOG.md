@@ -7,6 +7,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.40.3] - 2026-12-11
+
+### Changed
+
+- `:GlyphEscapeQF` asks before it saves files.
+- Color highlighting scans only the visible lines, and only when they change.
+
+### Fixed
+
+- "Git branches" and "Search in content history" open from the gitops menu, and its git commands handle any file name.
+- `:GlyphEscape` no longer mistakes `--` or `#` in a string for a comment, and leaves Lua `[[ ]]` strings alone.
+- Short colors such as `#abc` show the right color.
+- `vim.print` shows every value, including nil, and returns them.
+- `:AltAssign` and `:AltClose` work, also on paths with special characters.
+- `:CompetiTest` loads its plugin, SQL is formatted, and MCP Hub waits 10 minutes before it shuts down.
+
 ## [0.40.2] - 2026-12-11
 
 ### Fixed

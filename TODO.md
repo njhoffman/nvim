@@ -445,7 +445,7 @@ confirm before fixing.
 - [x] **`:FormatCommandLine` hangs on `&`.** (p1) [bug] (added 2026-12-11) (done 2026-12-11 06:48) The tokenizer in
       `modules/format_cmdline.lua:100` never advances past a lone `&`, so `2>&1` or `cmd &` loops forever. It also
       puts `&&` and `|` at the start of the next line without a `\`.
-- [ ] **`:GlyphEscape` can corrupt code.** (p2) [bug] (added 2026-12-11) `modules/glyph-guard/fixer.lua:22`
+- [x] **`:GlyphEscape` can corrupt code.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:58) `modules/glyph-guard/fixer.lua:22`
       takes `--` or `#` inside a string for a comment, and escapes inside `[[ ]]` where they do not work.
       `:GlyphEscapeQF` then saves every file in the current quickfix list without asking.
 - [x] **Undo picker edits the live buffer.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:55) `modules/undo/generate.lua` walks
@@ -484,7 +484,7 @@ confirm before fixing.
       `<C-w><C-j/k/l>` type `C-w>j` instead of moving.
 - [x] **`:Reload` is unreliable.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:52) `core/commands/reload.lua`: errors on top-level
       files, tests `filereadable()` as a boolean (0 is true in Lua), and runs each module twice.
-- [ ] **`vim.print` is replaced by a lossy version.** (p2) [bug] (added 2026-12-11)
+- [x] **`vim.print` is replaced by a lossy version.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:58)
       `lib/logger/debug/init.lua:44` shows only the first argument, shows nil as `{}`, returns nothing, and leaves a
       global `gF` map that errors.
 - [x] **Buffer history errors on deleted buffers.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:52)
@@ -539,9 +539,8 @@ confirm before fixing.
 - [ ] **Config files silently replace `opts`.** (p2) [refactor] (added 2026-12-11) `utils/lazy/configs.lua:35`
       drops a spec's `opts` and inline `config` when a config file matches (nvim-cmp, jq-playground, mini.jump2d,
       leetcode). Warn, or pass `opts` on.
-- [ ] **Smaller dead plugin settings.** (p3) [bug] (added 2026-12-11) mcphub `shutdown_delay` is `60 * 10 * 000`
-      = 0; conform's `sql-formatter` should be `sql_formatter`; competitest's `cmd` does not exist; the `gitcommit`
-      completion sources are never registered; dev-tools leaks a global `opts` and wraps `vim.ui.select`.
+- [ ] **Smaller dead plugin settings.** (p3) [bug] (added 2026-12-11) The `gitcommit` completion sources are never
+      registered; dev-tools leaks a global `opts` and wraps `vim.ui.select`.
 - [ ] **Prune old and duplicate plugins.** (p3) [chore] (added 2026-12-11) telescope-rg (old name of
       telescope-live-grep-args), nvim-code-action-menu (listed twice), lspsaga fork, ntangle-lsp, lsp-colors,
       codeexplain, dressing (archived), taskwiki (its build uses a dead URL).
@@ -557,10 +556,10 @@ confirm before fixing.
       `modules/tmux/resize/resize.lua:33`: a 1 s timer keeps running and mini.animate stays off after resizing from a
       right or lower split. `modules/tail/commands.lua:78`: `:TailStop` errors first, so the 5 s timer runs on.
       `components/beacon.lua:402,538`: an error every 100 ms after `G` then `dap`; `:Beacon enable` fails.
-- [ ] **Color scan is slow.** (p2) [perf] (added 2026-12-11) `modules/components/color.lua:277` rescans buffers
+- [x] **Color scan is slow.** (p2) [perf] (added 2026-12-11) (done 2026-12-11 06:58) `modules/components/color.lua:277` rescans buffers
       under 500 lines when the cursor settles, compiling 3 regexes per line; group names collide and `#abc` expands
       wrongly. Compile once and scan only visible changes.
-- [ ] **gitops picker errors.** (p2) [bug] (added 2026-12-11) `search/show_custom_functions.lua:94` omits
+- [x] **gitops picker errors.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:58) `search/show_custom_functions.lua:94` omits
       `opts`, so "Git branches" and "Search in content history" fail. `utils/git.lua:27-153` builds wrong or unquoted
       shell commands; use `vim.system` with argument lists.
 - [x] **Quickfix list shows wrong names.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:55)
@@ -571,7 +570,7 @@ confirm before fixing.
       next do nothing and the database grows.
 - [ ] **`:Stats` subcommands fail.** (p3) [bug] (added 2026-12-11) `modules/stats/`: keys `list`, `table` and
       `tree` error, views stay empty (swapped arguments in `sinks.lua`), and the file count freezes the editor.
-- [ ] **`:AltAssign` and `:AltClose` fail.** (p3) [bug] (added 2026-12-11) `modules/alt/assign.lua:10,77`
+- [x] **`:AltAssign` and `:AltClose` fail.** (p3) [bug] (added 2026-12-11) (done 2026-12-11 06:58) `modules/alt/assign.lua:10,77`
       indexes a string and uses an undefined `file`; `alt.lua` does not escape paths.
 - [ ] **devdocs2 fails without a registry.** (p3) [bug] (added 2026-12-11) The list errors when no registry
       exists, a failed download is saved as one, and `:DevdocsOpenCurrent` ignores the file type.
@@ -608,9 +607,8 @@ confirm before fixing.
       specs (`opts` with a config file, misplaced specs, configs that never call setup).
 - [x] **release.sh and coverage.sh recovery.** (p3) [bug] (added 2026-12-11) (done 2026-12-11 06:48) release.sh cannot resume if tagging
       fails and does not check the branch; coverage.sh adds old statistics after a failed run.
-- [ ] **Wrong statements in the docs.** (p3) [docs] (added 2026-12-11) CLAUDE.md: commands are not auto-loaded,
-      `scratch_config.json` does not exist, the line count is 220,723, and init.lua has one defer. `docs/README.md`
-      and `benchmarks/README.md` describe the old metrics.
+- [ ] **Wrong statements in the docs.** (p3) [docs] (added 2026-12-11) `docs/README.md` and `benchmarks/README.md`
+      describe the old metrics.
 - [ ] **No README or LICENSE.** (p3) [docs] (added 2026-12-11) The repo is public and includes third-party code
       without its licenses. Add both, and a list of sources.
 - [ ] **luacheck cleanup.** (p3) [chore] (added 2026-12-11) About 1,200 warnings over own code (173 undefined
