@@ -35,6 +35,11 @@ local function trash_file()
     return
   end
 
+  if vim.fn.executable("trash-put") == 0 then
+    vim.notify("Cannot trash: trash-put (trash-cli) is not installed", vim.log.levels.ERROR)
+    return
+  end
+
   -- Save file first if modified
   if vim.bo.modified then
     vim.cmd.update({ bang = true })
