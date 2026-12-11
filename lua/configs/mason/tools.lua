@@ -59,7 +59,6 @@ local linters = {
   "pylint",
   "revive",
   "rubocop",
-  "selene",
   "shellcheck",
   "shellharden",
   "sqlfluff",

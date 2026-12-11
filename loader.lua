@@ -1,5 +1,8 @@
 #!/usr/bin/env lua
 
+-- A command line program, run from the shell with plain Lua: it picks and starts Neovim sessions and
+-- sockets. Neovim itself never loads it; the config starts from init.lua through vim.import().
+
 -- Add loader/ directory to package.path
 local script_dir = arg[0]:match("(.*/)") or "./"
 package.path = script_dir .. "loader/?.lua;" .. script_dir .. "loader/?/init.lua;" .. package.path

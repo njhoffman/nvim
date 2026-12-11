@@ -76,6 +76,8 @@ SMOKE_OUT=$out SMOKE_PLUGINS=all XDG_STATE_HOME=$out/state XDG_CACHE_HOME=$out/c
 - **init.lua**: Main entry point that loads core modules via `vim.import()`
 - **lua/core/globals/importer.lua**: Custom import system wrapper that adds `vim.import()` and `vim.reload()` functions with
   error handling
+- **loader.lua**, **loader/**: not part of the startup chain. A shell program (plain Lua) that picks and starts Neovim
+  sessions and sockets
 - **lua/utils/lazy/**: Plugin management system that auto-discovers config files
 
 ### Module Structure
@@ -262,4 +264,3 @@ Hover lives in a local plugin checkout (`~/git/hover.nvim`, loaded with `dir =` 
 - **projector.json**: Project-specific settings (nvim-projector)
 - **.stylua.toml**: Lua formatter config
 - **.luacheckrc**: Lua linter config
-- **selene.toml**: Alternative Lua linter config
