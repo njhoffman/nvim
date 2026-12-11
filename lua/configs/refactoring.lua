@@ -32,9 +32,9 @@ map({ "n", "x" }, "<leader>rs", function()
   return require("refactoring").select_refactor()
 end, { desc = "Select refactor" })
 
--- You can also use below = true here to to change the position of the printf
--- statement (or set two remaps for either one). This remap must be made in normal mode.
-map("n", "gor", ":lua require('refactoring').debug.printf({below = false})<CR>")
+map("n", "gor", function()
+  return require("refactoring.debug").print_loc({ output_location = "above" })
+end, { desc = "Print location", expr = true })
 
 -- Print var
 -- Remap in normal mode and passing { normal = true } will automatically find the variable under the cursor and print it
@@ -47,5 +47,6 @@ map("n", "gor", ":lua require('refactoring').debug.printf({below = false})<CR>")
 -- -- load refactoring Telescope extension
 -- require('telescope').load_extension('refactoring')
 
--- remap to open the Telescope refactoring menu in visual mode
-map("v", "<leader>rr", "<Esc><cmd>lua require('telescope').extensions.refactoring.refactors()<CR>")
+map("x", "<leader>rr", function()
+  return require("refactoring").select_refactor()
+end, { desc = "Select refactor" })

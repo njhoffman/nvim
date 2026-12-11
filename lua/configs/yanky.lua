@@ -106,8 +106,8 @@ map('n', 'yy',  'v0o$y', { category = 'Motion', desc = '  yank in line'  })
 -- map({'n', 'x'}, 'y',         'ygv<esc>',  category = 'Motion', label = 'yank keep cursor begin', desc = '  yank maintaining cursor start position', silent = true })
 -- map('n', 'yy', 'mQ0y$`Q',                { category = 'Motion', label = 'yank in line no eol',    desc = '  yank in line no eol' })
 
-map('n', '<leader>p[',  '<cmd>lua require("configs.yanky").yanky_cycle("prev")<cr>', { desc = '  cycle killring backward', silent = true })
-map('n', '<leader>p]',  '<cmd>lua require("configs.yanky").yanky_cycle("next")<cr>',  { desc = '  cycle killring forward', silent = true })
+map('n', '<leader>p[',  '<Plug>(YankyPreviousEntry)', { desc = '  cycle killring backward', silent = true })
+map('n', '<leader>p]',  '<Plug>(YankyNextEntry)',  { desc = '  cycle killring forward', silent = true })
 
 map({'o', 'x'}, '<leader>pl','<cmd>lua require("yanky.textobj").last_put()<cr>',  { desc = '  put last yanked text object', silent = true })
 
