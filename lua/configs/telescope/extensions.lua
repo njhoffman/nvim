@@ -165,7 +165,6 @@ local extension_configs = {
   end,
   ["gitops"] = {},
   ["locate"] = {},
-  ["tester"] = { example_option = "example_value" },
   ["mapper"] = {
     sorter = sorters.fuzzy_with_index_bias,
   },
