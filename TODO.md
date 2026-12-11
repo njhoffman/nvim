@@ -8,7 +8,7 @@ Items: `- [ ] **Title.** (pN) [category] summary`, with details on indented line
 (p3) low; categories are bug, feature, refactor, docs, test, chore and perf. `(due YYYY-MM-DD)` adds a deadline.
 `/todo`, `/todo-pop` and `todo-status` (`~/.shell/scripts`) read this file.
 
-Reviewed: 2026-12-10
+Reviewed: 2026-12-11
 
 ## 1. Update deprecated code after the Neovim update
 
@@ -140,8 +140,8 @@ implementing.
       copying all of it on every update. A 48 h session held a 13.6 MB line and made 18 MB/s of Lua garbage; a 77 h one
       made 33 MB/s and peaked at 6.1 GB RSS. Fresh sessions look fine, so benchmarks cannot see it. `--silent` removes the
       stderr output and the events still arrive. Fixed in v0.31.8 with a local fork, `~/git/mcphub.nvim`. Running sessions need a restart to pick it up.
-- [ ] **Publish the mcphub fork and report the bug upstream.** (p2) [chore] `~/git/mcphub.nvim` has the `--silent` fix but only
-      an `upstream` remote. Create `njhoffman/mcphub.nvim`, push it and open an issue or PR on `ravitemer/mcphub.nvim`.
+- [ ] **Report the mcphub bug upstream.** (p2) [chore] The fork with the `--silent` fix is published; open an issue or PR on
+      `ravitemer/mcphub.nvim`.
 - [x] **Startup notifications hold "settled" at 6 s.** (p1) [perf] The main loop is idle from about 1.2 s, then about 130
       screen flushes (one per 36 ms) run until 6.2 s, all notification animation. Sources: the chain in
       `core/autocommands/startup.lua:10` (`:Tip` at +2 s, "Loaded in" at +4 s) and NeoCodeium's "Server started"
@@ -198,13 +198,11 @@ implementing.
 - [x] **Coverage cannot find luacov.** (p2) [test] (added 2026-12-10) (done 2026-12-10 21:55) `tests/minimal_init.lua:29` adds only
       `/usr/local/share/lua/5.1` to `package.path`, but luacov is in `~/.luarocks/share/lua/5.1`. Coverage runs collect
       nothing and bats test 22 in `tests/scripts/run_tests.bats` fails. Add the `~/.luarocks` tree to the path.
-- [ ] **Startup and file opening are slower than the 2026-11-06 baseline.** (p1) [perf] (added 2026-12-10) Settled time
-      (1290 -> 2447 ms) is fixed: NeoCodeium, no longer supported, cost about 1250 ms of it and was removed in v0.39.0.
-      With v0.39.1 settled is about 1100 ms. Still open: startup ready 446 -> about 700 ms, Markdown opens about +60%.
-      The v0.35.2 config, its pinned plugins and Neovim c5641b2bfb are no faster today (sandbox test, 2026-12-11), and
-      environment, CPU pinning, ASLR and clocksource are ruled out. Suspect the system: kernel 6.8 -> 7.0 (2026-11-19),
-      glibc 2.39 -> 2.43 (2026-11-27). Some 2026-11-06 runs (load about 1.8) were as slow, which this does not explain.
-      Next: boot once with `mitigations=off`, or an older kernel, and rerun.
+- [ ] **Startup and file opening are slower than the 2026-11-06 baseline.** (p3) [perf] (added 2026-12-10) Mostly not
+      a slowdown: that baseline came from the other computer (this checkout was cloned 2026-11-14, and the Neovim
+      version and plugin size in `benchmarks/history.tsv` differ). Compare with the 0.39.1 baseline from this machine:
+      ready 695 ms, settled 1081 ms. The real regression, NeoCodeium, was removed in v0.39.0. Close this once the
+      history records the host (project 16).
 - [x] **Every plugin load rescans the runtimepath.** (p2) [perf] (added 2026-12-11) (done 2026-12-11 04:38) Fixed for lazy.nvim in
       v0.39.1 (`lua/utils/lazy/rtp.lua`): startup ready about 750 -> 700 ms. Neovim's own `vim.loader` also rescans after
       each change; that code is built in and was left alone.
@@ -412,7 +410,7 @@ drop what no longer is.
       with `;`. options picker: only show `option_str`. quality-of-life: treesitter for pattern and flags. devhints:
       pixels and percentages in `hintsbox.lua`.
 
-## Mason packages
+## 11. Mason packages
 
 - [ ] **sqlls needs a pinned dependency.** (p3) [bug] (added 2026-12-11 05:17) sql-language-server 1.7.1 crashes with
       vscode-languageserver-protocol 3.18. Pinned to 3.16.0 with `overrides` in
@@ -420,3 +418,208 @@ drop what no longer is.
 - [x] **jdtls cannot run or update.** (p3) [chore] (added 2026-12-11 05:17) (done 2026-12-11 05:18) Java is not installed, and
       Mason's download of 1.64.0 is a 404. Removed in v0.39.3.
 
+## 12. Data loss and safety
+
+Found in the repo scan of 2026-12-11, like projects 13-16. Found by reading the code unless an item says it was run;
+confirm before fixing.
+
+- [ ] **Saving .jsonc and .json5 deletes comments.** (p1) [bug] (added 2026-12-11) `configs/conform.lua:28` runs
+      fixjson on json, jsonc and json5; run by hand, it dropped a comment and rounded a 20-digit number. Use prettierd
+      alone for all three.
+- [ ] **Triple Backspace quits without saving.** (p1) [bug] (added 2026-12-11)
+      `core/commands/termints/init.lua:6` maps normal-mode `<BS><BS><BS>` to a silent `:qall!` (seen live). Line 12
+      also maps `<BS>` to `:noh`, which overrides the AltLoad map in `core/keymaps.lua:343` and adds a wait. Delete
+      both.
+- [ ] **`:Restart` and `:RestartCmd` discard unsaved buffers.** (p1) [bug] (added 2026-12-11)
+      `modules/runner/commands/restart.lua` writes a session, then `quitall!`. Use `confirm qall` or the built-in
+      `:restart`.
+- [ ] **Skeletons can overwrite a buffer.** (p1) [bug] (added 2026-12-11)
+      `core/autocommands/skeletons.lua:31-46`: on FileType it takes "not on disk" for "empty" and replaces all of
+      buffer 0 after a delay. Pasting into an unnamed buffer and `:set ft=python` loses the text; remote (scp) files
+      are at risk too. Use `ctx.buf`, require one empty line, and run on BufNewFile.
+- [ ] **CSS files run `.nvim.lua` from any directory.** (p1) [bug] (added 2026-12-11)
+      `after/ftplugin/css.lua:16` sources it from the cwd without a trust check, so opening CSS in a cloned repo runs
+      its code. Use `vim.secure.read()` or `exrc`.
+- [ ] **Avante approves every tool call.** (p1) [bug] (added 2026-12-11) The installed default is
+      `behaviour.auto_approve_tool_permissions = true` and `configs/avante.lua` does not change it, so the agent can
+      run shell commands and edits without asking. Set it to false or to a list of read-only tools. The unpinned `npx
+      @zed-industries/claude-code-acp` also looks superseded upstream.
+- [ ] **Shada rereads overwrite registers and marks.** (p1) [bug] (added 2026-12-11) `modules/oldfiles/init.lua`
+      runs `wshada` and `rshada!` after every save, which pulls in other instances' registers;
+      `telescope/_extensions/oldfiles.lua:163` runs `rshada!` with no write first, so a fresh `"a` register is lost.
+      Drop the `!`, or refresh only `v:oldfiles`.
+- [ ] **`:FormatCommandLine` hangs on `&`.** (p1) [bug] (added 2026-12-11) The tokenizer in
+      `modules/format_cmdline.lua:100` never advances past a lone `&`, so `2>&1` or `cmd &` loops forever. It also
+      puts `&&` and `|` at the start of the next line without a `\`.
+- [ ] **`:GlyphEscape` can corrupt code.** (p2) [bug] (added 2026-12-11) `modules/glyph-guard/fixer.lua:22`
+      takes `--` or `#` inside a string for a comment, and escapes inside `[[ ]]` where they do not work.
+      `:GlyphEscapeQF` then saves every file in the current quickfix list without asking.
+- [ ] **Undo picker edits the live buffer.** (p2) [bug] (added 2026-12-11) `modules/undo/generate.lua` walks
+      history with `:undo` and has no restore on error, so a failure midway leaves old text. Replay in a scratch
+      buffer, or always restore.
+- [ ] **`:Trash` reports success too early.** (p3) [bug] (added 2026-12-11) `core/commands/system.lua:45` wipes
+      the buffer when `trash-put` starts, not when it succeeds. Check the exit code.
+- [ ] **Save backups are never pruned.** (p3) [chore] (added 2026-12-11) `core/autocommands/misc.lua:72` writes
+      one per save and minute; `~/.local/share/nvim/backup` has 5,468 files (41 MB). Prune by age or count.
+- [ ] **Claude settings are tracked in a public repo.** (p2) [chore] (added 2026-12-11)
+      `.claude/settings.local.json` and `lua/modules/tmux/.claude/settings.local.json` hold local permissions and home
+      paths (no credentials found). Both are already gitignored; untrack them.
+
+## 13. Broken keys, commands and file types
+
+- [ ] **Colorscheme changes raise an error.** (p1) [bug] (added 2026-12-11)
+      `modules/components/term_sync.lua:22` calls `_G.is_within_termux`, which nothing defines. Reproduced: `doautocmd
+      ColorScheme` fails; UIEnter and UILeave use it too. Remove the check and give the autocommands a group.
+- [ ] **`:grep` does not search.** (p2) [bug] (added 2026-12-11) `core/options/vim.lua:39` sets `grepprg` to the
+      text `set grepprg=rg ...` (seen live). Use `rg --vimgrep --no-heading --smart-case`.
+- [ ] **`<leader>g` picker keys lack `lua`.** (p2) [bug] (added 2026-12-11) `core/keymaps.lua:1686-1714` uses
+      `<cmd>require(...)`, an unknown command. `gb` is hidden by the gitsigns map; `gs` also names the wrong picker.
+- [ ] **Opening some files changes keys everywhere.** (p2) [bug] (added 2026-12-11) `after/ftplugin/lua.lua:25`
+      maps `<F5>` globally to `:Reload3`, replacing DAP Continue; `vue.lua` maps `]]` and `[[` globally to a search
+      that never matches; `c.lua` sets indent options globally. Make them buffer-local.
+- [ ] **HTML and spidercode matches pile up.** (p2) [bug] (added 2026-12-11) `after/ftplugin/html.lua:16` adds 7
+      `matchadd()` patterns per FileType event and never removes them; they stay in the window for the next file.
+- [ ] **HTML uses a missing indent function.** (p2) [bug] (added 2026-12-11) `core/autocommands/init.lua:19`
+      sets `indentexpr=JavascriptIndent()`, which nothing defines. Delete it.
+- [ ] **Dockerfiles get filetype `Dockerfile`.** (p2) [bug] (added 2026-12-11) `core/autocommands/init.lua:76`
+      sets a capital D after `filetype.lua` has set `dockerfile`, so ftplugin and syntax do not match. Delete both
+      lines.
+- [ ] **Visual `@` fails.** (p2) [bug] (added 2026-12-11) `core/keymaps.lua:658` has `<C-u>` inside `<cmd>` (the
+      map is live) and hides the working one in `plugin/functions.user.vim`. Delete it.
+- [ ] **Terminal window keys miss a `<`.** (p2) [bug] (added 2026-12-11) `core/keymaps.lua:1822-1830`:
+      `<C-w><C-j/k/l>` type `C-w>j` instead of moving.
+- [ ] **`:Reload` is unreliable.** (p2) [bug] (added 2026-12-11) `core/commands/reload.lua`: errors on top-level
+      files, tests `filereadable()` as a boolean (0 is true in Lua), and runs each module twice.
+- [ ] **`vim.print` is replaced by a lossy version.** (p2) [bug] (added 2026-12-11)
+      `lib/logger/debug/init.lua:44` shows only the first argument, shows nil as `{}`, returns nothing, and leaves a
+      global `gF` map that errors.
+- [ ] **Buffer history errors on deleted buffers.** (p2) [bug] (added 2026-12-11)
+      `core/commands/buffer.lua:50,63,74` (`<M-Tab>`, `<leader>bb`, `<M-C-O>`) does not check that a buffer still
+      exists.
+- [ ] **SilenceToggle does not restore.** (p2) [bug] (added 2026-12-11) `core/commands/silence.lua:102-135`
+      resets nvim-notify to its defaults and restarts LSP only in the current buffer.
+- [ ] **Format keys set too early.** (p2) [bug] (added 2026-12-11) `core/lsp/init.lua:74` sets keys before
+      per-server capabilities are turned off, so `<leader>ff` fails in Lua, TypeScript, bash and CSS. It should call
+      conform.
+- [ ] **Command abbreviations fire in searches.** (p2) [bug] (added 2026-12-11) `cabbrev` in
+      `configs/nvim-genghis.lua:39-46` and `core/abbreviations.lua:55` also expands after `/`, so `/File` searches for
+      `Genghis`; codecompanion's `cc` replaces quickfix `:cc`. Guard with `getcmdtype()`.
+- [ ] **Clashing plugin keys.** (p2) [bug] (added 2026-12-11) sshfs and multicursor both use `<leader>m*` (`mm`,
+      `mu`); snacks scratch and iswap both use `<leader><`; iswap takes the spelling motions `[s` and `]s`;
+      `<leader>Gp` is both git push and a Python REPL.
+- [ ] **Smaller broken keys and commands.** (p3) [bug] (added 2026-12-11) `core/keymaps.lua`: `g!!`, `<M-,>`,
+      `<M-.>` and `<leader>uo` use undefined values. `after/ftplugin/sql.lua` takes `<leader>w` for a missing plugin.
+      `:ToggleVerbose` and `:RefreshLSP` fail; `:KeymapsTree` is always empty; the eslint autofix names an old
+      command. `plugin/hmts.lua:122` may fail on Nix files.
+
+## 14. Plugin configs
+
+- [ ] **`:FormatDisable` does not stop formatting.** (p1) [bug] (added 2026-12-11) `configs/conform.lua:136`:
+      `format_after_save` ignores the flag and formats again after each save. Remove it, and add the commands to the
+      spec's `cmd`, since they do not exist before the first save.
+- [ ] **Debugging cannot start.** (p2) [bug] (added 2026-12-11) `plugins/dap.lua` has keys but the config
+      defines no adapters or configurations. Add `configs/nvim-dap.lua` (Lua, Python) and call `utils.apply_configs`.
+- [ ] **Configs that never call setup.** (p2) [bug] (added 2026-12-11) `configs/neotest.lua` only returns its
+      adapters, so no tests are found; `configs/zen-mode.lua` never passes its options; codecompanion's `extensions/`
+      and `adapters/` are never loaded, so `:CodeCompanionHistory` does not exist; `configs/nvim-dbee.lua` sets up
+      only if a file that is missing exists.
+- [ ] **Kiwi ignores its wiki paths.** (p2) [bug] (added 2026-12-11) `configs/kiwi.lua:1` passes two tables
+      where `setup` takes one list, so it uses `~/wiki`. The two names look swapped as well.
+- [ ] **tiny-code-action loses its config.** (p2) [bug] (added 2026-12-11) In `plugins/lsp.lua:30` the Telescope
+      and fzf-lua specs are list entries of the plugin instead of `dependencies`.
+- [ ] **`:Other` loses most of its mappings.** (p2) [bug] (added 2026-12-11) `configs/other.lua:272`: `unpack()`
+      in mid-table keeps one value. Use `vim.list_extend`.
+- [ ] **"Share with CodeCompanion" errors.** (p2) [bug] (added 2026-12-11) `ga` in `configs/oil.lua` and
+      `configs/mini-files.lua` uses fields codecompanion has renamed. Share one helper, as `:CodeCompanionShare` does.
+- [ ] **Plugins broken by nvim-treesitter `main`.** (p2) [bug] (added 2026-12-11) FeMaco and nvim-js-actions
+      require modules that branch no longer has; LunarVim/bigfile's treesitter feature does nothing, and
+      snacks.bigfile is on too. Remove all three; otter.nvim covers FeMaco.
+- [ ] **Mappings to functions that no longer exist.** (p2) [bug] (added 2026-12-11) refactoring's `gor` and
+      `<leader>rr` (`configs/refactoring.lua:37,51`) and yanky's `<leader>p[` / `<leader>p]`
+      (`configs/yanky.lua:109`).
+- [ ] **lazy.nvim settings at the wrong level.** (p3) [perf] (added 2026-12-11) `utils/lazy/setup.lua:78,87`:
+      `rtp.disabled_plugins` belongs under `performance` and `custom_keys` under `ui`; both are ignored.
+- [ ] **Config files silently replace `opts`.** (p2) [refactor] (added 2026-12-11) `utils/lazy/configs.lua:35`
+      drops a spec's `opts` and inline `config` when a config file matches (nvim-cmp, jq-playground, mini.jump2d,
+      leetcode). Warn, or pass `opts` on.
+- [ ] **Smaller dead plugin settings.** (p3) [bug] (added 2026-12-11) mcphub `shutdown_delay` is `60 * 10 * 000`
+      = 0; conform's `sql-formatter` should be `sql_formatter`; competitest's `cmd` does not exist; the `gitcommit`
+      completion sources are never registered; dev-tools leaks a global `opts` and wraps `vim.ui.select`.
+- [ ] **Prune old and duplicate plugins.** (p3) [chore] (added 2026-12-11) telescope-rg (old name of
+      telescope-live-grep-args), nvim-code-action-menu (listed twice), lspsaga fork, ntangle-lsp, lsp-colors,
+      codeexplain, dressing (archived), taskwiki (its build uses a dead URL).
+- [ ] **Lint on save.** (p3) [feature] (added 2026-12-11) nvim-lint loads on every BufReadPre but runs only
+      through `:Lint`. Run it on BufWritePost, or load it on the command.
+- [ ] **Load more plugins on demand.** (p3) [perf] (added 2026-12-11) No trigger, so loaded at start:
+      github-nvim-theme, dbee, graphql, jq, convert, kiwi, grug-far, sshfs. nvim-projector pulls in neotest every
+      session. Measure before and after.
+
+## 15. Own modules
+
+- [ ] **Timers and autocommands that never stop.** (p2) [bug] (added 2026-12-11)
+      `modules/tmux/resize/resize.lua:33`: a 1 s timer keeps running and mini.animate stays off after resizing from a
+      right or lower split. `modules/tail/commands.lua:78`: `:TailStop` errors first, so the 5 s timer runs on.
+      `components/beacon.lua:402,538`: an error every 100 ms after `G` then `dap`; `:Beacon enable` fails.
+- [ ] **Color scan is slow.** (p2) [perf] (added 2026-12-11) `modules/components/color.lua:277` rescans buffers
+      under 500 lines when the cursor settles, compiling 3 regexes per line; group names collide and `#abc` expands
+      wrongly. Compile once and scan only visible changes.
+- [ ] **gitops picker errors.** (p2) [bug] (added 2026-12-11) `search/show_custom_functions.lua:94` omits
+      `opts`, so "Git branches" and "Search in content history" fail. `utils/git.lua:27-153` builds wrong or unquoted
+      shell commands; use `vim.system` with argument lists.
+- [ ] **Quickfix list shows wrong names.** (p2) [bug] (added 2026-12-11)
+      `modules/components/quickfix/init.lua:189` treats entries with no buffer (`:make`, `:cexpr`) as the current
+      file.
+- [ ] **Picker history is empty.** (p2) [bug] (added 2026-12-11)
+      `telescope/_extensions/pickers_history/handler.lua:54` clears its list and never reloads it, so previous and
+      next do nothing and the database grows.
+- [ ] **`:Stats` subcommands fail.** (p3) [bug] (added 2026-12-11) `modules/stats/`: keys `list`, `table` and
+      `tree` error, views stay empty (swapped arguments in `sinks.lua`), and the file count freezes the editor.
+- [ ] **`:AltAssign` and `:AltClose` fail.** (p3) [bug] (added 2026-12-11) `modules/alt/assign.lua:10,77`
+      indexes a string and uses an undefined `file`; `alt.lua` does not escape paths.
+- [ ] **devdocs2 fails without a registry.** (p3) [bug] (added 2026-12-11) The list errors when no registry
+      exists, a failed download is saved as one, and `:DevdocsOpenCurrent` ignores the file type.
+- [ ] **Pane navigation calls tmux every time.** (p3) [perf] (added 2026-12-11)
+      `modules/tmux/navigation/navigate.lua:27` blocks on 1-3 `tmux` calls per press, even between splits;
+      `telescope/_extensions/enhanced_find_files.lua` runs `fd` per keystroke.
+- [ ] **Smaller module bugs.** (p3) [bug] (added 2026-12-11) `:RunFile` does nothing; the oldfiles picker maps
+      keys in one mode only; the `dotfiles`, `dumb_jump` and `fences` extensions require missing modules;
+      `modules.tracker.setup` is all comments; `lsp_hover` autocommands run though their key is overridden.
+
+## 16. Tests, releases and docs
+
+- [ ] **Integration tests never run.** (p1) [test] (added 2026-12-11) `scripts/run_minitest.lua` exits 0 before
+      mini.test runs its queued cases, so they always pass. Wait for `MiniTest.is_executing()` to end and fail on any
+      failure. Several cases check nothing or look for things that moved.
+- [ ] **push.sh can push unmeasured changes.** (p1) [bug] (added 2026-12-11) Its metrics commit takes the whole
+      index, so anything staged during the benchmark goes out; a release made meanwhile is pushed unmeasured. Check
+      that HEAD has not moved, commit only the two files, and share a lock with release.sh.
+- [ ] **Benchmark history mixes two machines.** (p1) [bug] (added 2026-12-11) `benchmarks/history.tsv` has no
+      host column, so averages and slowdown warnings compare different computers (see project 5). Add the host and
+      compare like with like.
+- [ ] **Unit tests use the real clipboard.** (p2) [test] (added 2026-12-11) `tests/unit/system_spec.lua` sets
+      the `+` register. Set an in-memory `vim.g.clipboard` in `tests/minimal_init.lua`.
+- [ ] **Test timeouts cannot stop a stuck loop.** (p2) [bug] (added 2026-12-11) `scripts/run_tests.sh:84` sends
+      only SIGTERM, which a Lua loop ignores; mini.test, Python and bats have no limit. Use `timeout -k 5` everywhere.
+- [ ] **Tests that test nothing.** (p2) [test] (added 2026-12-11) `unicode_search_spec` finds no data and
+      accepts any table; `example_spec` and most of `utils_spec` test Neovim itself. Use fixtures, or delete them.
+- [ ] **Tests read the installed config.** (p2) [test] (added 2026-12-11) Several specs use `~/.config/nvim`
+      instead of the checkout, which blocks CI and worktrees.
+- [ ] **A benchmark failure can abort a push.** (p2) [bug] (added 2026-12-11) `benchmarks/bench.py:388-440`: a
+      missing `lazy-lock.json`, missing cloc output or a dead Neovim raises errors that are not caught.
+- [ ] **Catch these bugs with tests.** (p2) [test] (added 2026-12-11) A spec that checks each `<cmd>` in
+      `core/keymaps.lua` names a real command; one that runs every gitops and `:Stats` entry; and a lint of plugin
+      specs (`opts` with a config file, misplaced specs, configs that never call setup).
+- [ ] **release.sh and coverage.sh recovery.** (p3) [bug] (added 2026-12-11) release.sh cannot resume if tagging
+      fails and does not check the branch; coverage.sh adds old statistics after a failed run.
+- [ ] **Wrong statements in the docs.** (p3) [docs] (added 2026-12-11) CLAUDE.md: commands are not auto-loaded,
+      `scratch_config.json` does not exist, the line count is 220,723, and init.lua has one defer. `docs/README.md`
+      and `benchmarks/README.md` describe the old metrics.
+- [ ] **No README or LICENSE.** (p3) [docs] (added 2026-12-11) The repo is public and includes third-party code
+      without its licenses. Add both, and a list of sources.
+- [ ] **luacheck cleanup.** (p3) [chore] (added 2026-12-11) About 1,200 warnings over own code (173 undefined
+      globals, many in the files above). Fix the undefined ones, then check them at release.
+- [ ] **Functions removed in Neovim 0.15.** (p2) [chore] (added 2026-12-11) The smoke test (all plugins, no errors)
+      still reports `vim.F.if_nil`, `vim.uri_from_bufnr` and `vim.uri_from_fname`, which go away in 0.15. Find the
+      callers with `:checkhealth vim.deprecated`, then update or replace those plugins.
+- [ ] **Smoke test is slow and always exits 0.** (p3) [test] (added 2026-12-11) With `SMOKE_PLUGINS=all` it takes 5-10
+      minutes and ends in `qa!` even after errors. Exit 1 on errors or hangs, and shorten the 300 ms wait per plugin.
