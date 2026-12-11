@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.51.0] - 2026-12-11
+
+### Changed
+
+- `lazy-lock.json` is tracked again, so each tag pins its plugin versions. After pulling on another machine, run
+  `:Lazy restore` to get the same versions.
+
 ## [0.50.1] - 2026-12-11
 
 ### Fixed

@@ -122,7 +122,7 @@ implementing.
 ## 5. Additional suggestions
 
 - [x] **Track `lazy-lock.json`.** (p1) [chore] Tracked from v0.16.1 so each tag pinned its plugin versions; v0.37.0
-      stopped tracking it again (gitignored). Tags from v0.37.0 on no longer pin plugin versions.
+      stopped tracking it (gitignored), and v0.51.0 tracks it again. Tags from v0.37.0 to v0.50.1 pin no versions.
 - [x] **CI.** (p2) [chore] (done 2026-12-11 08:53) Add a GitHub Actions workflow that runs `scripts/run_tests.sh all` and `stylua --check` on
       push and tags, with a pinned nvim nightly so upstream breakage like the `nvim_get_commands()` change shows up as a
       CI failure instead of a local surprise. Runs the tests on pushes to main with Neovim 0.13.0, in
