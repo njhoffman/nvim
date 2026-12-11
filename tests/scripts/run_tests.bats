@@ -69,6 +69,7 @@ LUA
 }
 
 @test "merges per-spec coverage stats into NVIM_COVERAGE" {
+  [ -d "$HOME/.luarocks/share/lua/5.1/luacov" ] || [ -d /usr/local/share/lua/5.1/luacov ] || skip "no luacov"
   cat >"$UNIT/cover_spec.lua" <<'LUA'
 describe("cover", function()
   it("loads a config module", function()

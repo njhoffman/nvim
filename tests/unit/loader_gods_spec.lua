@@ -47,8 +47,11 @@ describe("loader/gods", function()
 
   it("returns a name from the real gods file", function()
     math.randomseed(os.time())
-    local home = os.getenv("HOME")
-    local name = gods.random(home .. "/.shell/share/greekgods.txt")
+    local path = os.getenv("HOME") .. "/.shell/share/greekgods.txt"
+    if vim.fn.filereadable(path) == 0 then
+      return pending("no gods file on this machine")
+    end
+    local name = gods.random(path)
     assert.is_not_nil(name)
     assert.is_true(#name > 0)
     assert.are_not.equal("unknown", name)

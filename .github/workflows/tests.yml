@@ -1,0 +1,31 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Install packages
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy bats zsh tmux
+      - name: Install Neovim and the plugins the tests need
+        run: |
+          ./scripts/ci_setup.sh
+          echo "$HOME/.local/nvim/bin" >> "$GITHUB_PATH"
+      - name: Run the tests
+        run: ./scripts/run_tests.sh all
