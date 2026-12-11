@@ -108,7 +108,7 @@ module.exports = grammar({
       ),
     level_warning: () =>
       level(["warn", "warning", "bad"], {
-        glyphs: ["\uf071", "\uf529"],
+        glyphs: ["\uf071", "\uf529", "\u{f002a}"],
         prefixed: ["WARN(ING)?"],
       }),
     level_notice: () => level(["notice"], { prefixed: ["NOTICE"] }),

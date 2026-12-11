@@ -268,7 +268,7 @@
       "type": "TOKEN",
       "content": {
         "type": "PATTERN",
-        "value": "[wW][aA][rR][nN]|[wW][aA][rR][nN][iI][nN][gG]|[bB][aA][dD]|||[A-Z]+_(WARN(ING)?)"
+        "value": "[wW][aA][rR][nN]|[wW][aA][rR][nN][iI][nN][gG]|[bB][aA][dD]|||󰀪|[A-Z]+_(WARN(ING)?)"
       }
     },
     "level_notice": {

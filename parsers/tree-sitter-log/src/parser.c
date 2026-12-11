@@ -445,12 +445,13 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
         0xf040, 628,
         0xf05a, 619,
         0xf449, 619,
-        0xf071, 605,
-        0xf529, 605,
         0xf00d, 582,
         0xf057, 582,
         0xf06a, 582,
       );
+      if (lookahead == 0xf071 ||
+          lookahead == 0xf529 ||
+          lookahead == 0xf002a) ADVANCE(605);
       if (lookahead == 0xf0eb ||
           lookahead == 0xf188 ||
           lookahead == 0xf0335) ADVANCE(623);
@@ -5245,12 +5246,13 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
         0xf040, 628,
         0xf05a, 619,
         0xf449, 619,
-        0xf071, 605,
-        0xf529, 605,
         0xf00d, 582,
         0xf057, 582,
         0xf06a, 582,
       );
+      if (lookahead == 0xf071 ||
+          lookahead == 0xf529 ||
+          lookahead == 0xf002a) ADVANCE(605);
       if (lookahead == 0xf0eb ||
           lookahead == 0xf188 ||
           lookahead == 0xf0335) ADVANCE(623);
