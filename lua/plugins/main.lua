@@ -38,6 +38,7 @@ local plugins = {
       -- Reason: lazy = true loads plugin only when keybinds are triggered,
       --         but daily_tip needs plugin loaded at startup
       -- Solution: Keep daily_tip = 0 here, or use Option 2 below for daily tips
+      user_file = vim.fn.stdpath("data") .. "/neovim_tips/user_tips.md",
       daily_tip = 0, -- 0 = off, 1 = once per day, 2 = every startup
       -- Other optional settings...
       bookmark_symbol = "🌟 ",
