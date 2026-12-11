@@ -23,11 +23,13 @@ if vim.fn.isdirectory(bars_path) == 1 then
   vim.opt.rtp:append(bars_path)
 end
 
--- Coverage: NVIM_COVERAGE=<statsfile> loads luacov (luarocks lua 5.1 tree)
+-- Coverage: NVIM_COVERAGE=<statsfile> loads luacov (luarocks lua 5.1 trees)
 local coverage_stats = os.getenv("NVIM_COVERAGE")
 if coverage_stats and coverage_stats ~= "" then
-  package.path = package.path
-    .. ";/usr/local/share/lua/5.1/?.lua;/usr/local/share/lua/5.1/?/init.lua"
+  for _, tree in ipairs({ vim.env.HOME .. "/.luarocks", "/usr/local" }) do
+    local dir = tree .. "/share/lua/5.1"
+    package.path = package.path .. ";" .. dir .. "/?.lua;" .. dir .. "/?/init.lua"
+  end
   -- cluacov is built against PUC Lua; use luacov's pure-Lua hook under LuaJIT
   package.preload["cluacov.version"] = function()
     error("cluacov disabled under LuaJIT")

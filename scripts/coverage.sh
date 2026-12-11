@@ -22,8 +22,10 @@ return {
 LUACOV
 # Run the reporter under nvim's LuaJIT; PUC Lua 5.1 cannot parse goto/labels
 cat >"$OUT/.luacov.lua" <<'LUA'
-package.path = package.path
-  .. ";/usr/local/share/lua/5.1/?.lua;/usr/local/share/lua/5.1/?/init.lua"
+for _, tree in ipairs({ vim.env.HOME .. "/.luarocks", "/usr/local" }) do
+  local dir = tree .. "/share/lua/5.1"
+  package.path = package.path .. ";" .. dir .. "/?.lua;" .. dir .. "/?/init.lua"
+end
 -- cluacov is built against PUC Lua; loading it into LuaJIT segfaults
 package.preload["cluacov.version"] = function()
   error("cluacov disabled under LuaJIT")

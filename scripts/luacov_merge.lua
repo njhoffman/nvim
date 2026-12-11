@@ -35,7 +35,10 @@ if not (args and args[0] and args[0]:match("luacov_merge%.lua$") and #args >= 2)
   return M
 end
 
-package.path = package.path .. ";/usr/local/share/lua/5.1/?.lua;/usr/local/share/lua/5.1/?/init.lua"
+for _, tree in ipairs({ vim.env.HOME .. "/.luarocks", "/usr/local" }) do
+  local dir = tree .. "/share/lua/5.1"
+  package.path = package.path .. ";" .. dir .. "/?.lua;" .. dir .. "/?/init.lua"
+end
 local stats = require("luacov.stats")
 local datasets = { stats.load(args[1]) or {} }
 for i = 2, #args do
