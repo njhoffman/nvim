@@ -92,6 +92,7 @@ local mySettings = {
 }
 
 local get_git_info = function()
+  local bufnr = vim.api.nvim_get_current_buf()
   return {
     head_buf = table.pack(pcall(vim.api.nvim_buf_get_var, bufnr, "gitsigns_head")),
     head_g = table.pack(pcall(vim.api.nvim_get_var, "gitsigns_head")),

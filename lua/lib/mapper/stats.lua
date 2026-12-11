@@ -155,7 +155,7 @@ local function dump_out(opt)
   if not has_dump() then
     return {}
   end
-  local todo, ok, conflicts = dump()
+  local todo, ok, conflicts = wkutils.dump()
   opt = opt
     or {
       -- key_types = { "todo", "ok", "duplicates", "conflicts" },

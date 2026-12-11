@@ -24,7 +24,7 @@ local check_lsp = function(capability)
   return false
 end
 
-M = {}
+local M = {}
 
 M.goto_definition = function()
   local target_definition = vim.fn.expand("<cword>")

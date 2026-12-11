@@ -26,7 +26,7 @@ local function user_textobject_id(ai_type)
 end
 
 local function jump_textobject(prev_next, left_right, ai_type)
-  cache = {}
+  local cache = {}
   local ok, ai = pcall(require, "mini.ai")
   if not ok then
     vim.notify("No mini-ai found")

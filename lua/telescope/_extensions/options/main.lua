@@ -55,7 +55,7 @@ end
 
 M.buffer = function(theme_opts, conf_opts)
   theme_opts = themes.get_dropdown(theme_opts)
-  conf_opts = vim.tbl_deep_extend("force", default_conf_opts, conf_opts or {})
+  conf_opts = vim.tbl_deep_extend("force", default_opts, conf_opts or {})
 
   local parsed_table = generate.get_options("buf", conf_opts)
   pickers

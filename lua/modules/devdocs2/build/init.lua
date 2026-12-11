@@ -2,6 +2,8 @@
 
 local M = {}
 
+local config = require("modules.devdocs2.config")
+
 local fs = require("modules.devdocs2.fs")
 local log = require("modules.devdocs2.log")
 local transpiler = require("modules.devdocs2.transpiler")
@@ -61,10 +63,10 @@ local sort_docs = function(doc_sections, doc_dir)
 end
 
 M.init_docs = function(alias, doc_index)
-  local doc_dir = DOCS_DIR:joinpath(alias)
+  local doc_dir = config.paths.docs_dir:joinpath(alias)
 
-  if not DOCS_DIR:exists() then
-    DOCS_DIR:mkdir()
+  if not config.paths.docs_dir:exists() then
+    config.paths.docs_dir:mkdir()
   end
   if not doc_dir:exists() then
     doc_dir:mkdir()

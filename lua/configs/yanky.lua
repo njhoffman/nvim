@@ -138,7 +138,6 @@ map("i", "<M-p>", function()
   return "<C-g>u<C-r><C-o>+" -- "<C-g>u" adds undopoint before the paste
 end, { desc = "  paste charwise", expr = true })
 
-return { yanky_cycle = yanky_cycle }
 
 -- YankyPutAfter                         YankyPutBefore
 -- YankyPutAfterBlockwise                YankyPutBeforeBlockwise

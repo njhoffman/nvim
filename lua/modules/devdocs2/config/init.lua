@@ -8,14 +8,20 @@ local defaults = require("modules.devdocs2.config.defaults")
 ---@class nvim_devdocs.Config
 M.options = {}
 
+-- plenary paths, filled in by setup
+M.paths = {}
+
 M.setup = function(new_config)
   M.options = vim.tbl_deep_extend("force", defaults, new_config or {})
 
-  DATA_DIR = path:new(M.options.dir_path)
-  DOCS_DIR = DATA_DIR:joinpath("docs")
-  INDEX_PATH = DATA_DIR:joinpath("index.json")
-  LOCK_PATH = DATA_DIR:joinpath("docs-lock.json")
-  REGISTRY_PATH = DATA_DIR:joinpath("registry.json")
+  local dir = path:new(M.options.dir_path)
+  M.paths = {
+    data_dir = dir,
+    docs_dir = dir:joinpath("docs"),
+    index = dir:joinpath("index.json"),
+    lock = dir:joinpath("docs-lock.json"),
+    registry = dir:joinpath("registry.json"),
+  }
 
   return defaults
 end

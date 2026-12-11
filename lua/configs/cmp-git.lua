@@ -1,3 +1,5 @@
+local utils = require("cmp_git.utils")
+
 require("cmp_git").setup({
   -- defaults
   filetypes = { "gitcommit" },
@@ -32,7 +34,7 @@ require("cmp_git").setup({
       limit = 100,
       sort_by = nil, -- nil, "login", or custom function
       filter_fn = function(trigger_char, mention)
-        return string.format("%s %s %s", trigger_char, mention.username)
+        return string.format("%s %s", trigger_char, mention.username)
       end,
     },
     pull_requests = {

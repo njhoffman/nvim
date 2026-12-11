@@ -1,3 +1,13 @@
+-- the defaults take a theme from Telescope, which the unit tests do not load
+package.preload["telescope.themes"] = package.preload["telescope.themes"]
+  or function()
+    return {
+      get_dropdown = function()
+        return {}
+      end,
+    }
+  end
+
 describe("devdocs2", function()
   local fs = require("modules.devdocs2.fs")
   local list = require("modules.devdocs2.list")
@@ -21,6 +31,14 @@ describe("devdocs2", function()
     assert.are.same({}, (list.get_installed_registry()))
     assert.are.same({}, (list.get_updatable_registry()))
     assert.are.same({}, list.get_doc_variants("c"))
+  end)
+
+  it("keeps its files under the configured directory", function()
+    local config = require("modules.devdocs2.config")
+    config.setup({ dir_path = "/tmp/devdocs-spec" })
+    assert.are.equal("/tmp/devdocs-spec/registry.json", tostring(config.paths.registry))
+    assert.are.equal("/tmp/devdocs-spec/docs", tostring(config.paths.docs_dir))
+    assert.is_nil(read_registry())
   end)
 
   it("takes only versions of a doc as its variants", function()

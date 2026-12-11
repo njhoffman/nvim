@@ -29,9 +29,9 @@ M.fetch = function()
         log.error("No registry received, HTTP status: " .. tostring(response.status))
         return
       end
-      if not DATA_DIR:exists() then
+      if not config.paths.data_dir:exists() then
         log.debug("Docs directory not found, creating a new directory")
-        DATA_DIR:mkdir()
+        config.paths.data_dir:mkdir()
       end
       fs.write_registry(response.body)
       log.info("DevDocs registry has been written to the disk")
@@ -46,7 +46,7 @@ end
 ---@param verbose? boolean
 ---@param is_update? boolean
 M.install = function(entry, verbose, is_update)
-  if not REGISTRY_PATH:exists() then
+  if not config.paths.registry:exists() then
     if verbose then
       log.error("DevDocs registry not found, please run :DevdocsFetch")
     end
@@ -177,7 +177,7 @@ end
 M.read_entry = function(entry)
   local splited_path = vim.split(entry.path, ",")
   local file = splited_path[1]
-  local file_path = DOCS_DIR:joinpath(entry.alias, file .. ".md")
+  local file_path = config.paths.docs_dir:joinpath(entry.alias, file .. ".md")
   local content = file_path:read()
   local pattern = splited_path[2]
   local next_pattern = nil
@@ -197,7 +197,7 @@ end
 M.read_entry_async = function(entry, callback)
   local splited_path = vim.split(entry.path, ",")
   local file = splited_path[1]
-  local file_path = DOCS_DIR:joinpath(entry.alias, file .. ".md")
+  local file_path = config.paths.docs_dir:joinpath(entry.alias, file .. ".md")
 
   file_path:_read_async(vim.schedule_wrap(function(content)
     local pattern = splited_path[2]

@@ -20,6 +20,8 @@ function _G.get_oil_winbar()
   end
 end
 
+local detail = false
+
 local cfg = {
   default_file_explorer = false, -- allow other plugins or netrw to handle directory opening
   -- constrain_cursor = "editable", -- Set to `false` to disable, or "name" to keep it on the file names

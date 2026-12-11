@@ -988,7 +988,8 @@ end
 
 function _.print_r(t, name, indent)
   local tableList = {}
-  function table_r(t, name, indent, full)
+  local table_r
+  table_r = function(t, name, indent, full)
     local serial = string.len(full) == 0 and name
       or type(name) ~= "number" and '["' .. tostring(name) .. '"]'
       or "[" .. name .. "]"

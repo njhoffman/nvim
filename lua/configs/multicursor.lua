@@ -170,7 +170,7 @@ local setup_keymaps = function()
   -- to go the next previous skip and remove actions respectively
 end
 
-function setup_hls()
+local function setup_hls()
   local hl = vim.api.nvim_set_hl
   hl(0, "MultiCursorCursor", { reverse = true })
   hl(0, "MultiCursorVisual", { link = "Visual" })

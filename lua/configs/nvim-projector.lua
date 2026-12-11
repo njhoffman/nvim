@@ -1,4 +1,4 @@
-local task_list = { task_cfg }
+local task_list = {}
 local task_cfg_example = {
   -- These have special "global" meaning:
   id = "specific.task.id", -- ID is optional, but can be useful for specifying dependencies

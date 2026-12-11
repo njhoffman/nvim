@@ -1,5 +1,5 @@
 -- Best effort to infer function names for actions.which_key
-function _get_anon_function_name(info)
+local function _get_anon_function_name(info)
   -- info.linedefined = 125,
   -- info.source = "@/home/nicholas/.config/nvim/lua/configs/telescope/actions.lua"
   local Path = require("plenary.path")

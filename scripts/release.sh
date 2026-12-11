@@ -58,6 +58,14 @@ if [ -n "$latest" ] && command -v stylua >/dev/null; then
 fi
 [ ${#unformatted[@]} -eq 0 ] || die "run stylua on: ${unformatted[*]}"
 
+# The own Lua files of this release must not use undefined globals or fail to parse
+if [ -n "$latest" ] && command -v luacheck >/dev/null; then
+  mapfile -t changed < <(git diff --cached --name-only --diff-filter=d "$latest" -- 'lua/core/*.lua' 'lua/lib/*.lua' 'lua/modules/*.lua' 'lua/utils/*.lua' 'lua/configs/*.lua' 'lua/plugins/*.lua')
+  if [ ${#changed[@]} -gt 0 ]; then
+    luacheck --only 0 111 112 113 --no-color -q "${changed[@]}" >&2 || die "fix the undefined globals above"
+  fi
+fi
+
 git add CHANGELOG.md
 git diff --cached --quiet && die "nothing staged to commit"
 

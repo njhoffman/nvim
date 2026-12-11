@@ -2,6 +2,7 @@
 --  gc operator-pending mode  => r flash remote mode => jump => c
 
 local actions = require("configs.flash.actions")
+local mapper = require("lib.mapper")
 
 local setup_char_mappings = function()
   -- for _, key in ipairs({ ';', ',' }) do

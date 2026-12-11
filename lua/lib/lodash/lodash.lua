@@ -1828,7 +1828,7 @@ end
 _.num = function (value, ...)
     local num = 0
     if _.isString(value) then   
-        ok = pcall(function()
+        local ok = pcall(function()
             num = value + 0
         end)
         if not ok then

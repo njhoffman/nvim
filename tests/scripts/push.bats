@@ -164,6 +164,21 @@ remote_tip() {
   [ "$status" -eq 0 ]
 }
 
+@test "release.sh refuses own Lua files with undefined globals" {
+  command -v luacheck >/dev/null || skip "no luacheck"
+  release 0.2.0
+  mkdir -p lua/core
+  printf 'return undefined_name\n' > lua/core/new.lua
+  git add lua
+  run release 0.3.0
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"undefined_name"* ]]
+  printf 'return 1\n' > lua/core/new.lua
+  git add lua
+  run release 0.3.0
+  [ "$status" -eq 0 ]
+}
+
 @test "release.sh leaves files that were unformatted at the last tag" {
   command -v stylua >/dev/null || skip "no stylua"
   mkdir -p lua/core

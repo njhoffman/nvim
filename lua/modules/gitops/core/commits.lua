@@ -33,7 +33,7 @@ end
 -- end
 
 local commits = function(opts)
-  local timing = { total = vim.fn.reltime(_, _) }
+  local timing = { total = vim.fn.reltime() }
   opts = opts or {}
 
   -- local relative_file_name = vim.fn.expand('%:~:.')
