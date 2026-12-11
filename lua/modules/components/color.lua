@@ -81,6 +81,20 @@ local function get_fg(r, g, b)
   ---|fE
 end
 
+--- #abc as #aabbcc; nil for anything that is not a color.
+---@param str string
+---@return string?
+local function full_hex(str)
+  local digits = str:match("^#(%x+)$")
+  if not digits then
+    return nil
+  elseif #digits == 3 or #digits == 4 then
+    return "#" .. digits:sub(1, 3):gsub("%x", "%0%0"):lower()
+  elseif #digits == 6 then
+    return "#" .. digits:lower()
+  end
+end
+
 ---@param buffer integer
 ---@param str string
 ---@param style color.config.style
@@ -90,22 +104,24 @@ end
 local function default_hl(buffer, str, style, lnum, index)
   ---|fS
 
+  str = assert(full_hex(str), "not a color")
+
   if style == "virt_text" then
     local faded_bg = vim.api.nvim_get_hl(0, { name = "FadedBg" }).bg
 
     return {
-      name = string.format("HL%d%d%d", buffer, lnum, index),
+      name = "ColorFg" .. str:sub(2),
       value = { fg = str, bg = faded_bg },
     }
   else
-    local __R, __G, __B = string.match(str, "#(%x%x?)(%x%x?)(%x%x?)")
+    local __R, __G, __B = string.match(str, "#(%x%x)(%x%x)(%x%x)")
 
     local R = math.max(math.min(255, tonumber(__R, 16)), 0)
     local G = math.max(math.min(255, tonumber(__G, 16)), 0)
     local B = math.max(math.min(255, tonumber(__B, 16)), 0)
 
     return {
-      name = string.format("HL%d%d%d", buffer, lnum, index),
+      name = "ColorBg" .. str:sub(2),
       value = {
         bg = string.format("#%02x%02x%02x", R, G, B),
         fg = get_fg(R, G, B),
@@ -207,6 +223,14 @@ color.config = {
 
 ------------------------------------------------------------------------------
 
+local regexes = {}
+
+-- Compiled once per pattern
+local function regex_for(pattern)
+  regexes[pattern] = regexes[pattern] or vim.regex(pattern)
+  return regexes[pattern]
+end
+
 --[[ Colors `lnum` numbered line in `buffer`. ]]
 ---@param buffer integer
 ---@param lnum integer 0-indexed.
@@ -233,7 +257,7 @@ color.color_line = function(buffer, lnum)
     local hl = pattern.hl or default_hl
     local render = pattern.render or default_render
 
-    local regex = vim.regex(pattern.pattern or "")
+    local regex = regex_for(pattern.pattern or "")
     local current_column = 0
 
     while current_column < #text do
@@ -274,31 +298,49 @@ color.setup = function()
   ---@diagnostic disable-next-line: undefined-field
   local timer = vim.uv.new_timer()
 
+  -- What was last colored, so moving within the same view scans nothing
+  local last
+
   local function callback()
     local win = vim.api.nvim_get_current_win()
     local buf = vim.api.nvim_win_get_buf(win)
 
-    local lines = vim.api.nvim_buf_line_count(buf)
-
-    vim.api.nvim_buf_clear_namespace(buf, color.ns, 0, -1)
-
     if vim.api.nvim_get_mode().mode ~= "n" then
+      vim.api.nvim_buf_clear_namespace(buf, color.ns, 0, -1)
+      last = nil
       return
     end
 
-    if lines < (color.config.max_lines or 100) then
-      for l = 0, lines, 1 do
-        color.color_line(buf, l)
-      end
+    local first, stop
+    if vim.api.nvim_buf_line_count(buf) < (color.config.max_lines or 100) then
+      first, stop = vim.fn.line("w0"), vim.fn.line("w$")
     else
-      local cursor = vim.api.nvim_win_get_cursor(win)
-      color.color_line(buf, cursor[1] - 1)
+      vim.api.nvim_buf_clear_namespace(buf, color.ns, 0, -1)
+      first = vim.api.nvim_win_get_cursor(win)[1]
+      stop = first
+    end
+
+    local view = table.concat({ win, buf, vim.b[buf].changedtick, first, stop }, ":")
+    if view == last and stop > first then
+      return
+    end
+    last = view
+    for l = first, stop do
+      color.color_line(buf, l - 1)
     end
   end
+
+  vim.api.nvim_create_autocmd("ColorScheme", {
+    callback = function()
+      last = nil
+    end,
+  })
 
   vim.api.nvim_create_autocmd({
     "ModeChanged",
     "CursorMoved",
+    "WinScrolled",
+    "TextChanged",
     "BufWinEnter",
   }, {
     callback = function(event)
