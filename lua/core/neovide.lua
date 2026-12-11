@@ -131,21 +131,6 @@ if vim.g.neovide then
   --   vim.opt.guifont = string.format("%s:h%s", vim.g.gui_font_face, vim.g.gui_font_size)
   -- end
 
-  -- Hack
-  --
-  -- ResizeGuiFont = function(delta)
-  --   vim.g.gui_font_size = vim.g.gui_font_size + delta
-  --   RefreshGuiFont()
-  -- end
---   local opts = { noremap = true, silent = true }
---
---   vim.keymap.set({ "n", "i" }, "<C-+>", function()
---     ResizeGuiFont(1)
---   end, opts)
---   vim.keymap.set({ "n", "i" }, "<C-->", function()
---     ResizeGuiFont(-1)
---   end, opts)
-  --
   require("core.neovide_keys").setup()
 
   -- noice does not run under Neovide (configs/noice), so messages are nvim's

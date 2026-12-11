@@ -95,29 +95,6 @@ local routes = {
       level = vim.log.levels.ERROR,
     },
   },
-  -- route messages to notify view
-  -- {
-  --   view = 'notify',
-  --   -- opts = {
-  --   --   level = vim.log.levels.DEBUG,
-  --   -- },
-  --   filter = {
-  --     any = {
-  --       { event = 'msg_show', kind = '' },
-  --       { event = 'msg_show', kind = 'echo' },
-  --       { event = 'msg_show', kind = 'echomsg' },
-  --     },
-  --   },
-  -- },
-  -- { filter = { event = 'msg_show', find = '^ERROR: ' }, view = 'notify' },
-  -- { filter = { event = 'msg_show', kind = '', find = '^".+"  ?%d+L, %d+B$' }, opts = { skip = true }, },
-  -- { filter = { event = 'msg_show', kind = '', find = '^".+"  ?%[.+%] %d+L, %d+B$' },
-  -- {  filter = { event = 'msg_show', kind = '', find = '^".+"  ?%d+ lines? %-%-%d+%%%-%-$' },
-  -- {  filter = { event = 'msg_show', find = '^".+"  ?%[.+%] %d+ lines? %-%-%d+%%%-%-$' }, opts = { skip = true }},
-  -- Hide Search
-  -- { filter = { event = 'msg_show', kind = 'search_count' }, opts = { skip = true }, },
-  -- { filter = { event = 'msg_show', kind = '', find = '^[/?].+ +%[%d+/%d+%]' }, opts = { skip = true }, },
-  -- { filter = { event = 'msg_show', kind = '', find = '^[/?].+' }, opts = { skip = true }, },
 }
 
 return routes

@@ -1131,24 +1131,6 @@ call s:h('BufferScrollArrow',    s:base8,          s:bg_other,       'bold')
       jqx.show_legend = true -- show key queried as first line in the jqx floating window
       jqx.use_quickfix = false -- if you prefer the location list
     end,
-    -- Try it out directly with nvim examples/test.json -c JqxList.
-    -- JqxList	populate the quickfix window with json keys
-    -- JqxList string	populate the quickfix window with string values
-    -- JqxQuery	executes a generic jq query in the current file
-    -- <CR>	go to key location in file
-    -- X	query values of key under cursor
-    -- <Esc>	close floating window
-    -- Why not automatically formatting your json files as you open them? Set up the autogroup
-    -- local jqx = vim.api.nvim_create_augroup("Jqx", {})
-    -- vim.api.nvim_clear_autocmds({ group = jqx })
-    -- vim.api.nvim_create_autocmd("BufWinEnter", {
-    -- pattern = { "*.json", "*.yaml" },
-    -- desc = "preview json and yaml files on open",
-    -- group = jqx,
-    -- callback = function()
-    -- vim.cmd.JqxList()
-    -- end,
-    -- })
   },
   { "yochem/jq-playground.nvim", cmd = "JqPlayground", opts = { cmd = { "gojq" } } },
   { "npxbr/glow.nvim", cmd = "Glow" },

@@ -87,43 +87,6 @@ local truncate_log = function()
   end
 end
 
--- Autoformat with extra features
--- If you want more complex logic than the basic format_on_save option allows, you can use a function instead.
---
--- -- if format_on_save is a function, it will be called during BufWritePre
--- require("conform").setup({
---   format_on_save = function(bufnr)
---     -- Disable autoformat on certain filetypes
---     local ignore_filetypes = { "sql", "java" }
---     if vim.tbl_contains(ignore_filetypes, vim.bo[bufnr].filetype) then
---       return
---     end
---     -- Disable with a global or buffer-local variable
---     if vim.g.disable_autoformat or vim.b[bufnr].disable_autoformat then
---       return
---     end
---     -- Disable autoformat for files in a certain path
---     local bufname = vim.api.nvim_buf_get_name(bufnr)
---     if bufname:match("/node_modules/") then
---       return
---     end
---     -- ...additional logic...
---     return { timeout_ms = 500, lsp_fallback = true }
---   end,
--- })
---
--- -- There is a similar affordance for format_after_save, which uses BufWritePost.
--- -- This is good for formatters that are too slow to run synchronously.
--- require("conform").setup({
---   format_after_save = function(bufnr)
---     if vim.g.disable_autoformat or vim.b[bufnr].disable_autoformat then
---       return
---     end
---     -- ...additional logic...
---     return { lsp_fallback = true }
---   end,
--- })
-
 local function trim_space(opts, preview_ns, preview_buf)
   opts = opts or {}
   local line1 = opts.line1 or 1

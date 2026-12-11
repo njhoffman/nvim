@@ -24,46 +24,6 @@ vim.api.nvim_create_autocmd({ "DirChanged", "VimEnter" }, {
   end,
 })
 
--- better jumplists, keepjumps, lock
--- https://github.com/inkarkat/vim-EnhancedJumps
--- function! UpdateHeader()
---     let b:winview = winsaveview()
---
---     " This is where I'd put the command to ignore future movements
---
---     "The periods concatenate all the arguments into one command.
---     "Silent! suppresses errors, usually 'pattern not found'
---     "The 1,6g means search only lines 1 thru 6
---     "Search for File Name: followed by anything
---     "'s'ubstitute
---     "Substitute in 'File Name: ' and the results of the expand command, on the
---     "current filename
---     execute "silent! 1," . 6 . "g/File Name:.*/s//File Name: " . expand("%")
---     execute "silent! 1," . 6 . "g/Last Modified:.*/s//Last Modified: " . strftime("%d-%m-%Y")
---
---     " This is where I'd put the command to start remembering movements again
---
---     call winrestview(b:winview)
--- endfunction
--- -- local timer = vim.loop.new_timer()
--- -- local blink = function()
--- --   local cnt, blink_times = 0, 8
--- --   timer:start(
--- --     0,
--- --     100,
--- --     vim.schedule_wrap(function()
--- --       vim.cmd('set cursorcolumn! cursorline!')
--- --
--- --       cnt = cnt + 1
--- --       if cnt == blink_times then
--- --         timer:stop()
--- --       end
--- --     end)
--- --   )
--- -- end
--- --
--- vim.keymap.set('n', '<leader>cb', blink)
-
 -- Backup files
 local backupdir = vim.fn.expand("$HOME") .. "/.local/share/nvim/backup"
 vim.fn.mkdir(backupdir, "p")
@@ -82,31 +42,6 @@ require("modules.save_backups").setup(backupdir)
 -- M.diag_error = function()
 --   return #diag.get(0, { severity = diag.severity.ERROR }) ~= 0
 -- end
-
--- Lua reload
--- local write_source = vim.api.nvim_create_augroup('WritePostReload', {})
--- vim.api.nvim_create_autocmd({ 'BufWritePost' }, {
---   group = write_source,
---   pattern = {
---     '*/nvim/lua/config/*.lua',
---     '*/nvim/lua/util/*.lua',
---   },
---   callback = function()
---     if not u.diag_error() then
---       u.reload_lua()
---     end
---   end,
--- })
--- vim.api.nvim_create_autocmd({ 'BufWritePost' }, {
---   group = write_source,
---   pattern = '*/nvim/lua/snippets/*.lua',
---   callback = function()
---     if not u.diag_error() then
---       require('luasnip.loaders.from_lua').load({ paths = fn.stdpath('config') .. '/lua/snippets' })
---     end
---   end,
--- })
---
 
 -- close some filetypes with q or <esc>
 local map = require("lib.mapper").map

@@ -119,30 +119,6 @@ function M.show(namespace, bufnr, diagnostics, opts, source)
     prev_col = diagnostic.col
   end
 
-  -- if #lelements > vim.diagnostic.config().lsp_lines.min_items
-  -- for lnum, lelements in pairs(line_stacks) do
-  --         local virt_lines = {}
-  --        local virt_text = {}
-  --
-  --        if #lelements == 2 then
-  --          local diagnostic = lelements[2][2]
-  --          virt_text = { { diagnostic.message, highlight_groups[diagnostic.severity] } }
-  --        else
-  --         -- We read in the order opposite to insertion because the last
-  --         -- diagnostic for a real line, is rendered upstairs from the
-  --         -- second-to-last, and so forth from the rest.
-  --       end
-  --     end
-  --   end
-  --    vim.api.nvim_buf_set_extmark(bufnr, virt_lines_ns, lnum, 0, {
-  --      id = lnum + 1, -- Must be positive; +1 covers line=0.
-  --      virt_lines = virt_lines,
-  --      virt_lines_above = false,
-  --      virt_text = virt_text
-  --    })
-  --  end
-  --end,
-
   for lnum, lelements in pairs(line_stacks) do
     local virt_lines = {}
 
