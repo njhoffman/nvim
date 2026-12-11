@@ -7,6 +7,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.46.1] - 2026-12-11
+
+### Fixed
+
+- The GitHub test run installs what three of the tests need.
+
 ## [0.46.0] - 2026-12-11
 
 ### Added
