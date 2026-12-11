@@ -77,6 +77,7 @@ vim.api.nvim_create_autocmd("BufWritePre", {
     vim.opt.backupext = "-" .. vim.fn.strftime("%Y%m%d%H%M")
   end,
 })
+require("modules.save_backups").setup(backupdir)
 
 -- M.diag_error = function()
 --   return #diag.get(0, { severity = diag.severity.ERROR }) ~= 0
