@@ -105,15 +105,16 @@ quickfix.loc_text = function(data) ---@diagnostic disable-line
     local item = items[i]
     local buf = item.bufnr
 
-    local name = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(buf), ":~:.")
-    name = shorten_path(name)
+    -- Entries without a file (:make output) have buffer 0, which would mean the current one
+    local name = buf > 0 and vim.fn.fnamemodify(vim.api.nvim_buf_get_name(buf), ":~:.") or ""
+    name = name ~= "" and shorten_path(name) or name
 
     local row, col = range_text(item.lnum, item.end_lnum), range_text(item.col, item.end_col)
 
     p_width = math.max(p_width, vim.fn.strdisplaywidth(name))
     s_width = math.max(s_width, vim.fn.strdisplaywidth(row .. " col " .. col))
 
-    if vim.api.nvim_buf_is_loaded(buf) then
+    if buf > 0 and vim.api.nvim_buf_is_loaded(buf) then
       ---|fS
 
       local ft = vim.bo[buf].ft
@@ -200,15 +201,16 @@ quickfix.qf_text = function(data)
     local item = items[i]
     local buf = item.bufnr
 
-    local name = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(buf), ":~:.")
-    name = shorten_path(name)
+    -- Entries without a file (:make output) have buffer 0, which would mean the current one
+    local name = buf > 0 and vim.fn.fnamemodify(vim.api.nvim_buf_get_name(buf), ":~:.") or ""
+    name = name ~= "" and shorten_path(name) or name
 
     local row, col = range_text(item.lnum, item.end_lnum), range_text(item.col, item.end_col)
 
     p_width = math.max(p_width, vim.fn.strdisplaywidth(name))
     s_width = math.max(s_width, vim.fn.strdisplaywidth(row .. " col " .. col))
 
-    if vim.api.nvim_buf_is_loaded(buf) then
+    if buf > 0 and vim.api.nvim_buf_is_loaded(buf) then
       ---|fS
 
       local ft = vim.bo[buf].ft
