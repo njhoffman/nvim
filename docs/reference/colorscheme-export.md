@@ -7,6 +7,7 @@ disk: review it and save it yourself.
 | ------ | -------------------------------- | ------------------------------------------------------ |
 | `bat`  | a `.tmTheme`                     | `~/.config/bat/themes/`, then `bat cache --build`      |
 | `fzf`  | `--color` options, one per line  | the file `FZF_DEFAULT_OPTS_FILE` names                 |
+| `lazygit` | the `gui.theme` section       | merged into `~/.config/lazygit/config.yml`             |
 | `tmux` | `set -g ...-style` lines         | a file sourced from `tmux.conf`                        |
 
 A new target is a file in `lua/modules/integrations/targets/`, listed in `M.targets` of
@@ -16,7 +17,7 @@ A new target is a file in `lua/modules/integrations/targets/`, listed in `M.targ
 and `""` for those it lacks.
 
 `:Integrations keys` compares the Neovim, zsh and tmux keys: those tmux takes before Neovim, the same action on
-different keys, and the same key with different actions. It starts a hidden zsh to read its keys, so it takes about 6
+different keys, and the same key with different actions. It ends the second list with config lines to review. It starts a hidden zsh to read its keys, so it takes about 6
 seconds. Add actions to compare in `M.actions` of `lua/modules/integrations/keymaps.lua`.
 
 The bat theme maps about 36 highlight groups to scopes, where hand-made themes have 150 or more, so languages with

@@ -32,6 +32,12 @@ describe("integrations", function()
     assert.is_true(vim.tbl_contains(lines, "set -g copy-mode-match-style 'fg=#333333,bg=#444444'"))
   end)
 
+  it("exports a lazygit theme", function()
+    local text = table.concat((integrations.generate("lazygit")), "\n")
+    assert.is_truthy(text:find("gui:\n  theme:\n", 1, true))
+    assert.is_truthy(text:find('    selectedLineBgColor:\n      - "#222222"', 1, true))
+  end)
+
   it("exports a bat theme named after the colorscheme", function()
     local lines, filename = integrations.generate("bat")
     assert.are.equal("sample.tmTheme", filename)

@@ -59,8 +59,35 @@ describe("integrations keymaps", function()
       )
     )
     assert.is_truthy(report:find("| `<C-P>` | find files in project | history-up |", 1, true))
-    -- Both use C-Tab for the next window
-    assert.is_nil(report:find("| Next window |", 1, true))
+  end)
+
+  it("writes a snippet for a free key and comments out a taken one", function()
+    assert.are.equal("bindkey '^[,' menu", keymaps.snippet("zsh", "<M-,>", "menu", nil))
+    assert.are.equal("bindkey '^@' menu", keymaps.snippet("zsh", "<C-Space>", "menu", nil))
+    assert.are.equal(
+      "# taken by other: bindkey '^U' menu",
+      keymaps.snippet("zsh", "<C-U>", "menu", "other")
+    )
+    assert.are.equal(
+      "bind -n 'M-,' if-shell -F '#{@pane-is-vim}' { send-keys 'M-,' } { next-window }",
+      keymaps.snippet("tmux", "<M-,>", "next-window", nil)
+    )
+    assert.is_nil(keymaps.snippet("zsh", ",<Space>", "menu", nil))
+    assert.is_nil(keymaps.snippet("zsh", "<M-F12>", "menu", nil))
+  end)
+
+  it("suggests a free key before a taken one", function()
+    local report = table.concat(
+      keymaps.report(
+        { ["<M-,>"] = "find pickers", ["<M-.>"] = "find pickers" },
+        { ["<M-,>"] = "other", ["<C-G>"] = "fzx-menu-popup-widget" },
+        nil
+      ),
+      "\n"
+    )
+    assert.is_truthy(
+      report:find("```zsh\n# Menu of pickers\nbindkey '^[.' fzx-menu-popup-widget\n```", 1, true)
+    )
   end)
 
   it("says what it could not ask", function()

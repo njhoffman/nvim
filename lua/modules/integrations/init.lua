@@ -6,7 +6,7 @@
 local M = {}
 
 --- A target module returns { filename = fun(theme), filetype, generate = fun(theme): string[] }
-M.targets = { "bat", "fzf", "tmux" }
+M.targets = { "bat", "fzf", "lazygit", "tmux" }
 
 ---@param target string
 ---@param theme? string

@@ -17,8 +17,6 @@ M.actions = {
   },
   { "Clipboard history", nvim = { "yank history" }, tmux = { "clipd history" } },
   { "Close", nvim = { "close buffer/window", "quick exit" }, zsh = { "_close%-shell" } },
-  { "Next window", nvim = { "focus the next window" }, tmux = { "next%-window" } },
-  { "Previous window", nvim = { "focus the prev window" }, tmux = { "previous%-window" } },
 }
 
 --- One spelling per key, whichever program it came from
@@ -100,6 +98,40 @@ local function keys_doing(keys, patterns)
   return found
 end
 
+--- A config line that puts a program's action on Neovim's key. Commented out when the key is taken.
+---@param program "zsh"|"tmux"
+---@param key string Neovim's key
+---@param target string the zsh widget or tmux command
+---@param taken string|nil what the key does there now
+---@return string|nil nil when the key can't be written in that program
+function M.snippet(program, key, target, taken)
+  local meta, ctrl, char = key:match("^<(M?%-?)(C?%-?)([^<>]+)>$")
+  if not char or (meta == "" and ctrl == "") then
+    return nil
+  end
+  local line
+  if program == "tmux" then
+    char = char == "lt" and "<" or char
+    local name = ctrl .. meta .. char
+    -- Neovim keeps the key
+    line = ("bind -n '%s' if-shell -F '#{@pane-is-vim}' { send-keys '%s' } { %s }"):format(
+      name,
+      name,
+      target
+    )
+  else
+    char = ({ Space = ctrl ~= "" and "@" or " ", lt = "<", Bslash = "\\\\" })[char] or char
+    if #char:gsub("\\\\", "\\") ~= 1 then
+      return nil
+    end
+    local flag = target:sub(1, 1) == '"' and "-s " or ""
+    local seq = (meta ~= "" and "^[" or "") .. (ctrl ~= "" and "^" or "") .. char
+    line = ("bindkey %s'%s' %s"):format(flag, seq, target)
+  end
+  -- A widget that is taken over is named, so that nothing is lost unseen
+  return taken and ("# taken by %s: %s"):format(taken:sub(1, 40), line) or line
+end
+
 ---@param lines string[]
 ---@param header string[]
 ---@param rows string[][]
@@ -154,7 +186,7 @@ function M.report(nvim, zsh, tmux)
   end
 
   vim.list_extend(lines, { "## Same action, different keys", "" })
-  local rows = {}
+  local rows, snippets = {}, { zsh = {}, tmux = {} }
   for _, action in ipairs(M.actions) do
     local in_nvim = keys_doing(nvim, action.nvim)
     for _, other in ipairs({ { "zsh", zsh }, { "tmux", tmux and tmux_commands } }) do
@@ -165,9 +197,17 @@ function M.report(nvim, zsh, tmux)
           return vim.tbl_contains(theirs, key)
         end, in_nvim)
         if #shared == 0 and #in_nvim > 0 and #theirs > 0 then
-          local key = vim.iter(in_nvim):find(function(lhs)
+          -- A key that is free there, else the first that isn't a leader sequence
+          local chords = vim.tbl_filter(function(lhs)
             return vim.startswith(lhs, "<")
-          end) or in_nvim[1]
+          end, in_nvim)
+          local key = vim.iter(chords):find(function(lhs)
+            return not keys[lhs]
+          end) or chords[1] or in_nvim[1]
+          local snippet = M.snippet(name, key, keys[theirs[1]], keys[key])
+          if snippet then
+            vim.list_extend(snippets[name], { "# " .. action[1], snippet })
+          end
           local advice = keys[key] and ("`%s` is taken by %s"):format(key, keys[key]:sub(1, 40))
             or ("`%s` is free"):format(key)
           table.insert(
@@ -179,6 +219,14 @@ function M.report(nvim, zsh, tmux)
     end
   end
   add_table(lines, { "Action", "Neovim", "Program", "Its keys", "To match Neovim" }, rows)
+
+  for _, program in ipairs({ "zsh", "tmux" }) do
+    if #snippets[program] > 0 then
+      vim.list_extend(lines, { ("To match Neovim in %s:"):format(program), "", "```" .. program })
+      vim.list_extend(lines, snippets[program])
+      vim.list_extend(lines, { "```", "" })
+    end
+  end
 
   vim.list_extend(lines, { "## Same key in Neovim and zsh", "" })
   if zsh then
