@@ -24,7 +24,7 @@ jobs:
       - name: Install packages
         run: |
           sudo apt-get update -q
-          sudo apt-get install -qy bats zsh tmux luarocks lua5.1 liblua5.1-0-dev
+          sudo apt-get install -qy bats zsh tmux luarocks lua5.1 liblua5.1-0-dev python3-msgpack
           sudo luarocks --lua-version 5.1 install luafilesystem 1.8.0-1
       - name: Install Neovim and the plugins the tests need
         run: |
