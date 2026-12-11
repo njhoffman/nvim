@@ -75,7 +75,8 @@ run_one_spec() {
     start="$(date +%s.%N)"
     # plenary.busted.run exits Neovim with the result (0 passed, 1 failed, 2 errored)
     local run_cmd="lua require('plenary.busted').run('$spec')"
-    if [ -n "$COVERAGE_OUT" ]; then
+    # A spec whose first lines say so runs nothing from lua/, and the coverage hook would only slow it down
+    if [ -n "$COVERAGE_OUT" ] && ! head -3 "$spec" | grep -q "^-- run_tests: no coverage"; then
         NVIM_COVERAGE="$WORK_DIR/$name.stats" timeout -k 5 "$TEST_TIMEOUT" nvim --headless --noplugin \
             -i NONE -u "$NVIM_CONFIG_DIR/tests/minimal_init.lua" -c "$run_cmd" \
             >"$WORK_DIR/$name.log" 2>&1

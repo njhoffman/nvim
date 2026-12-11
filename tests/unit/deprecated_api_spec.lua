@@ -1,3 +1,4 @@
+-- run_tests: no coverage (it reads the Lua files as text)
 -- Guards against reintroducing deprecated or removed Neovim APIs (TODO item 1).
 -- Scans config Lua sources as text; comments are ignored.
 
