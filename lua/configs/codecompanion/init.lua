@@ -49,6 +49,7 @@
 --
 
 local cfg = {
+  extensions = require("configs.codecompanion.extensions"),
   display = {
     action_palette = {
       width = 95,

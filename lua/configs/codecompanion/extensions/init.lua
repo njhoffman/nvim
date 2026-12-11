@@ -1,8 +1,3 @@
-local summarise_enabled = function(chat_obj, query_results)
-  -- Enable summarisation if the chat has more than 10 messages
-  return #chat_obj.messages > 10
-end
-
 local extensions = {
   history = {
     enabled = true,

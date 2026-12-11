@@ -475,6 +475,7 @@ call s:h('BufferScrollArrow',    s:base8,          s:bg_other,       'bold')
       "CodeCompanionCLI",
       "CodeCompanionCmd",
       "CodeCompanionCodeReview",
+      "CodeCompanionHistory",
     },
     dependencies = {
       "nvim-lua/plenary.nvim",
