@@ -184,7 +184,7 @@ implementing.
       `configs/kiwi.lua`, `configs/copilot-lua.lua`, `project_nvim/root.lua`, the telescope fork `dir` in
       `plugins/main.lua`). Use `vim.env.HOME` / `vim.fn.expand("~")`; the old `~/.asdf/shims/node` path no longer
       exists.
-- [ ] **Health check.** (p3) [feature] Add `lua/health/config.lua` for `:checkhealth config`: failed configs from
+- [x] **Health check.** (p3) [feature] (done 2026-12-11 07:14) Add `lua/health/config.lua` for `:checkhealth config`: failed configs from
       `utils.lazy.state`, missing external tools, shadowed modules.
 - [ ] **nvim-hlslens lens templating.** (p3) [feature] Template the lens virtual text with default / near / nearest
       modes and rename the HlSearch groups, in the `~/git/nvim-hlslens` fork. Draft in
@@ -233,7 +233,7 @@ implementing.
       `vim.fs.root(bufnr, ".git")` / `git rev-parse` when gitsigns has no data, and log at debug level.
       Done in v0.38.3: falls back to the repo of the buffer's file (the cwd for unnamed and non-file buffers),
       reading `.git` and worktree `gitdir:` files from disk; `tests/unit/gitops_get_repo_spec.lua`.
-- [ ] **neovim-tips writes into the config dir.** (p3) [bug] Loading `saxon1964/neovim-tips` creates
+- [x] **neovim-tips writes into the config dir.** (p3) [bug] (done 2026-12-11 07:14) Loading `saxon1964/neovim-tips` creates
       `neovim_tips/user_tips.md` in `~/.config/nvim` (seen in the smoke test). Set its `user_file` option to a path
       under `stdpath("data")`.
 - [x] **action-hints errors are not contained.** (p3) [bug] (done 2026-12-11 07:09) `throttle` in `lua/action-hints/utils.lua` wraps `pcall`
@@ -262,7 +262,7 @@ implementing.
 - [x] **oldfiles runs an unquoted filename in a shell.** (p3) [bug] (added 2026-12-10) (done 2026-12-11 06:48) `lua/modules/oldfiles/init.lua:22`
       passes `"touch -a " .. args.file` to `os.execute`, so spaces or shell characters in a filename break it or run as
       commands. Use `vim.uv.fs_utime` or `vim.system` with a list.
-- [ ] **Empty `v:null/` directory in the repo root.** (p3) [bug] (added 2026-12-10) Created 2026-11-14, probably by a
+- [x] **Empty `v:null/` directory in the repo root.** (p3) [bug] (added 2026-12-10) (done 2026-12-11 07:14) Created 2026-11-14, probably by a
       `mkdir` given an unset (`v:null`) path. Find the caller, then remove the directory.
 - [x] **Packer key in the sqlite.lua spec.** (p3) [bug] (added 2026-12-10) (done 2026-12-11 07:09) `lua/plugins/main.lua:876` uses `run =`, which
       lazy.nvim ignores (its key is `build`). Drop it, unless the `sqlite` and `luv` rocks are really needed.
@@ -524,7 +524,7 @@ confirm before fixing.
       in mid-table keeps one value. Use `vim.list_extend`.
 - [x] **"Share with CodeCompanion" errors.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:55) `ga` in `configs/oil.lua` and
       `configs/mini-files.lua` uses fields codecompanion has renamed. Share one helper, as `:CodeCompanionShare` does.
-- [ ] **Plugins broken by nvim-treesitter `main`.** (p2) [bug] (added 2026-12-11) FeMaco and nvim-js-actions
+- [x] **Plugins broken by nvim-treesitter `main`.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 07:14) FeMaco and nvim-js-actions
       require modules that branch no longer has; LunarVim/bigfile's treesitter feature does nothing, and
       snacks.bigfile is on too. Remove all three; otter.nvim covers FeMaco.
 - [x] **Mappings to functions that no longer exist.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:55) refactoring's `gor` and
@@ -536,10 +536,10 @@ confirm before fixing.
       its color and the copy needs refreshing. Needs a decision.
 - [ ] **lazy.nvim settings at the wrong level.** (p3) [perf] (added 2026-12-11) `utils/lazy/setup.lua:78,87`:
       `rtp.disabled_plugins` belongs under `performance` and `custom_keys` under `ui`; both are ignored.
-- [ ] **Config files silently replace `opts`.** (p2) [refactor] (added 2026-12-11) `utils/lazy/configs.lua:35`
+- [x] **Config files silently replace `opts`.** (p2) [refactor] (added 2026-12-11) (done 2026-12-11 07:14) `utils/lazy/configs.lua:35`
       drops a spec's `opts` and inline `config` when a config file matches (nvim-cmp, jq-playground, mini.jump2d,
       leetcode). Warn, or pass `opts` on.
-- [ ] **Smaller dead plugin settings.** (p3) [bug] (added 2026-12-11) The `gitcommit` completion sources are never
+- [x] **Smaller dead plugin settings.** (p3) [bug] (added 2026-12-11) (done 2026-12-11 07:14) The `gitcommit` completion sources are never
       registered; dev-tools leaks a global `opts` and wraps `vim.ui.select`.
 - [ ] **Prune old and duplicate plugins.** (p3) [chore] (added 2026-12-11) telescope-rg (old name of
       telescope-live-grep-args), nvim-code-action-menu (listed twice), lspsaga fork, ntangle-lsp, lsp-colors,
@@ -549,38 +549,6 @@ confirm before fixing.
 - [ ] **Load more plugins on demand.** (p3) [perf] (added 2026-12-11) No trigger, so loaded at start:
       github-nvim-theme, dbee, graphql, jq, convert, kiwi, grug-far, sshfs. nvim-projector pulls in neotest every
       session. Measure before and after.
-
-## 15. Own modules
-
-- [x] **Timers and autocommands that never stop.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:55)
-      `modules/tmux/resize/resize.lua:33`: a 1 s timer keeps running and mini.animate stays off after resizing from a
-      right or lower split. `modules/tail/commands.lua:78`: `:TailStop` errors first, so the 5 s timer runs on.
-      `components/beacon.lua:402,538`: an error every 100 ms after `G` then `dap`; `:Beacon enable` fails.
-- [x] **Color scan is slow.** (p2) [perf] (added 2026-12-11) (done 2026-12-11 06:58) `modules/components/color.lua:277` rescans buffers
-      under 500 lines when the cursor settles, compiling 3 regexes per line; group names collide and `#abc` expands
-      wrongly. Compile once and scan only visible changes.
-- [x] **gitops picker errors.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:58) `search/show_custom_functions.lua:94` omits
-      `opts`, so "Git branches" and "Search in content history" fail. `utils/git.lua:27-153` builds wrong or unquoted
-      shell commands; use `vim.system` with argument lists.
-- [x] **Quickfix list shows wrong names.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:55)
-      `modules/components/quickfix/init.lua:189` treats entries with no buffer (`:make`, `:cexpr`) as the current
-      file.
-- [x] **Picker history is empty.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:55)
-      `telescope/_extensions/pickers_history/handler.lua:54` clears its list and never reloads it, so previous and
-      next do nothing and the database grows.
-- [x] **`:Stats` subcommands fail.** (p3) [bug] (added 2026-12-11) (done 2026-12-11 07:03) `modules/stats/`: keys `list`, `table` and
-      `tree` error, views stay empty (swapped arguments in `sinks.lua`), and the file count freezes the editor.
-- [x] **`:AltAssign` and `:AltClose` fail.** (p3) [bug] (added 2026-12-11) (done 2026-12-11 06:58) `modules/alt/assign.lua:10,77`
-      indexes a string and uses an undefined `file`; `alt.lua` does not escape paths.
-- [x] **devdocs2 fails without a registry.** (p3) [bug] (added 2026-12-11) (done 2026-12-11 07:09) The list errors when no registry
-      exists, a failed download is saved as one, and `:DevdocsOpenCurrent` ignores the file type.
-- [x] **Pane navigation calls tmux every time.** (p3) [perf] (added 2026-12-11) (done 2026-12-11 07:03)
-      `modules/tmux/navigation/navigate.lua:27` blocks on 1-3 `tmux` calls per press, even between splits.
-- [ ] **Enhanced find files runs `fd` per key.** (p3) [perf] (added 2026-12-11)
-      `telescope/_extensions/enhanced_find_files.lua`.
-- [ ] **Smaller module bugs.** (p3) [bug] (added 2026-12-11) `:RunFile` does nothing; the oldfiles picker maps
-      keys in one mode only; the `dotfiles`, `dumb_jump` and `fences` extensions require missing modules;
-      `modules.tracker.setup` is all comments; `lsp_hover` autocommands run though their key is overridden.
 
 ## 16. Tests, releases and docs
 

@@ -7,6 +7,30 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.41.0] - 2026-12-11
+
+### Added
+
+- `:checkhealth core` lists failed config files, plugin settings that a config file replaces, missing tools, and
+  modules that hide a plugin's.
+- Completion in commit messages offers issues, pull requests and commits first.
+
+### Changed
+
+- The enhanced file picker runs `fd` once instead of for every key.
+- neovim-tips keeps its file in the data directory.
+
+### Fixed
+
+- `:RunFile` runs Lua and Vim files.
+- The `dotfiles`, `dumb_jump` and `fences` pickers load, and the oldfiles picker maps its keys in every mode.
+
+### Removed
+
+- nvim-FeMaco and nvim-js-actions, which nvim-treesitter's `main` branch broke (`gta` is free), and LunarVim's
+  bigfile.nvim, which snacks.bigfile already covers.
+- A hover window that nothing opened.
+
 ## [0.40.5] - 2026-12-11
 
 ### Changed
