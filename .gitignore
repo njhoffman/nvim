@@ -10,3 +10,5 @@ __pycache__/
 !.reports/*/summary.md
 lazy-lock.json
 scratch/
+# Permissions and paths of this machine
+settings.local.json
