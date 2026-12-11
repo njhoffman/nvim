@@ -274,9 +274,6 @@ local cfg = {
       target = "/path/to/file/src/view/%1/",
       transformer = "lowercase",
     },
-    unpack(lua_mappings),
-    unpack(ts_mappings),
-    unpack(js_mappings),
   },
   rememberBuffers = true,
   transformers = {
@@ -285,6 +282,11 @@ local cfg = {
     end,
   },
 }
+
+-- Not unpack() inside the list: it keeps one value except at the end
+for _, mappings in ipairs({ lua_mappings, ts_mappings, js_mappings }) do
+  vim.list_extend(cfg.mappings, mappings)
+end
 
 require("other-nvim").setup(cfg)
 

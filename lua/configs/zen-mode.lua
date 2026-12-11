@@ -1,4 +1,4 @@
-local full_opts = {
+local opts = {
   on_open = function()
     vim.api.nvim_buf_set_var(0, "miniindentscope_disable", true)
     vim.api.nvim_buf_set_var(0, "indent_blankline_enabled", false)
@@ -38,5 +38,4 @@ local full_opts = {
   },
 }
 
-local min_opts =
-  vim.tbl_deep_extend("force", full_opts, { plugins = { tmux = { enabled = false } } })
+require("zen-mode").setup(opts)

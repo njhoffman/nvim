@@ -8,16 +8,15 @@ vim.cmd([[
     command! NeotestOutput lua require("neotest").output_panel.toggle()
 ]])
 
-return {
+require("neotest").setup({
   adapters = {
-    require("neotest-vim-test")({ ignore_filetypes = { "python", "lua" } }),
     require("neotest-rust"),
     require("neotest-python")({
       dap = { justMyCode = false },
     }),
     require("neotest-plenary"),
     require("neotest-vim-test")({
-      ignore_file_types = { "python", "vim", "lua" },
+      ignore_file_types = { "python", "vim", "lua", "rust" },
     }),
   },
-}
+})

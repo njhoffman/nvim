@@ -1,18 +1,19 @@
-local config = {
-  id = "llm-history", -- only mandatory if you edit a file by hand. IT'S YOUR JOB TO KEEP THESE UNIQUE!
-  name = "LLM History",
-  type = "sqlite", -- type of database driver
-  filename = "llm-history.sqlite",
-  path = vim.fn.stdpath("data"),
-}
-config.url = vim.uv.fs_realpath(config.path .. "/" .. config.filename)
+local sources = require("dbee.sources")
+local url = vim.uv.fs_realpath(vim.fn.stdpath("data") .. "/llm-history.sqlite")
 
-if vim.fn.filereadable(config.url) == 1 then
-  require("dbee").setup({
-    sources = {
-      require("dbee.sources").MemorySource:new({ config }),
-      require("dbee.sources").EnvSource:new("DBEE_CONNECTIONS"),
-      require("dbee.sources").FileSource:new(vim.fn.stdpath("cache") .. "/dbee/persistence.json"),
-    },
-  })
+local list = {
+  sources.EnvSource:new("DBEE_CONNECTIONS"),
+  sources.FileSource:new(vim.fn.stdpath("cache") .. "/dbee/persistence.json"),
+}
+if url then
+  table.insert(
+    list,
+    1,
+    sources.MemorySource:new({
+      -- the id is only mandatory if you edit a file by hand, and must stay unique
+      { id = "llm-history", name = "LLM History", type = "sqlite", url = url },
+    })
+  )
 end
+
+require("dbee").setup({ sources = list })

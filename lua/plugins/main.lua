@@ -1024,7 +1024,15 @@ call s:h('BufferScrollArrow',    s:base8,          s:bg_other,       'bold')
   { "lucamot/chrome-dev-console.nvim", dependencies = { "lucamot/chrome-remote.nvim" } },
   {
     "nvim-neotest/neotest",
-    cmd = { "Neotest", "NeotestSummary", "NeotestNearest", "NeotestAttach" },
+    cmd = {
+      "Neotest",
+      "NeotestAttach",
+      "NeotestDebug",
+      "NeotestFile",
+      "NeotestNearest",
+      "NeotestOutput",
+      "NeotestSummary",
+    },
     dependencies = {
       "nvim-lua/plenary.nvim",
       "nvim-neotest/neotest-plenary",
