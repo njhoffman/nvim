@@ -77,7 +77,8 @@ local function write_report()
   local report = {}
   for _, e in ipairs(entries) do
     local where = e.where ~= "" and ("  @ " .. e.where) or ""
-    table.insert(report, ("[%s] %s%s"):format(e.kind, e.msg, where))
+    -- one line per item: writefile() turns a newline in an item into a NUL byte
+    vim.list_extend(report, vim.split(("[%s] %s%s"):format(e.kind, e.msg, where), "\n"))
   end
   table.insert(report, "")
   table.insert(report, "===== :messages =====")
@@ -180,6 +181,14 @@ vim.api.nvim_create_autocmd("VimEnter", {
         require("lazy").load({ plugins = { vim.trim(name) } })
       end, 50)
     end
+
+    step("imports", function()
+      local state = require("import.commands.state")
+      for path in pairs(state.status.failures) do
+        local info = state.status.info[path] or {}
+        record("error", ("vim.import(%q) failed: %s"):format(path, tostring(info.import_message)), "")
+      end
+    end)
 
     -- Gitsigns is a command of the plugin's buffers only
     step("keys name real commands", function()

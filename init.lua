@@ -20,7 +20,6 @@ for _, mod_name in ipairs({
   "modules.runner",
   "modules.stats",
   "modules.devdocs2.setup",
-  "modules.tracker.setup",
   "modules.tmux.setup",
   "configs.registers",
   "configs.smoothcursor",
