@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.51.1] - 2026-12-11
+
+### Fixed
+
+- `lazy-lock.json` names the current branch of terraform.nvim and vim-symlink, so restoring plugins on another machine
+  no longer changes the file.
+
 ## [0.51.0] - 2026-12-11
 
 ### Changed
