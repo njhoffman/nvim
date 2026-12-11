@@ -597,7 +597,9 @@ confirm before fixing.
       which "CodeCompanion extensions are never loaded" covers.
 - [ ] **Plugins use functions removed in Neovim 0.15.** (p2) [chore] (added 2026-12-11) `vim.F.if_nil` and the
       `vim.uri_from_*` names: hover.nvim, mcphub and telescope (`:checkhealth vim.deprecated` lists callers). Our own
-      code is done. Update or replace those plugins.
+      code is done. Update or replace those plugins. Checked 2026-12-11: the telescope
+      fork is done. Left at startup: plenary (`log.lua`), git-conflict, telescope-hop, -import, -media, -heading and
+      -cmdline, all other people's plugins, and the hover fork.
 - [x] **Smoke test is slow and always exits 0.** (p3) [test] (added 2026-12-11) (done 2026-12-11 07:03) With `SMOKE_PLUGINS=all` it takes 5-10
       minutes and ends in `qa!` even after errors. Exit 1 on errors or hangs, and shorten the 300 ms wait per plugin.
 
