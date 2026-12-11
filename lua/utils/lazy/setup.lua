@@ -19,6 +19,8 @@ local setup = function(opts)
   local _stats = require("lazy.stats")._stats
   state = vim.tbl_deep_extend("force", state, _stats)
 
+  require("utils.lazy.helptags").setup()
+
   -- stylua: ignore
   require("lazy").setup("plugins", {
       defaults = {

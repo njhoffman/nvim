@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.38.8] - 2026-12-10
+
+### Fixed
+
+- Plugin updates no longer fail with "E151: No match" on plugins whose `doc/` directory has no help files
+  (package-info.nvim, telescope-menu.nvim). lazy.nvim's help tags step is now skipped for them.
+
 ## [0.38.7] - 2026-12-10
 
 ### Fixed
