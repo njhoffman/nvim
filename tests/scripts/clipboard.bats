@@ -50,11 +50,34 @@ run_nvim() {
   grep -q -- '--ctx lines=1-2' "$T/clipd.args"
 }
 
-@test "clipboard: d is nvim-delete, and + still has it for p" {
-  printf 'gone\nkept\n' >"$T/c.txt"
-  run_nvim "$T/c.txt" 'dd'
+@test "clipboard: deleting more than a character is a yank" {
+  local keys
+  for keys in dd dip vex ved Vd 2x dw; do
+    rm -f "$T"/clipd.* "$T"/xsel*
+    printf 'gone\n\nkept\n' >"$T/c.txt"
+    run_nvim "$T/c.txt" "$keys"
+    grep -q -- '--source nvim ' "$T/clipd.args" || { echo "$keys: $(cat "$T/clipd.args")"; return 1; }
+    grep -q -- '--ctx operator=d' "$T/clipd.args"
+    [ "$(cat "$T/clipd.text")" = "$(cat "$T/xselib")" ]
+    [ -s "$T/xselib" ]
+  done
+}
+
+@test "clipboard: one character, or a change, is nvim-delete, and + still has it for p" {
+  local keys
+  for keys in x vd cwnew; do
+    rm -f "$T"/clipd.* "$T"/xsel*
+    printf 'gone\nkept\n' >"$T/c.txt"
+    run_nvim "$T/c.txt" "$keys"
+    grep -q -- '--source nvim-delete' "$T/clipd.args" || { echo "$keys"; return 1; }
+    [ -s "$T/xselib" ]
+  done
+}
+
+@test "clipboard: one wide character is still one" {
+  printf 'éa\n' >"$T/w.txt"
+  run_nvim "$T/w.txt" 'x'
   grep -q -- '--source nvim-delete' "$T/clipd.args"
-  [ "$(cat "$T/xselib")" = "gone" ]
 }
 
 @test "clipboard: a named register reaches nothing" {
@@ -68,8 +91,9 @@ run_nvim() {
   printf 'gone\nkept\n' >"$T/e.txt"
   PATH="$T/bin:$PATH" nvim --clean --headless -u "$T/init.lua" "$T/e.txt" \
     -c "normal dd" -c 'sleep 200m' -c "call setreg('+', 'path')" -c 'sleep 300m' -c 'qa!' 2>&1
-  [ "$(grep -c -- '--source nvim ' "$T/clipd.args")" -eq 1 ]
-  [ "$(grep -c -- '--source nvim-delete' "$T/clipd.args")" -eq 1 ]
+  [ "$(grep -c -- '--source nvim ' "$T/clipd.args")" -eq 2 ]
+  # the delete has an operator, the setreg none
+  [ "$(grep -c -- '--ctx operator=' "$T/clipd.args")" -eq 1 ]
   [ "$(cat "$T/xselib")" = "path" ]
 }
 
@@ -79,7 +103,7 @@ run_nvim() {
   grep -q -- '--source claude' "$T/clipd.args"
 }
 
-@test "clipboard: without clipd a yank still reaches tmux, a delete does not" {
+@test "clipboard: without clipd yanks and deletes still reach tmux, one character does not" {
   rm "$T/bin/clipd"
   # no directory holding the real clipd, whatever this host has
   PATH="$(printf '%s' "$PATH" | tr ':' '\n' | while IFS= read -r d; do [ -x "$d/clipd" ] || echo "$d"; done | paste -sd: -)"
@@ -88,5 +112,8 @@ run_nvim() {
   [ "$(cat "$T/tmux.text")" = "one" ]
   rm -f "$T/tmux.args" "$T/tmux.text"
   TMUX=fake run_nvim "$T/f.txt" 'dd'
+  [ "$(cat "$T/tmux.text")" = "one" ]
+  rm -f "$T/tmux.args" "$T/tmux.text"
+  TMUX=fake run_nvim "$T/f.txt" 'x'
   ! grep -q load-buffer "$T/tmux.args"
 }

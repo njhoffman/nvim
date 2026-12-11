@@ -2,7 +2,7 @@
 -- every `p` read it back (`ddp` must see the delete). Everything else about a copy
 -- (a tmux buffer, the history, its context) belongs to `clipd yank`, which runs in
 -- the background with the destinations of ~/.config/clipd/config.toml. Without
--- clipd, a yank still gets a tmux buffer.
+-- clipd, a yank (or a delete of more than one character) still gets a tmux buffer.
 local M = {}
 
 -- A flush runs once, on the tick after both the provider and TextYankPost ran:
@@ -16,12 +16,14 @@ local function has_clipd()
   return M._has_clipd
 end
 
-local function classify(event)
+-- A delete of more than one character counts as a yank; `x` on one, and changes, do not.
+local function classify(event, text)
   local name = vim.api.nvim_buf_get_name(0)
   if vim.fs.basename(name):match("^claude%-prompt") then
     return "claude"
   end
-  if event and event.operator ~= "y" then
+  local cut = event and event.operator == "d" and vim.fn.strchars(text) > 1
+  if event and event.operator ~= "y" and not cut then
     return "nvim-delete"
   end
   return "nvim"
@@ -49,7 +51,7 @@ local function flush()
   if not text then
     return
   end
-  local source = classify(event)
+  local source = classify(event, text)
   if has_clipd() then
     local cmd = { "clipd", "yank", "--source", source, "--skip", "clipboard" }
     for _, item in ipairs(context(event)) do
