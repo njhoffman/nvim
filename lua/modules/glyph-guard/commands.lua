@@ -180,6 +180,12 @@ function M.register(cfg, reg)
       end
     end
 
+    local count = vim.tbl_count(files)
+    local question = ("Escape glyphs in %d files and save them?"):format(count)
+    if count > 0 and vim.fn.confirm(question, "&Yes\n&No", 2) ~= 1 then
+      return
+    end
+
     local total_files, total = 0, 0
     local progress = cfg.progress and cfg.progress.enabled
 

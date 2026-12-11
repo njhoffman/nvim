@@ -19,8 +19,51 @@ local function group_by_line(findings)
   return map
 end
 
+-- Where the comment starts: the first prefix outside quotes and [[ ]]. In shell, # must start a word.
+local function comment_start(line, prefix)
+  local i, quote = 1, nil
+  while i <= #line do
+    local char = line:sub(i, i)
+    if quote then
+      if char == "\\" and quote ~= "]]" then
+        i = i + 1
+      elseif line:sub(i, i + #quote - 1) == quote then
+        i = i + #quote - 1
+        quote = nil
+      end
+    elseif
+      line:sub(i, i + #prefix - 1) == prefix
+      and (prefix ~= "#" or i == 1 or line:sub(i - 1, i - 1):match("%s"))
+    then
+      return i
+    elseif char == '"' or char == "'" then
+      quote = char
+    elseif prefix == "--" and line:sub(i, i + 1) == "[[" then
+      quote = "]]"
+      i = i + 1
+    end
+    i = i + 1
+  end
+end
+
+-- Escapes do nothing in a Lua [[ ]] string, so its glyphs have to stay.
+local function in_long_string(buf, finding)
+  local ok, node = pcall(vim.treesitter.get_node, {
+    bufnr = buf,
+    pos = { finding.lnum - 1, finding.col },
+    lang = "lua",
+  })
+  while ok and node do
+    if node:type() == "string" then
+      return vim.startswith(vim.treesitter.get_node_text(node, buf), "[")
+    end
+    node = node:parent()
+  end
+  return false
+end
+
 local function parse_comment(line, prefix)
-  local idx = line:find(prefix, 1, true)
+  local idx = comment_start(line, prefix)
   if not idx then
     return line, nil, nil
   end
@@ -58,8 +101,17 @@ end
 M.parse_comment = parse_comment
 
 function M.apply_buffer(buf, findings, cfg)
-  local lines = group_by_line(findings)
   local ft = vim.bo[buf].filetype
+  if ft == "lua" then
+    local ok, parser = pcall(vim.treesitter.get_parser, buf, "lua")
+    if ok and parser then
+      parser:parse(true)
+    end
+    findings = vim.tbl_filter(function(f)
+      return not in_long_string(buf, f)
+    end, findings)
+  end
+  local lines = group_by_line(findings)
   local prefix = comment_prefix(ft)
   local lang = escape.lang_of(ft)
 
