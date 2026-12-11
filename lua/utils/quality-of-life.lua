@@ -1,5 +1,4 @@
 local M = {}
-local u = require("utils.core")
 -- selene: allow(mixed_table)
 local function normal(cmd)
   vim.cmd.normal({ cmd, bang = true })
@@ -16,7 +15,7 @@ function M.commentHr()
   local comStrLength = #(comStr:gsub(" ?%%s ?", ""))
 
   if comStr == "" then
-    u.notify("", "No commentstring for this filetype available.", "warn")
+    vim.notify("No commentstring for this filetype available.", vim.log.levels.WARN)
     return
   end
   if comStr:find("-") then
@@ -136,7 +135,7 @@ local propTypes = {
 function M.openAlfredPref()
   local parentFolder = vim.fn.expand("%:p:h")
   if not parentFolder:find("Alfred%.alfredpreferences") then
-    u.notify("", "Not in an Alfred directory.", "warn")
+    vim.notify("Not in an Alfred directory.", vim.log.levels.WARN)
     return
   end
   -- URI seems more reliable than JXA when called via nvim https://www.alfredforum.com/topic/18390-get-currently-edited-workflow-uri/
@@ -206,7 +205,6 @@ function M.pinWin(width, height)
     row = 0,
     col = vim.api.nvim_win_get_width(0),
     style = "minimal",
-    border = u.borderStyle,
     title = "  " .. vim.fs.basename(vim.api.nvim_buf_get_name(bufnr)) .. " ",
     title_pos = "center",
   })
@@ -222,7 +220,7 @@ function M.selectMake()
   local makefile = vim.uv.cwd() .. "/Makefile"
   local fileExists = vim.uv.fs_stat(makefile)
   if not fileExists then
-    u.notify("Makefile not found", "warn")
+    vim.notify("Makefile not found", vim.log.levels.WARN)
     return
   end
 

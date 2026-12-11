@@ -26,7 +26,7 @@ local function sendToWezTerm()
     text = vim.api.nvim_get_current_line() .. '\n'
     fn.system({ 'wezterm', 'cli', 'send-text', '--no-paste', text })
   elseif fn.mode():find('[Vv]') then
-    u.normal('"zy')
+    vim.cmd.normal({ '"zy', bang = true })
     text = fn.getreg('z'):gsub('\n$', '')
     fn.system({ 'wezterm', 'cli', 'send-text', text })
   end
