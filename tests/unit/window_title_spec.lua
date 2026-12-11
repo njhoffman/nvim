@@ -6,16 +6,13 @@ local MARK = "\226\128\139"
 local MISC = vim.fn.getcwd() .. "/lua/core/autocommands/misc.lua"
 
 local function title_with(tmux)
-  local saved_tmux, saved_execute = vim.env.TMUX, os.execute
-  -- Outside tmux misc.lua runs `tmux setenv`; keep it off the user's server.
-  os.execute = function() return 0 end
+  local saved_tmux = vim.env.TMUX
   vim.env.TMUX = tmux
   local ok, err = pcall(function()
     dofile(MISC)
     vim.api.nvim_exec_autocmds("VimEnter", { group = "UpdateDirectory" })
   end)
   vim.env.TMUX = saved_tmux
-  os.execute = saved_execute
   assert(ok, err)
   return vim.o.titlestring
 end
