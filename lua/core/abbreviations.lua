@@ -52,6 +52,8 @@ vim.cmd([[
    " endfunc
    " iabbr <silent> if if ()<Left><C-R>=Eatchar('\s')<CR>
 
-  cabbrev T Telescope
-  cabbrev ( lua vim.dbglog(
 ]])
+
+local cmd_abbr = require("utils.core").cmdAbbr
+cmd_abbr("T", "Telescope")
+cmd_abbr("(", "lua vim.dbglog(")

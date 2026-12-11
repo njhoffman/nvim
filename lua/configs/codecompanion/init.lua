@@ -173,10 +173,11 @@ local cfg = {
 
 require("codecompanion").setup(cfg)
 
-vim.cmd.cabbr("cc", "CodeCompanion")
-vim.cmd.cabbr("ccc", "CodeCompanionChat")
-vim.cmd.cabbr("cca", "CodeCompanionActions")
-vim.cmd.cabbr("cch", "CodeCompanionHistory")
+local cmd_abbr = require("utils.core").cmdAbbr
+cmd_abbr("cc", "CodeCompanion")
+cmd_abbr("ccc", "CodeCompanionChat")
+cmd_abbr("cca", "CodeCompanionActions")
+cmd_abbr("cch", "CodeCompanionHistory")
 -- vim.cmd.cabbr("ccm", "CodeCompanionModel")
 
 -- CodeCompanionChatInfo - Information messages in the chat buffer

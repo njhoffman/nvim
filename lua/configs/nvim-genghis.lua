@@ -36,13 +36,13 @@ require("genghis").setup({
 -- .copyRelativeDirectoryPath: Copy the relative directory path.
 -- .chmodx: Makes current file executable. Equivalent to chmod +x.
 -- .trashFile: Move the current file to the trash location.
-vim.cmd.cabbrev("File Genghis")
-vim.cmd.cabbrev("F Genghis")
-vim.cmd.cabbrev("F Genghis")
-vim.cmd.cabbrev("Chmodx Genghis chmodx")
-vim.cmd.cabbrev("NewFile Genghis createNewFile")
-vim.cmd.cabbrev("RenameFile Genghis moveAndRename")
-vim.cmd.cabbrev("Fdupe Genghis duplicateFile")
-vim.cmd.cabbrev("Fnew Genghis createNewFile")
-vim.cmd.cabbrev("Fren Genghis moveAndRename")
-vim.cmd.cabbrev("Fdel Genghis trashFile")
+local cmd_abbr = require("utils.core").cmdAbbr
+cmd_abbr("File", "Genghis")
+cmd_abbr("F", "Genghis")
+cmd_abbr("Chmodx", "Genghis chmodx")
+cmd_abbr("NewFile", "Genghis createNewFile")
+cmd_abbr("RenameFile", "Genghis moveAndRename")
+cmd_abbr("Fdupe", "Genghis duplicateFile")
+cmd_abbr("Fnew", "Genghis createNewFile")
+cmd_abbr("Fren", "Genghis moveAndRename")
+cmd_abbr("Fdel", "Genghis trashFile")

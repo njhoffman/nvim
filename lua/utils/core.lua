@@ -160,6 +160,13 @@ end
 --       return (c =~ a:pat) ? '' : c
 --    endfunc
 --    iabbr <silent> if if ()<Left><C-R>=Eatchar('\s')<CR>
+-- A command-line abbreviation that expands only as the first word after `:`, not in searches
+utils.cmdAbbr = function(lhs, rhs)
+  vim.keymap.set("ca", lhs, function()
+    return vim.fn.getcmdtype() == ":" and vim.fn.getcmdline() == lhs and rhs or lhs
+  end, { expr = true })
+end
+
 utils.ftAbbr = function(lhs, rhs)
   vim.cmd.inoreabbrev(("<buffer> %s %s"):format(lhs, rhs))
 end
