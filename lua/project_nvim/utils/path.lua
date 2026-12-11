@@ -115,7 +115,10 @@ end
 
 function M.create_scaffolding(callback)
   vim.defer_fn(function()
-    vim.fn.mkdir(M.sessionspath, "p")
+    -- mkdir(nil) makes a directory named "v:null"
+    if M.sessionspath then
+      vim.fn.mkdir(M.sessionspath, "p")
+    end
     vim.fn.mkdir(vim.fs.dirname(M.historyfile), "p")
     if callback ~= nil then -- async
       uv.fs_mkdir(vim.fs.dirname(M.historyfile), 448, callback)

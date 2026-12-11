@@ -43,4 +43,14 @@ describe("project_nvim history", function()
 
     assert.are.same({}, (history.get_recent_projects()))
   end)
+
+  it("makes no directory for an unset sessions path", function()
+    local cwd = vim.fn.getcwd()
+    vim.cmd.cd(tmp)
+    path.sessionspath = nil
+    path.create_scaffolding()
+    vim.wait(50)
+    vim.cmd.cd(cwd)
+    assert.are.same({ "project" }, vim.fn.readdir(tmp))
+  end)
 end)
