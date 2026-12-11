@@ -464,38 +464,38 @@ confirm before fixing.
 - [x] **Colorscheme changes raise an error.** (p1) [bug] (added 2026-12-11) (done 2026-12-11 06:48)
       `modules/components/term_sync.lua:22` calls `_G.is_within_termux`, which nothing defines. Reproduced: `doautocmd
       ColorScheme` fails; UIEnter and UILeave use it too. Remove the check and give the autocommands a group.
-- [ ] **`:grep` does not search.** (p2) [bug] (added 2026-12-11) `core/options/vim.lua:39` sets `grepprg` to the
+- [x] **`:grep` does not search.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:52) `core/options/vim.lua:39` sets `grepprg` to the
       text `set grepprg=rg ...` (seen live). Use `rg --vimgrep --no-heading --smart-case`.
-- [ ] **`<leader>g` picker keys lack `lua`.** (p2) [bug] (added 2026-12-11) `core/keymaps.lua:1686-1714` uses
+- [x] **`<leader>g` picker keys lack `lua`.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:52) `core/keymaps.lua:1686-1714` uses
       `<cmd>require(...)`, an unknown command. `gb` is hidden by the gitsigns map; `gs` also names the wrong picker.
-- [ ] **Opening some files changes keys everywhere.** (p2) [bug] (added 2026-12-11) `after/ftplugin/lua.lua:25`
+- [x] **Opening some files changes keys everywhere.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:52) `after/ftplugin/lua.lua:25`
       maps `<F5>` globally to `:Reload3`, replacing DAP Continue; `vue.lua` maps `]]` and `[[` globally to a search
       that never matches; `c.lua` sets indent options globally. Make them buffer-local.
-- [ ] **HTML and spidercode matches pile up.** (p2) [bug] (added 2026-12-11) `after/ftplugin/html.lua:16` adds 7
+- [x] **HTML and spidercode matches pile up.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:52) `after/ftplugin/html.lua:16` adds 7
       `matchadd()` patterns per FileType event and never removes them; they stay in the window for the next file.
-- [ ] **HTML uses a missing indent function.** (p2) [bug] (added 2026-12-11) `core/autocommands/init.lua:19`
+- [x] **HTML uses a missing indent function.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:52) `core/autocommands/init.lua:19`
       sets `indentexpr=JavascriptIndent()`, which nothing defines. Delete it.
-- [ ] **Dockerfiles get filetype `Dockerfile`.** (p2) [bug] (added 2026-12-11) `core/autocommands/init.lua:76`
+- [x] **Dockerfiles get filetype `Dockerfile`.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:52) `core/autocommands/init.lua:76`
       sets a capital D after `filetype.lua` has set `dockerfile`, so ftplugin and syntax do not match. Delete both
       lines.
-- [ ] **Visual `@` fails.** (p2) [bug] (added 2026-12-11) `core/keymaps.lua:658` has `<C-u>` inside `<cmd>` (the
+- [x] **Visual `@` fails.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:52) `core/keymaps.lua:658` has `<C-u>` inside `<cmd>` (the
       map is live) and hides the working one in `plugin/functions.user.vim`. Delete it.
-- [ ] **Terminal window keys miss a `<`.** (p2) [bug] (added 2026-12-11) `core/keymaps.lua:1822-1830`:
+- [x] **Terminal window keys miss a `<`.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:52) `core/keymaps.lua:1822-1830`:
       `<C-w><C-j/k/l>` type `C-w>j` instead of moving.
-- [ ] **`:Reload` is unreliable.** (p2) [bug] (added 2026-12-11) `core/commands/reload.lua`: errors on top-level
+- [x] **`:Reload` is unreliable.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:52) `core/commands/reload.lua`: errors on top-level
       files, tests `filereadable()` as a boolean (0 is true in Lua), and runs each module twice.
 - [ ] **`vim.print` is replaced by a lossy version.** (p2) [bug] (added 2026-12-11)
       `lib/logger/debug/init.lua:44` shows only the first argument, shows nil as `{}`, returns nothing, and leaves a
       global `gF` map that errors.
-- [ ] **Buffer history errors on deleted buffers.** (p2) [bug] (added 2026-12-11)
+- [x] **Buffer history errors on deleted buffers.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:52)
       `core/commands/buffer.lua:50,63,74` (`<M-Tab>`, `<leader>bb`, `<M-C-O>`) does not check that a buffer still
       exists.
-- [ ] **SilenceToggle does not restore.** (p2) [bug] (added 2026-12-11) `core/commands/silence.lua:102-135`
+- [x] **SilenceToggle does not restore.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:52) `core/commands/silence.lua:102-135`
       resets nvim-notify to its defaults and restarts LSP only in the current buffer.
-- [ ] **Format keys set too early.** (p2) [bug] (added 2026-12-11) `core/lsp/init.lua:74` sets keys before
+- [x] **Format keys set too early.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:52) `core/lsp/init.lua:74` sets keys before
       per-server capabilities are turned off, so `<leader>ff` fails in Lua, TypeScript, bash and CSS. It should call
       conform.
-- [ ] **Command abbreviations fire in searches.** (p2) [bug] (added 2026-12-11) `cabbrev` in
+- [x] **Command abbreviations fire in searches.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:52) `cabbrev` in
       `configs/nvim-genghis.lua:39-46` and `core/abbreviations.lua:55` also expands after `/`, so `/File` searches for
       `Genghis`; codecompanion's `cc` replaces quickfix `:cc`. Guard with `getcmdtype()`.
 - [ ] **Clashing plugin keys.** (p2) [bug] (added 2026-12-11) sshfs and multicursor both use `<leader>m*` (`mm`,
@@ -531,6 +531,10 @@ confirm before fixing.
 - [ ] **Mappings to functions that no longer exist.** (p2) [bug] (added 2026-12-11) refactoring's `gor` and
       `<leader>rr` (`configs/refactoring.lua:37,51`) and yanky's `<leader>p[` / `<leader>p]`
       (`configs/yanky.lua:109`).
+- [ ] **Markdown opens slowly.** (p2) [perf] (added 2026-12-11) The site's `queries/markdown/injections.scm` combines
+      HTML blocks, so any parse scans the whole file (515 ms, 230 ms without, for 888 lines; measured by the nvcat
+      session with `--clean`). A copy in `queries/markdown/` without that line fixes it, but a lone `</details>` loses
+      its color and the copy needs refreshing. Needs a decision.
 - [ ] **lazy.nvim settings at the wrong level.** (p3) [perf] (added 2026-12-11) `utils/lazy/setup.lua:78,87`:
       `rtp.disabled_plugins` belongs under `performance` and `custom_keys` under `ui`; both are ignored.
 - [ ] **Config files silently replace `opts`.** (p2) [refactor] (added 2026-12-11) `utils/lazy/configs.lua:35`

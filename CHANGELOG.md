@@ -7,6 +7,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.40.1] - 2026-12-11
+
+### Fixed
+
+- `:grep` searches with ripgrep.
+- `<leader>gf`, `gb`, `gs`, `gc` and `gC` open their git pickers.
+- `<C-w><C-j>`, `<C-k>` and `<C-l>` leave a terminal, and `@` on a visual selection runs a macro on each line.
+- Opening Lua, Vue, C or HTML files no longer changes keys, indentation or highlights in other buffers.
+- Dockerfiles get their file type, and HTML its Tree-sitter indentation.
+- `<leader>ff` formats with conform wherever a language server is attached.
+- Command abbreviations such as `File` and `cc` no longer expand in searches.
+- `:Reload` works on top-level modules and runs each module once.
+- Buffer history skips deleted buffers.
+- Turning silence mode off restores notification settings and the language servers of every buffer.
+
 ## [0.40.0] - 2026-12-11
 
 ### Changed
