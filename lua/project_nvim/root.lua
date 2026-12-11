@@ -3,6 +3,12 @@ local uv = vim.uv
 
 local M = {}
 
+-- Whether `path` is `dir` or lies inside it (/a/project2 is not inside /a/project)
+local is_inside = function(path, dir)
+  dir = dir:gsub("/+$", "")
+  return path == dir or vim.startswith(path, dir .. "/")
+end
+
 function M.lsp_workspace_root(client, fname)
   local root_dir = false
   local workspace_folders = client.workspace_folders or client.workspaceFolders
@@ -13,7 +19,8 @@ function M.lsp_workspace_root(client, fname)
   if workspace_folders then
     for _, schema in pairs(workspace_folders) do
       local matched = true
-      local root = vim.uv.fs_realpath(schema.name)
+      -- a folder that is gone has no real path
+      local root = vim.uv.fs_realpath(schema.name) or schema.name
       local root_parts = vim.split(root, sep, { trimempty = true })
 
       for i = 1, #root_parts do
@@ -57,7 +64,7 @@ function M.find_lsp_root()
       if workspace_folders then
         for _, schema in ipairs(workspace_folders) do
           local ws_dir = uv.fs_realpath(schema.name)
-          if ws_dir and fname:sub(1, ws_dir:len()) == ws_dir then
+          if ws_dir and is_inside(fname, ws_dir) then
             root_dir = schema.name
             return root_dir, client.name
           end
