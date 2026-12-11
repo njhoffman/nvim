@@ -1,19 +1,7 @@
--- Keymaps for quitting, clearing search and launching terminal tools through WezTerm.
+-- Keymaps for launching terminal tools through WezTerm.
 
 local map = vim.keymap.set
 local wez = require("core.commands.termints.wezterm-cli")
-
-map("n", "<BS><BS><BS>", ":qall!<CR>", {
-  noremap = true,
-  silent = true,
-  desc = "Quit",
-})
-
-map("n", "<BS>", ":noh<cr>", {
-  noremap = true,
-  silent = true,
-  desc = "Clear current search",
-})
 
 map("n", "<leader>ls", function()
   wez.spawn({

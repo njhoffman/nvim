@@ -18,7 +18,9 @@ vim.cmd([[
       endfor
     endif
     call writefile(['let g:argv = ' . string(l:cmds)], l:session_path, "a")
-    quitall!
+    confirm qall
+    " still here: the user cancelled, so the next start must not restore this session
+    call delete(l:session_path)
   endfunction
   command Restart call Restart()
 
@@ -40,7 +42,9 @@ vim.cmd([[
       endfor
     endif
     call writefile(['let g:argv = ' . string(l:cmds)], l:session_path, "a")
-    quitall!
+    confirm qall
+    " still here: the user cancelled, so the next start must not restore this session
+    call delete(l:session_path)
   endfunction
   command RestartCmd call RestartCmd()
 
@@ -54,7 +58,7 @@ vim.cmd([[
   function RestartOff()
     " remove  <servername>_always file to prevent restarting
     let l:session_path = s:session_restart_path . s:server_name . '_always.vim'
-    exe "!rm " . l:session_path
+    call delete(l:session_path)
   endfunction
   command RestartOff call RestartOff()
 ]])
