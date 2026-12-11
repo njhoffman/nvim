@@ -39,10 +39,11 @@ removing it. Move removals to `~/.local/backup/nvim/`, keeping their repo paths 
       reading, and blocks under 5 lines, kept on purpose as option toggles.
 - [x] **`lib/mapper/utils.lua` does not parse.** (p3) [bug] (done 2026-12-11 07:09) Line 6-7 has a statement after `return`, and nothing requires
       the file. Fix or back it up.
-- [ ] **Orphaned top-level modules.** (p2) [chore] Nothing requires `lua/quickfix/`, `lua/notifications/` (only a
+- [x] **Orphaned top-level modules.** (p2) [chore] (done 2026-12-11 07:51) Nothing requires `lua/quickfix/`, `lua/notifications/` (only a
       commented-out line in `init.lua`), `lua/histories/`, `lua/watcher/`, `lua/winsizer/`, `lua/llm-prompts.lua` or
       `lua/llm-providers.lua` (used only by `llm-prompts`). Found during the `lua/` layout refactor, which left them in
-      place. Move the ones worth keeping to `lua/modules/` and wire them up, back up the rest.
+      place. Move the ones worth keeping to `lua/modules/` and wire them up, back up the rest. All backed up in v0.43.0
+      but `lua/histories/`, which "Change histories" builds on.
 
 - [x] **Drop the `tmux setenv custom_path` call in `set_window_title`.** (p3) [bug] (done 2026-12-11 07:09)
   `lua/core/autocommands/misc.lua` runs `tmux setenv custom_path <cwd>` only when `$TMUX` is unset (inverted), so
@@ -74,7 +75,9 @@ removing it. Move removals to `~/.local/backup/nvim/`, keeping their repo paths 
       (`lua/convey/init.lua:64`, `views/status.lua:455`) and `~/git/what-key.nvim` requires `logger`
       (`lua/what-key/logger/init.lua:10`), both modules of this config, now `lib.mapper` / `lib.logger`.
       `core/globals/init.lua` aliases the old names with `package.preload` so they keep loading. Make both plugins
-      `pcall` the require and fall back to `vim.keymap.set` / `vim.notify`, then drop the aliases.
+      `pcall` the require and fall back to `vim.keymap.set` / `vim.notify`, then drop the aliases. convey does since
+      v0.3.2 (not pushed yet). what-key is checked out at a tag, without a branch; left alone. Drop each alias once the
+      other computer has the new version.
 - [x] **Two loaders.** (p2) [refactor] (done 2026-12-11 07:41) Clarify `loader.lua` + `loader/` against the `init.lua` -> `vim.import()` chain,
       or document why both exist
 - [ ] **Competing implementations.** (p2) [refactor] Pick one per role:
@@ -82,7 +85,7 @@ removing it. Move removals to `~/.local/backup/nvim/`, keeping their repo paths 
   - dashboard: alpha (active), `configs/startup.lua`, snacks dashboard (disabled); replaced by project 4
   - pickers: telescope and snacks. The old note said to migrate telescope mappings to Snacks; project 6 now makes
     telescope win on conflicts. Decide which one owns picker keys.
-- [ ] **Root clutter.** (p3) [chore] `unicode_table.txt`, `glyphs.json` (also `lua/glyphs.json`), `pnpm-lock.yaml`,
+- [x] **Root clutter.** (p3) [chore] (done 2026-12-11 07:51) `unicode_table.txt`, `glyphs.json` (also `lua/glyphs.json`), `pnpm-lock.yaml`,
       `pyproject.toml`, `directives.lua`, `matchup.lua`; plus `parser/` + `parsers/` + `tree-sitter-spidercode/` for one
       parser. `plugin_udpates.txt` (the 2026-10-19 `:Lazy update` log, 7 failed builds) moved to
       `~/.local/backup/nvim/` on 2026-11-27.
@@ -113,7 +116,7 @@ implementing.
       so the wall time is now the slowest spec under the pure-Lua hook: `unicode_search_spec` (263 s) and
       `deprecated_api_spec` (250 s); the next is 16 s. `deprecated_api_spec` scans files as text and covers nothing in
       `lua/`, so it could run without coverage; for the other, build cluacov against LuaJIT or trim the spec's data.
-- [ ] **Coverage targets.** (p3) [test] Add tests for the least-covered modules that tests already load:
+- [x] **Coverage targets.** (p3) [test] (done 2026-12-11 07:51) Add tests for the least-covered modules that tests already load:
       `project_nvim/root.lua` (8.6%), `components/diagnostics.lua` (12.8%), `utils/core.lua` (13.9%).
 - [x] **`scripts/run_tests.sh` cleanup.** (p3) [chore] Rewritten in v0.20.0 without `set -e`; each runner checks the
       exit status directly.
@@ -299,8 +302,8 @@ implementing.
 - [ ] **Consistent comments, style and structure.** (p2) [refactor] v0.31.4 ran StyLua over own code and v0.31.5 added
       one-line headers in `lua/core`, `lua/lib` and `lua/modules`. `lua/configs` and the Telescope extensions get no
       headers on purpose: their filenames already say what they are. Left: 12 files StyLua cannot parse because they
-      use `goto` (this build only has Lua 5.1 syntax; `stylua --check` lists them), 17 files v0.31.4 did not format
-      (13 in `modules/tmux`, 2 in `lib/lodash`, 2 in `modules/devdocs2`), and one structure for plugin configs (spec in
+      use `goto` (this build only has Lua 5.1 syntax; `stylua --check` lists them), (the 17 files v0.31.4 did not
+      format are done in v0.43.0), and one structure for plugin configs (spec in
       `plugins/`, options in `configs/<name>.lua`), to do per directory after project 3.
 - [x] **Stale `lua/modules/tmux/CLAUDE.md`.** (p3) [docs] (done 2026-12-11 07:09) "Refactoring Status" lists `step_size`, `get_state()` and a broken
       `vim.tbl_get` in `resize/` and `keymaps.lua`, none of which exist any more, and "Testing" says no tests exist
@@ -318,7 +321,7 @@ implementing.
 - [x] **Wrap code blocks in markdown.** (p3) [feature] Visual `` ` `` in Markdown toggles a code span (charwise, one
       line) or a ``` fence (linewise or multi-line), keeping the selection; on a wrapped selection it unwraps
       (`lua/modules/markdown/backtick.lua`, v0.18.0). No language prompt.
-- [ ] **Empty nested list item renders as a heading.** (p3) [bug] Starting an indented line with `-` under a list item
+- [x] **Empty nested list item renders as a heading.** (p3) [bug] (done 2026-12-11 07:51) Starting an indented line with `-` under a list item
       styles the line above as an H2 until text follows the dash. This is CommonMark: a line of only `-` under paragraph
       text is a setext H2 underline, and an empty list item can't interrupt a paragraph. render-markdown
       `heading.setext = false` isn't enough on its own: treesitter's markdown `highlights.scm` still captures
@@ -588,9 +591,10 @@ confirm before fixing.
       without its licenses. Add both, and a list of sources.
 - [x] **luacheck cleanup.** (p3) [chore] (added 2026-12-11) (done 2026-12-11 07:19) About 1,200 warnings over own code (173 undefined
       globals, many in the files above). Fix the undefined ones, then check them at release.
-- [ ] **Undefined globals in unloaded code.** (p3) [chore] (added 2026-12-11) What luacheck still finds:
+- [x] **Undefined globals in unloaded code.** (p3) [chore] (added 2026-12-11) (done 2026-12-11 07:51) What luacheck still finds:
       `configs/chrome-remote/inspect.lua`, `configs/codecompanion/adapters/`, and the telescope `cmp` and `tester`
-      extensions. Nothing loads them; fix or remove each with its feature.
+      extensions. Nothing loads them; fix or remove each with its feature. Removed, but for `codecompanion/adapters/`,
+      which "CodeCompanion extensions are never loaded" covers.
 - [ ] **Plugins use functions removed in Neovim 0.15.** (p2) [chore] (added 2026-12-11) `vim.F.if_nil` and the
       `vim.uri_from_*` names: hover.nvim, mcphub and telescope (`:checkhealth vim.deprecated` lists callers). Our own
       code is done. Update or replace those plugins.

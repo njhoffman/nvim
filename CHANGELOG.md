@@ -7,6 +7,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.43.0] - 2026-12-11
+
+### Changed
+
+- `unicode_table.txt` (24 MB) and other unused files are gone from the repo root.
+
+### Fixed
+
+- Typing `-` under a Markdown list item no longer turns the item above into a heading.
+- A file in `project2` is no longer taken for one in `project`, and a workspace folder that is gone causes no error.
+- The diagnostics float is as wide as its longest message.
+- The YAML and JSON converters and the comment and Makefile keys show their errors instead of failing.
+
+### Removed
+
+- Modules that nothing loaded: `quickfix`, `notifications`, `watcher`, `winsizer`, `llm-prompts` and the `cmp` and
+  `tester` Telescope pickers.
+
 ## [0.42.0] - 2026-12-11
 
 ### Changed
