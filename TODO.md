@@ -36,7 +36,9 @@ removing it. Move removals to `~/.local/backup/nvim/`, keeping their repo paths 
       as Lua or are clearly code, outside vendored copies, `*.defaults.lua` and the in-progress `tracker` and `runner`;
       disabled plugin specs moved to `docs/reference/commented-out-plugin-specs.md`, the rest is in
       `~/.local/backup/nvim/commented-code-2026-11-04.md`. Left: about 2,200 lines of mixed notes and code that need
-      reading, and blocks under 5 lines, kept on purpose as option toggles.
+      reading, and blocks under 5 lines, kept on purpose as option toggles. v0.48.1 removed another 2,900 lines of dead
+      code and pasted output from 26 files (`~/.local/backup/nvim/commented-code-2026-12-11.md`); the large blocks left
+      are cheat sheets and plugin notes, kept. Unread: blocks of 5-14 lines.
 - [x] **`lib/mapper/utils.lua` does not parse.** (p3) [bug] (done 2026-12-11 07:09) Line 6-7 has a statement after `return`, and nothing requires
       the file. Fix or back it up.
 - [x] **Orphaned top-level modules.** (p2) [chore] (done 2026-12-11 07:51) Nothing requires `lua/quickfix/`, `lua/notifications/` (only a
@@ -312,9 +314,7 @@ implementing.
       find_pickers, lsp_lines, structlog and others), linked `HACK` notes, and the ones inside dead code.
 - [ ] **Consistent comments, style and structure.** (p2) [refactor] v0.31.4 ran StyLua over own code and v0.31.5 added
       one-line headers in `lua/core`, `lua/lib` and `lua/modules`. `lua/configs` and the Telescope extensions get no
-      headers on purpose: their filenames already say what they are. Left: 12 files StyLua cannot parse because they
-      use `goto` (this build only has Lua 5.1 syntax; `stylua --check` lists them), (the 17 files v0.31.4 did not
-      format are done in v0.43.0), and one structure for plugin configs (spec in
+      headers on purpose: their filenames already say what they are. Left: one structure for plugin configs (spec in
       `plugins/`, options in `configs/<name>.lua`), to do per directory after project 3.
 - [x] **Stale `lua/modules/tmux/CLAUDE.md`.** (p3) [docs] (done 2026-12-11 07:09) "Refactoring Status" lists `step_size`, `get_state()` and a broken
       `vim.tbl_get` in `resize/` and `keymaps.lua`, none of which exist any more, and "Testing" says no tests exist
@@ -325,6 +325,8 @@ implementing.
 
 ## 8. Editing behavior
 
+- [x] **Deletes act like yanks.** (p2) [feature] (added 2026-12-11) (done 2026-12-11 09:56) Deleting more than a character (`dip`, visual `d` or
+      `x`) fills the clipboard, a tmux buffer and the clipd history, like `y`.
 - [x] **Shift by 2 spaces.** (p2) [bug] `<<` / `>>` shifted Markdown by 4: the runtime `ftplugin/markdown.vim` sets
       `shiftwidth=4` unless `g:markdown_recommended_style` is 0, which `vim-options.lua` now sets (v0.17.2). The global
       default was already 2 and visual `<` / `>` already keep the selection (`keymaps.lua`). Other filetypes with their
@@ -472,7 +474,7 @@ drop what no longer is.
       `vim.uri_from_*` names: hover.nvim, mcphub and telescope (`:checkhealth vim.deprecated` lists callers). Our own
       code is done. Update or replace those plugins. Checked 2026-12-11: the telescope
       fork is done. Left at startup: plenary (`log.lua`), git-conflict, telescope-hop, -import, -media, -heading and
-      -cmdline, all other people's plugins, and the hover fork.
+      -cmdline, all other people's plugins. The hover fork is done in its v0.1.0 (not pushed yet).
 - [x] **Smoke test is slow and always exits 0.** (p3) [test] (added 2026-12-11) (done 2026-12-11 07:03) With `SMOKE_PLUGINS=all` it takes 5-10
       minutes and ends in `qa!` even after errors. Exit 1 on errors or hangs, and shorten the 300 ms wait per plugin.
 

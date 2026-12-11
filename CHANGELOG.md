@@ -7,6 +7,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.49.0] - 2026-12-11
+
+### Changed
+
+- Deleting more than a character (`dip`, or `d` and `x` on a selection) acts like a yank: it also fills a tmux buffer and
+  the clipd history.
+
+### Removed
+
+- About 2,900 lines of commented-out code.
+
 ## [0.48.0] - 2026-12-11
 
 ### Changed
