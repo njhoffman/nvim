@@ -258,10 +258,6 @@ call s:h('BufferScrollArrow',    s:base8,          s:bg_other,       'bold')
   },
   -- add this to the file where you setup your other plugins:
   {
-    "monkoose/neocodeium",
-    event = "VeryLazy",
-  },
-  {
     "nvim-lualine/lualine.nvim",
     -- kept disabled: alternative to bars, see TODO.md "Competing implementations"
     enabled = false,

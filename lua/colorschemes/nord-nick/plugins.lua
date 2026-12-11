@@ -414,11 +414,10 @@ function M.apply(p)
   set(0, "RecallMark", { fg = "#00baca" })
   set(0, "MiniJump", { fg = "#ff00a0" })
 
-  -- Codeium / NeoCodeium
+  -- Codeium / Copilot
   set(0, "CodeiumSuggestion", { fg = "#e06c75", italic = true })
-  set(0, "NeoCodeiumSingleLineLabel", { fg = "#c86040", bold = true, italic = true })
-  set(0, "NeoCodeiumLabel", { fg = "#aa4488", bold = true, italic = true })
-  set(0, "NeoCodeiumSuggestion", { fg = "#008866", italic = true })
+  set(0, "CopilotAnnotation", { fg = "#aa4488", bold = true, italic = true })
+  set(0, "CopilotSuggestion", { fg = "#008866", italic = true })
 
   -- NeoTree
   set(0, "NeoTreeTitleBar", { bg = "#1f2342" })

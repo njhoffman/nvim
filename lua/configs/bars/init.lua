@@ -25,9 +25,6 @@ local function init_bars()
   -- Set up highlights.
   require("configs.bars.highlights").setup()
 
-  -- Register neocodeium autocmd for misc_stats component.
-  require("bars.components.misc_stats").setup()
-
   -- Register the separator component kind on the upstream table.
   local slC = require("bars.components.statusline")
   slC.separator = function(_, _, config)

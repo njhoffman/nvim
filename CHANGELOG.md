@@ -7,6 +7,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.39.0] - 2026-12-11
+
+### Changed
+
+- Inline suggestions come from GitHub Copilot (copilot.lua) instead of NeoCodeium, with the same keys, colors and file
+  types, YAML and Markdown included. Sign in with `:Copilot auth`.
+- The completion menu opens again in insert mode: NeoCodeium kept it off. It stays closed while a suggestion is shown.
+- Tab accepts the suggested line when one is shown; otherwise it moves through the menu or tabs out as before.
+- The statusline shows Copilot: `*` waiting, `1` suggestion shown, `0` none, `!` signed out or an error.
+
+### Removed
+
+- NeoCodeium, which is no longer supported. Startup settles more than a second sooner without it.
+
+### Fixed
+
+- copilot-cmp no longer raises an error on Neovim 0.14 each time Copilot attaches to a buffer.
+
 ## [0.38.8] - 2026-12-10
 
 ### Fixed

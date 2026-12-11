@@ -57,15 +57,18 @@ local default_cfg = {
 }
 
 require("copilot").setup({
+  -- copilot.lua skips yaml and markdown unless they are turned on here
   filetypes = {
-    yaml = false,
-    markdown = false,
+    yaml = true,
+    markdown = true,
     help = false,
     gitcommit = false,
     gitrebase = false,
     hgcommit = false,
     svn = false,
     cvs = false,
+    TelescopePrompt = false,
+    ["dap-repl"] = false,
     ["."] = false,
   },
   server_opts_overrides = {
@@ -78,15 +81,22 @@ require("copilot").setup({
     },
   },
   suggestion = {
-    enabled = false,
-    auto_trigger = false,
+    enabled = true,
+    auto_trigger = true,
+    debounce = 120,
+    trigger_on_accept = false,
+    suggestion_notification = function()
+      vim.cmd.redrawstatus()
+    end,
+    -- mapped below
     keymap = {
-      -- accept = '<C-CR>',
-      -- next = '<M-}>',
-      -- prev = '<M-{>',
-      -- dismiss = '<C-d>',
+      accept = false,
       accept_word = false,
       accept_line = false,
+      next = false,
+      prev = false,
+      dismiss = false,
+      toggle_auto_trigger = false,
     },
   },
   -- copilot_node_command = { "nvm", "exec", "default", "node" },
@@ -113,40 +123,25 @@ require("copilot").setup({
   -- copilot_model = "gpt-4o-copilot", -- Current LSP default is gpt-35-turbo, supports gpt-4o-copilot
 })
 
--- require("copilot.command").enable()
--- require("copilot.panel").accept()
--- require("copilot.panel").jump_next()
--- require("copilot.panel").jump_prev()
--- require("copilot.panel").open({postion, ratio})
--- require("copilot.panel").refresh()
--- local map = vim.keymap.set
--- local suggestions = require('copilot.suggestion')
--- stylua: ignore start
--- map("i", "å", suggestions.accept, { desc = "[copilot] accept suggestion", silent = true })
--- map("i", "<M-å>", suggestions.accept, { desc = "[copilot] accept suggestion", silent = true })
---
--- map("i", "∑", suggestions.accept_word, { desc = "[copilot] accept word", silent = true })
--- map("i", "<M-∑>", suggestions.accept_word, { desc = "[copilot] accept word", silent = true })
---
--- map("i", "¬", suggestions.accept_line, { desc = "[copilot] accept line", silent = true })
--- map("i", "<M-¬>", suggestions.accept_line, { desc = "[copilot] accept line", silent = true })
---
--- map("i", "‘", suggestions.next, { desc = "[copilot] accept next", silent = true })
--- map("i", "<M-‘>", suggestions.next, { desc = "[copilot] accept next", silent = true })
---
--- map("i", "“", suggestions.prev, { desc = "[copilot] accept prev", silent = true })
--- map("i", "<M-“>", suggestions.prev, { desc = "[copilot] accept prev", silent = true })
--- stylua: ignore end
--- cmd = "Copilot",
--- event = "InsertEnter",
---     server_opts_overrides = {
---       -- settings = {
---       --   advanced = {
---       --     listCount = 10,         -- number of completions for panel
---       --     inlineSuggestCount = 3, -- number of completions for getCompletions
---       --   },
---       -- },
---     },
---
---   }
--- end,
+-- keeps the statusline label current
+require("copilot.status").register_status_notification_handler(vim.schedule_wrap(function()
+  vim.cmd.redrawstatus()
+end))
+
+local suggestion = require("copilot.suggestion")
+local map = require("lib.mapper").map
+
+map("i", "<C-t>", suggestion.accept, { desc = "copilot accept suggestion" })
+map("i", '<M-">', suggestion.accept, { desc = "copilot accept suggestion" })
+map("i", "<M-'>", suggestion.accept_word, { desc = "copilot accept word" })
+
+-- <Tab> accepts the line: see configs/nvim-cmp/keys-main.lua
+
+-- C-S-j and M-n
+map("i", "<M-NL>", suggestion.next, { desc = "copilot next suggestion" })
+map("i", "<M-n>", suggestion.next, { desc = "copilot next suggestion" })
+map("i", "<M-S-k>", suggestion.prev, { desc = "copilot prev suggestion" })
+map("i", "<M-P>", suggestion.prev, { desc = "copilot prev suggestion" })
+
+map("i", "<M-c>", suggestion.dismiss, { desc = "copilot clear suggestion" })
+map("i", "<C-c>", suggestion.dismiss, { desc = "copilot clear suggestion" })

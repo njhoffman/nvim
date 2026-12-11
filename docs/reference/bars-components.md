@@ -255,15 +255,14 @@ Shows visual selection character/line/block count.
 
 ### misc_stats
 
-Shows neocodeium status + animate toggle + noice/notify counts.
+Shows the Copilot label + animate toggle + noice/notify counts.
 
 | Field      | Type      | Default            | Description          |
 | ---------- | --------- | ------------------ | -------------------- |
 | `hl`       | `string`  | `BarsSL_MiscStats` | Highlight group      |
 | `throttle` | `integer` | `100`              | Throttle delay in ms |
 
-**Source**: `lua/bars/components/misc_stats.lua` **Setup**: Call `require("bars.components.misc_stats").setup()` to
-register autocmds.
+**Source**: `lua/bars/components/misc_stats.lua`
 
 ### noice_mode
 

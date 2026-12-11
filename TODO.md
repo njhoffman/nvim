@@ -34,7 +34,7 @@ removing it. Move removals to `~/.local/backup/nvim/`, keeping their repo paths 
       in `~/.local/backup/nvim/lua/plugins/removed-disabled-specs.lua`). Kept with a reason comment: lualine, windline,
       quicknote, markpan.
 - [ ] **Upstream defaults copies.** (p3) [docs] `*.defaults.lua` copies of upstream plugin defaults (avante, helpview,
-      mini-diff, mini-files, mini-jump2d, mini-visits, neo-tree, neocodeium, nvim-colorizer, navbuddy, oil, yazi) are
+      mini-diff, mini-files, mini-jump2d, mini-visits, neo-tree, nvim-colorizer, navbuddy, oil, yazi) are
       loaded by nothing. Move the ones worth keeping to `docs/reference/plugin-defaults/` and delete the rest.
 - [ ] **Committed scratch space.** (p3) [chore] `scratch/`: move it out of the repo or gitignore it
       (`lua/configs/tmp/` went to the backup in v0.21.0)
@@ -198,6 +198,16 @@ implementing.
 - [x] **Coverage cannot find luacov.** (p2) [test] (added 2026-12-10) (done 2026-12-10 21:55) `tests/minimal_init.lua:29` adds only
       `/usr/local/share/lua/5.1` to `package.path`, but luacov is in `~/.luarocks/share/lua/5.1`. Coverage runs collect
       nothing and bats test 22 in `tests/scripts/run_tests.bats` fails. Add the `~/.luarocks` tree to the path.
+- [ ] **Startup and file opening are slower than the 2026-11-06 baseline.** (p1) [perf] (added 2026-12-10) Settled time
+      (1290 -> 2447 ms) is fixed: NeoCodeium, no longer supported, cost about 1250 ms of it and was removed in v0.39.0.
+      With v0.39.1 settled is about 1100 ms. Still open: startup ready 446 -> about 700 ms, Markdown opens about +60%.
+      The v0.35.2 config, its pinned plugins and Neovim c5641b2bfb are no faster today (sandbox test, 2026-12-11), and
+      environment, CPU pinning, ASLR and clocksource are ruled out. Suspect the system: kernel 6.8 -> 7.0 (2026-11-19),
+      glibc 2.39 -> 2.43 (2026-11-27). Some 2026-11-06 runs (load about 1.8) were as slow, which this does not explain.
+      Next: boot once with `mitigations=off`, or an older kernel, and rerun.
+- [x] **Every plugin load rescans the runtimepath.** (p2) [perf] (added 2026-12-11) (done 2026-12-11 04:38) Fixed for lazy.nvim in
+      v0.39.1 (`lua/utils/lazy/rtp.lua`): startup ready about 750 -> 700 ms. Neovim's own `vim.loader` also rescans after
+      each change; that code is built in and was left alone.
 
 ## 6. Bugs
 
@@ -264,6 +274,8 @@ implementing.
       `mkdir` given an unset (`v:null`) path. Find the caller, then remove the directory.
 - [ ] **Packer key in the sqlite.lua spec.** (p3) [bug] (added 2026-12-10) `lua/plugins/main.lua:876` uses `run =`, which
       lazy.nvim ignores (its key is `build`). Drop it, unless the `sqlite` and `luv` rocks are really needed.
+- [x] **copilot-cmp errors on Neovim 0.14.** (p2) [bug] (added 2026-12-10) (done 2026-12-11 04:38) Its `client.is_stopped()` call
+      raised an error on every Copilot attach; `lua/configs/copilot-cmp.lua` replaces the check since v0.39.0.
 
 ## 7. Docs and code consistency
 

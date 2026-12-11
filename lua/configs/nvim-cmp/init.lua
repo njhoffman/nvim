@@ -38,8 +38,8 @@ end
 
 local is_enabled = function()
   local disabled = { IncRename = true }
-  local neostate = package.loaded["neocodeium"] and package.loaded["neocodeium.state"]
-  if neostate and neostate.active then
+  local copilot = package.loaded["copilot.suggestion"]
+  if copilot and copilot.is_visible() then
     return false
   end
   local cmd = vim.fn.getcmdline():match("%S+")

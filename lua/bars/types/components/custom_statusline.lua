@@ -242,7 +242,7 @@
 
 -----------------------------------------------------------------------------
 
---- Shows neocodeium + notify + noice stats.
+--- Shows copilot + notify + noice stats.
 ---@class bars.statusline.misc_stats
 ---
 --- Optional condition for this component.

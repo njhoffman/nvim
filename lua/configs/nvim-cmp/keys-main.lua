@@ -139,8 +139,13 @@ local main = {
       vim.cmd("norm de")
     end,
   },
+  -- Copilot's line is accepted here: cmp always wraps the other Tab mappings (tabout, autopair),
+  -- whose order changes from one start to the next.
   ["<Tab>"] = mapping(function(fallback)
-    if cmp.visible() then
+    local copilot = package.loaded["copilot.suggestion"]
+    if vim.fn.mode():match("^[iR]") and copilot and copilot.is_visible() then
+      copilot.accept_line()
+    elseif cmp.visible() then
       cmp.select_next_item()
     else
       fallback()
