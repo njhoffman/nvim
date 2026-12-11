@@ -701,12 +701,6 @@ map('n', '<M-r>', '<cmd>Restart<cr>', {
   desc = '󰞷 restart neovim instance',
 })
 
-map('n', '<M-!>', '<cmd>RestartTarget<cr>', {
-  category = 'Execute',
-  label = '󰞷 restart target',
-  desc = '󰞷 restart target of remote neovim instannce',
-})
-
 --------------------------------------------------------------------------------------------------
 -- SEARCH ----------------------------------------------------------------------------------------
 
@@ -1233,10 +1227,10 @@ map('n', '<F40>', '<cmd>lua require("oil").open_float<cr>', {
 -- )
 
 
-map('n', '<F17>', '<cmd>MundoToggle<cr>', {
-  plugin = 'mundo',
+map('n', '<F17>', "<cmd>lua require('undotree').toggle()<cr>", {
+  plugin = 'undotree',
   category = 'UI',
-  desc = '  toggle mundo undo',
+  desc = '  toggle undo tree',
 })
 
 -- Shift-F6
@@ -1523,12 +1517,6 @@ map('n', '<leader>cl3', '<cmd>set conceallevel=3<cr>', {
 --------------------------------------------------------------------------------------------------
 -- OTHER UI ---------------------------------------------------------------------------------------
 
-map('n', '<M-C-Y>', '<cmd>ChatGPT<cr>', {
-  category = 'Other UI',
-  plugin = 'neo-ai',
-  label = 'toggle chatgpt',
-  desc = 'toggle chatgpt',
-})
 --
 map('n', '<C-y>', '<cmd>CodeCompanionChat Toggle<cr>', {
   category = 'Other UI',
@@ -1852,7 +1840,7 @@ map('n', 'ghh', '<cmd>Inspect<cr>', {
   desc = ' show highlights under cursor',
 })
 
-map('n', 'ghH', '<cmd>InspectSticky<cr>', {
+map('n', 'ghH', '<cmd>HoverInspect<cr>', {
   category = 'Hover',
   label = ' highlights sticky',
   desc = ' sticky highlights under cursor',
@@ -1864,14 +1852,14 @@ map('n', 'ghw', 'g<C-g>', {
   desc = ' show wordcount under cursor',
 })
 
-map('n', 'ght', '<cmd>TSNodeUnderCursor<cr>', {
+map('n', 'ght', '<cmd>InspectTree<cr>', {
   category = 'Hover',
   plugin = 'treesitter.nvim',
   label = ' show ts node',
   desc = ' show treesitter node under cursor',
 })
 
-map('n', 'ghT', '<cmd>TSHighlightCapturesUnderCursor<cr>', {
+map('n', 'ghT', '<cmd>Inspect<cr>', {
   category = 'Hover',
   plugin = 'treesitter.nvim',
   label = ' show ts highlights',
@@ -1986,32 +1974,3 @@ end, { desc = ' Open new scope' })
 
 -- flit.nvim can do things like `ds`, `cs`, `ys` which allow to pre-visualize the text-object on which you're going to operate.
 -- This is the vim-way, I think.
-
-local map_textobjects = function()
-  local textobjRemaps = {
-    c = '}', -- [c]urly brace
-    r = ']', -- [r]ectangular bracket
-    m = 'W', -- [m]assive word
-    q = '"', -- [q]uote
-    z = "'", -- [z]ingle quote
-    e = '`', -- t[e]mplate string / inline cod[e]
-  }
-
-  local textobjMaps = {
-    func = 'f', -- [f]unction
-    cond = 'o', -- c[o]nditional
-    call = 'l', -- cal[l]
-    wikilink = 'R', -- two [R]ectangular brackets
-    codeblock = 'E', -- Markdown codeblock (uppercase of e for `)
-  }
-
-  -- remapping of builtin text objects
-  for remap, original in pairs(u.textobjRemaps) do
-    keymap({ 'o', 'x' }, 'i' .. remap, 'i' .. original, { desc = '󱡔 inner ' .. original })
-    keymap({ 'o', 'x' }, 'a' .. remap, 'a' .. original, { desc = '󱡔 outer ' .. original })
-  end
-
-  -- special remaps
-  keymap('o', 'k', 'i"', { desc = '󱡔 inner quote' })
-  keymap('o', 'J', '2j') -- dj = delete 2 lines, dJ = delete 3 lines
-end

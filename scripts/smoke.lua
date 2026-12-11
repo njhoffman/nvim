@@ -181,6 +181,20 @@ vim.api.nvim_create_autocmd("VimEnter", {
       end, 50)
     end
 
+    -- Gitsigns is a command of the plugin's buffers only
+    step("keys name real commands", function()
+      vim.cmd.edit(vim.fn.fnameescape(vim.fn.stdpath("config") .. "/init.lua"))
+      vim.wait(500)
+      for _, mode in ipairs({ "n", "x", "o", "i", "t", "s", "c" }) do
+        for _, map in ipairs(vim.api.nvim_get_keymap(mode)) do
+          local cmd = (map.rhs or ""):match("^<[Cc][Mm][Dd]>([^|<]*)")
+          if cmd and not pcall(vim.api.nvim_parse_cmd, cmd, {}) then
+            record("error", ("key %s (%s) runs an unknown command: %s"):format(map.lhs, mode, cmd), "")
+          end
+        end
+      end
+    end)
+
     step("gitcommit buffer", function()
       vim.cmd.enew()
       vim.bo.filetype = "gitcommit"
