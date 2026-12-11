@@ -1,6 +1,4 @@
-## TODO
-
-- [ ] Add support for `:undo` and `:redo`
+# Change histories configuration
 
 #### Configuration and setup
 

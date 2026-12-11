@@ -1,3 +1,5 @@
+# bars.nvim statusline plan
+
 - Work on setting up stastusline:
   - <https://github.com/OXY2DEV/bars.nvim>
   - <https://github.com/OXY2DEV/bars.nvim/wiki/Statusline>

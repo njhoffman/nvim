@@ -1,3 +1,5 @@
+# vimade fade controller plan
+
      Phase 1: Fade Controller (lua/configs/vimade/fade_controller.lua)
 
      Thin state layer wrapping vimade's fadelevel system.
