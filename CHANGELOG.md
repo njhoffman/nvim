@@ -7,6 +7,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.42.0] - 2026-12-11
+
+### Changed
+
+- Neovim starts in about 400 ms instead of 730. Telescope and its extensions load when the cursor first rests, before
+  the first save, or at the first picker. GitHub themes, dbee, jq, convert, kiwi, grug-far, sshfs, projector and
+  DevDocs load when first used.
+
+### Fixed
+
+- The "There was an error with your imports" message at startup.
+- `:JqPlayground` opens its windows.
+
+### Removed
+
+- The unused selene and lua-format settings, and selene from the Mason tools.
+
 ## [0.41.1] - 2026-12-11
 
 ### Changed

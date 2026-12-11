@@ -75,7 +75,7 @@ removing it. Move removals to `~/.local/backup/nvim/`, keeping their repo paths 
       (`lua/what-key/logger/init.lua:10`), both modules of this config, now `lib.mapper` / `lib.logger`.
       `core/globals/init.lua` aliases the old names with `package.preload` so they keep loading. Make both plugins
       `pcall` the require and fall back to `vim.keymap.set` / `vim.notify`, then drop the aliases.
-- [ ] **Two loaders.** (p2) [refactor] Clarify `loader.lua` + `loader/` against the `init.lua` -> `vim.import()` chain,
+- [x] **Two loaders.** (p2) [refactor] (done 2026-12-11 07:41) Clarify `loader.lua` + `loader/` against the `init.lua` -> `vim.import()` chain,
       or document why both exist
 - [ ] **Competing implementations.** (p2) [refactor] Pick one per role:
   - statusline: bars (active), feline, lualine, heirline-example
@@ -86,7 +86,7 @@ removing it. Move removals to `~/.local/backup/nvim/`, keeping their repo paths 
       `pyproject.toml`, `directives.lua`, `matchup.lua`; plus `parser/` + `parsers/` + `tree-sitter-spidercode/` for one
       parser. `plugin_udpates.txt` (the 2026-10-19 `:Lazy update` log, 7 failed builds) moved to
       `~/.local/backup/nvim/` on 2026-11-27.
-- [ ] **Lint/format configs.** (p3) [chore] `.luacheckrc`, `selene.toml`, `.lua-format`, `.stylua.toml`: keep StyLua
+- [x] **Lint/format configs.** (p3) [chore] (done 2026-12-11 07:41) `.luacheckrc`, `selene.toml`, `.lua-format`, `.stylua.toml`: keep StyLua
       plus one linter
 - [x] **Update CLAUDE.md architecture.** (p3) [docs] Rewrite "Core Architecture" after the restructure; its init.lua
       load order and "Custom Modules" still list `devbox` and `hover`, which no longer exist under `lua/`
@@ -109,7 +109,7 @@ implementing.
 - [ ] **CI.** (p2) [chore] Add a GitHub Actions workflow that runs `scripts/run_tests.sh all` and `stylua --check` on
       push and tags, with a pinned nvim nightly so upstream breakage like the `nvim_get_commands()` change shows up as a
       CI failure instead of a local surprise.
-- [ ] **Faster coverage.** (p3) [perf] Spec files run in parallel since v0.20.0 (unit coverage run 14 min -> 4.6 min),
+- [x] **Faster coverage.** (p3) [perf] (done 2026-12-11 07:41) Spec files run in parallel since v0.20.0 (unit coverage run 14 min -> 4.6 min),
       so the wall time is now the slowest spec under the pure-Lua hook: `unicode_search_spec` (263 s) and
       `deprecated_api_spec` (250 s); the next is 16 s. `deprecated_api_spec` scans files as text and covers nothing in
       `lua/`, so it could run without coverage; for the other, build cluacov against LuaJIT or trim the spec's data.
@@ -154,7 +154,7 @@ implementing.
       (`plugins/lsp.lua:89`), and `mcphub` (`plugins/main.lua:496`, whose avante extension requires avante). The test
       used `cmd` triggers; check the keymaps and `nvim-cmp` sources that reference these plugins.
       Done in v0.32.0, with Navbuddy on `LspAttach` and `cmd` so it still attaches to the first server.
-- [ ] **Telescope and its 64 plugins load at startup.** (p1) [perf] 125-188 ms, the largest cost left after the item above.
+- [x] **Telescope and its 64 plugins load at startup.** (p1) [perf] (done 2026-12-11 07:41) 125-188 ms, the largest cost left after the item above.
       Removing `lazy = false` (`plugins/main.lua:769`) is not enough, since eager requires still load it. Found so far:
       `modules/devdocs2/init.lua:8`, `modules/devdocs2/config/defaults.lua:8`, and
       `configs/definition-or-references/telescope.lua:1`; each fix exposed the next, so sweep for all of them. The saving
@@ -176,7 +176,7 @@ implementing.
       (`stylua --check` diffs it), and nothing between editing and tagging catches that. Have `scripts/release.sh` run
       `stylua --check` on the staged own-code Lua files (`lua/core`, `lua/lib`, `lua/modules`, `tests`) and refuse on a
       diff, skipping the files listed in "Consistent comments, style and structure" that StyLua cannot parse.
-- [ ] **Untested modules.** (p3) [test] 10 of the 17 `lua/modules/` entries have no spec: `alt`, `devdocs2`, `oldfiles`,
+- [x] **Untested modules.** (p3) [test] (done 2026-12-11 07:41) 10 of the 17 `lua/modules/` entries have no spec: `alt`, `devdocs2`, `oldfiles`,
       `runner`, `sidebar`, `stats`, `tail`, `tracker`, `undo` and `format_cmdline`. Start with the ones loaded at startup
       (`runner`, `stats`, `tracker`, `tail`, `oldfiles`, `alt`, `sidebar`, `format_cmdline`); a load-and-setup spec per
       module catches most breakage from plugin or Neovim updates.
@@ -377,7 +377,7 @@ drop what no longer is.
       `help.lua`: editing a helpfile opens its source, export on save, consistent tag prefixes.
 - [ ] **Autocommand and startup ideas.** (p3) [feature] Build helptags in `doc/` automatically; bring back the indented
       lines toggle (pandoc vs markdown); handle startup messages and `v:errmsg`.
-- [ ] **Use the Lua API for abbreviations.** (p3) [refactor] `core/abbreviations.lua` and `utils/core.lua` `ftAbbr` still
+- [x] **Use the Lua API for abbreviations.** (p3) [refactor] (done 2026-12-11 07:41) `core/abbreviations.lua` and `utils/core.lua` `ftAbbr` still
       call `inoreabbrev`; `vim.keymap.set("ia", ...)` has been available since Neovim 0.10.
 - [ ] **Noice ideas.** (p3) [feature] `configs/noice/`: popup with previous messages collapsed; scrolling and prepending
       in multiline views; enter on shift+enter, clear on ctrl+enter; a hotkey to toggle notify/popup/split views; a
@@ -552,7 +552,7 @@ confirm before fixing.
       codeexplain, dressing (archived), taskwiki (its build uses a dead URL).
 - [ ] **Lint on save.** (p3) [feature] (added 2026-12-11) nvim-lint loads on every BufReadPre but runs only
       through `:Lint`. Run it on BufWritePost, or load it on the command.
-- [ ] **Load more plugins on demand.** (p3) [perf] (added 2026-12-11) No trigger, so loaded at start:
+- [x] **Load more plugins on demand.** (p3) [perf] (added 2026-12-11) (done 2026-12-11 07:41) No trigger, so loaded at start:
       github-nvim-theme, dbee, graphql, jq, convert, kiwi, grug-far, sshfs. nvim-projector pulls in neotest every
       session. Measure before and after.
 
