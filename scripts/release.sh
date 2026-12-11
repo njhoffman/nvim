@@ -60,7 +60,7 @@ if [ -n "$latest" ] && command -v "${stylua[0]}" >/dev/null; then
     git show ":$file" | "${stylua[@]}" --check - >/dev/null 2>&1 || unformatted+=("$file")
   done < <(git diff --cached --name-only --diff-filter=d "$latest" -- 'lua/core/*.lua' 'lua/lib/*.lua' 'lua/modules/*.lua' 'tests/*.lua')
 fi
-[ ${#unformatted[@]} -eq 0 ] || die "run ${stylua[*]} on: ${unformatted[*]}"
+[ ${#unformatted[@]} -eq 0 ] || die "run stylua on: ${unformatted[*]}"
 
 # The own Lua files of this release must not use undefined globals or fail to parse
 if [ -n "$latest" ] && command -v luacheck >/dev/null; then
