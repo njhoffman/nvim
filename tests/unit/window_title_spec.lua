@@ -3,7 +3,7 @@
 -- terminal (see ~/.config/tmux/conf.d/display.conf).
 
 local MARK = "\226\128\139"
-local MISC = vim.fn.stdpath("config") .. "/lua/core/autocommands/misc.lua"
+local MISC = vim.fn.getcwd() .. "/lua/core/autocommands/misc.lua"
 
 local function title_with(tmux)
   local saved_tmux, saved_execute = vim.env.TMUX, os.execute

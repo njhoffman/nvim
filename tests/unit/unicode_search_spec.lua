@@ -1,81 +1,64 @@
 describe("unicode.search", function()
   local search
-  local data
+  local data, config, saved, dir
 
   before_each(function()
-    -- Pre-load data module with fixture data
+    config = require("modules.unicode.config")
+    saved = { data_dir = config.data_dir, use_cache = config.use_cache }
+    dir = vim.fn.tempname()
+    vim.fn.mkdir(dir, "p")
+    vim.uv.fs_copyfile(
+      vim.fn.getcwd() .. "/tests/fixtures/UnicodeData_sample.txt",
+      dir .. "/UnicodeData.txt"
+    )
+    config.data_dir, config.use_cache = dir, false
     data = require("modules.unicode.data")
     data.clear()
-
-    -- Override config to use fixture
-    local config = require("modules.unicode.config")
-    config.use_cache = false
-
-    -- Manually parse fixture into data module
-    local fixture_path = vim.fn.expand("~/.config/nvim/tests/fixtures/UnicodeData_sample.txt")
-    local dict = data.parse(fixture_path)
-
-    -- Inject the parsed dict by loading it
-    -- We need to make data.get() return our fixture data
-    -- Load data module fresh and parse the fixture
     search = require("modules.unicode.search")
   end)
 
+  after_each(function()
+    config.data_dir, config.use_cache = saved.data_dir, saved.use_cache
+    data.clear()
+    vim.fn.delete(dir, "rf")
+  end)
+
+  local function codepoints(query)
+    return vim.tbl_map(function(result)
+      return tonumber(result.dec)
+    end, search.find_unicode_by(query))
+  end
+
   describe("find_unicode_by", function()
-    it("finds characters by name substring", function()
-      -- This will use the full unicode data if available, or fixture
-      local results = search.find_unicode_by("SNOWMAN")
-      -- May be empty if full unicode data isn't loaded, that's ok for unit test
-      assert.are.equal("table", type(results))
+    it("finds characters by name substring, sorted by code point", function()
+      assert.are.same({ 0x41, 0x61, 0xE4 }, codepoints("LATIN"))
     end)
 
-    it("returns empty table for empty input", function()
-      local results = search.find_unicode_by("")
-      assert.are.equal(0, #results)
+    it("ignores case", function()
+      assert.are.same({ 0x2603 }, codepoints("snowman"))
     end)
 
-    it("finds by decimal codepoint", function()
-      local results = search.find_unicode_by("65")
-      assert.are.equal("table", type(results))
-      -- If data is loaded, should find LATIN CAPITAL LETTER A
-      for _, r in ipairs(results) do
-        if r.dec == 65 then
-          assert.is_true(r.name:find("LATIN") ~= nil)
-        end
-      end
+    it("finds nothing for an unknown name", function()
+      assert.are.same({}, codepoints("NO SUCH CHARACTER"))
     end)
 
-    it("finds by hex codepoint with U+ prefix", function()
-      local results = search.find_unicode_by("U+0041")
-      assert.are.equal("table", type(results))
-      for _, r in ipairs(results) do
-        if r.dec == 0x41 then
-          assert.is_true(r.name:find("LATIN") ~= nil)
-        end
-      end
+    it("returns an empty table for empty input", function()
+      local notify = vim.notify
+      vim.notify = function() end
+      assert.are.same({}, search.find_unicode_by(""))
+      vim.notify = notify
     end)
 
-    it("returns sorted results by decimal value", function()
-      local results = search.find_unicode_by("LATIN")
-      if #results > 1 then
-        for i = 2, #results do
-          assert.is_true(
-            tonumber(results[i].dec) >= tonumber(results[i - 1].dec),
-            "Results should be sorted by decimal value"
-          )
-        end
-      end
+    it("finds by decimal and by hex code point", function()
+      assert.are.same({ 65 }, codepoints("65"))
+      assert.are.same({ 0x41 }, codepoints("U+0041"))
     end)
 
-    it("result entries have required fields", function()
-      local results = search.find_unicode_by("SPACE")
-      if #results > 0 then
-        local r = results[1]
-        assert.is_not_nil(r.name)
-        assert.is_not_nil(r.glyph)
-        assert.is_not_nil(r.dec)
-        assert.is_not_nil(r.hex)
-      end
+    it("fills in the fields of a result", function()
+      local result = search.find_unicode_by("SNOWMAN")[1]
+      assert.are.equal("\u{2603}", result.glyph)
+      assert.is_truthy(result.name:find("SNOWMAN", 1, true))
+      assert.is_not_nil(result.hex)
     end)
   end)
 

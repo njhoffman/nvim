@@ -11,7 +11,7 @@ describe("unicode.data", function()
   end)
 
   describe("parse", function()
-    local fixture_path = vim.fn.expand("~/.config/nvim/tests/fixtures/UnicodeData_sample.txt")
+    local fixture_path = vim.fn.getcwd() .. "/tests/fixtures/UnicodeData_sample.txt"
 
     it("parses UnicodeData.txt into a dictionary", function()
       local dict, index = data.parse(fixture_path)
@@ -62,7 +62,7 @@ describe("unicode.data", function()
 
   describe("cache roundtrip", function()
     it("writes and reads cache correctly", function()
-      local fixture_path = vim.fn.expand("~/.config/nvim/tests/fixtures/UnicodeData_sample.txt")
+      local fixture_path = vim.fn.getcwd() .. "/tests/fixtures/UnicodeData_sample.txt"
       local dict, index = data.parse(fixture_path)
 
       local tmp_cache = vim.fn.tempname() .. ".lua"

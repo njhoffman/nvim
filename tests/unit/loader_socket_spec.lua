@@ -1,4 +1,4 @@
-local script_dir = vim.fn.stdpath("config") .. "/"
+local script_dir = vim.fn.getcwd() .. "/"
 package.path = script_dir .. "loader/?.lua;" .. script_dir .. "loader/?/init.lua;" .. package.path
 
 describe("loader/socket", function()

@@ -5,7 +5,7 @@
 -- old icons (sample lists, notes on a plugin's defaults); the data tables
 -- listing every codepoint are skipped.
 
-local ROOT = vim.fn.stdpath("config")
+local ROOT = vim.fn.getcwd()
 local SKIP = {
   ["lua/modules/unicode/nerd_chars.lua"] = true, -- describes v2 and v3 codepoints
   ["lua/nerdy/icons.lua"] = true, -- v3 icon list
