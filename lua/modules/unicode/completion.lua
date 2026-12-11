@@ -30,7 +30,8 @@ local function add_complete_entries(dict)
     local name = dict[value]
     local html = search.get_html_entity(value, false)
     local dg_char = digraph.get_chars(value)
-    local fstring = string.format("U+%04X\t%s%s %s '%s'", value, name, dg_char, html, vim.fn.nr2char(value))
+    local fstring =
+      string.format("U+%04X\t%s%s %s '%s'", value, name, dg_char, html, vim.fn.nr2char(value))
 
     local entry
     if config.complete_name then
@@ -148,7 +149,11 @@ function M.complete_unicode()
   end
 
   local type_info = {}
-  if line:sub(start + 1, start + 1) == "U" and line:sub(start + 2, start + 2) == "+" and vim.fn.col(".") - 1 >= start + 2 then
+  if
+    line:sub(start + 1, start + 1) == "U"
+    and line:sub(start + 2, start + 2) == "+"
+    and vim.fn.col(".") - 1 >= start + 2
+  then
     type_info.numeric = true
   elseif line:sub(start + 1, start + 1) == "&" then
     type_info.entity = true
@@ -209,7 +214,9 @@ function M.complete_unicode()
         end
       end
     end
-    vim.cmd(string.format('echom "(Checking Unicode Names for \\"%s\\"... this might be slow)"', base))
+    vim.cmd(
+      string.format('echom "(Checking Unicode Names for \\"%s\\"... this might be slow)"', base)
+    )
   end
 
   local compl = add_complete_entries(complete_list)

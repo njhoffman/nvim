@@ -1,6 +1,6 @@
 -- Autocommand event recording: tracks which event groups fired and with which fields.
 
-local events = require('core.autocommands.events.groups')
+local events = require("core.autocommands.events.groups")
 
 local processed = { events = {}, records = {} }
 local process_events = function(...)
@@ -64,20 +64,20 @@ local seqs   = {
 }
 local def_seq = { event = true, buf = true, match = false }
 for _, seqkey in ipairs(seqs) do
-  seqs[seqkey] = vim.tbl_deep_extend('force', def_seq, seqs[seqkey][2])
+  seqs[seqkey] = vim.tbl_deep_extend("force", def_seq, seqs[seqkey][2])
 end
 
 local user_events = {}
 
-vim.api.nvim_create_user_command('EventsUser', function()
+vim.api.nvim_create_user_command("EventsUser", function()
   -- local logger = require('lib.logger').init('events')
   vim.notify(vim.inspect(user_events), vim.lsp.log_levels.INFO)
-end, { desc = 'Prints all user events' })
+end, { desc = "Prints all user events" })
 
-local augroup = vim.api.nvim_create_augroup('LoggerEvents', { clear = true })
+local augroup = vim.api.nvim_create_augroup("LoggerEvents", { clear = true })
 
 local init_event = function(scope, event_group)
-  local logger = require('lib.logger').init(scope)
+  local logger = require("lib.logger").init(scope)
   local target_events = event_group[1] or {}
   local event_levels = event_group[2] or {}
   local filtered_events = vim.tbl_filter(function(event)
@@ -90,45 +90,45 @@ local init_event = function(scope, event_group)
     group = augroup,
     callback = function(data)
       local lvl = event_levels[data.event] or 3
-      if data.event == 'User' then
+      if data.event == "User" then
         user_events[data.match] = (user_events[data.match] or 0) + 1
         lvl = event_levels[data.match] or lvl
-      elseif data.event == 'OptionSet' then
+      elseif data.event == "OptionSet" then
         local opt = {
           cmd = vim.v.option_command,
           type = vim.v.option_type,
           old = tostring(vim.v.option_old),
           new = tostring(vim.v.option_new),
         }
-        opt.old = type(vim.v.option_old) == 'string' and ('"' .. opt.old .. '"') or opt.old
-        opt.new = type(vim.v.option_new) == 'string' and ('"' .. opt.new .. '"') or opt.new
+        opt.old = type(vim.v.option_old) == "string" and ('"' .. opt.old .. '"') or opt.old
+        opt.new = type(vim.v.option_new) == "string" and ('"' .. opt.new .. '"') or opt.new
         --  󰁔   󰛂 󰜴 󰁕
-        data.data = opt.cmd .. ' ' .. opt.old .. '  ' .. opt.new .. ''
+        data.data = opt.cmd .. " " .. opt.old .. "  " .. opt.new .. ""
       end
 
-      local buf = type(data.buf) == 'number' and ' [' .. tostring(data.buf) .. ']' or ''
+      local buf = type(data.buf) == "number" and " [" .. tostring(data.buf) .. "]" or ""
 
-      local match = tostring(data.match) ~= '' and (' ' .. data.match) or ''
-      if match:match(vim.fn.getenv('HOME')) then
-        match = match:gsub(tostring(vim.fn.stdpath('config')), '<config>')
-        match = match:gsub(tostring(vim.fn.stdpath('data')), '<data>')
-        match = match:gsub(vim.fn.getenv('HOME'), '<home>')
+      local match = tostring(data.match) ~= "" and (" " .. data.match) or ""
+      if match:match(vim.fn.getenv("HOME")) then
+        match = match:gsub(tostring(vim.fn.stdpath("config")), "<config>")
+        match = match:gsub(tostring(vim.fn.stdpath("data")), "<data>")
+        match = match:gsub(vim.fn.getenv("HOME"), "<home>")
       elseif tonumber(data.match) ~= nil then
-        match = ' ' .. tonumber(data.match)
+        match = " " .. tonumber(data.match)
       else
-        match = type(data.match) == 'string'
-            and tostring(data.match) ~= ''
+        match = type(data.match) == "string"
+            and tostring(data.match) ~= ""
             and (' "' .. data.match .. '"')
           or match
       end
 
       local _data = data.data
-          and tostring(data.data) ~= ''
-          and ' ' .. (type(data.data) == 'table' and vim.inspect(data.data, { newline = '' }) or data.data)
-        or ''
+          and tostring(data.data) ~= ""
+          and " " .. (type(data.data) == "table" and vim.inspect(data.data, { newline = "" }) or data.data)
+        or ""
 
       if #vim.tbl_keys(data) > 7 or logger == nil then
-        vim.dbglog('***\n\n***', lvl, scope, data)
+        vim.dbglog("***\n\n***", lvl, scope, data)
       elseif #vim.tbl_keys(data) == 7 then
         logger:log(lvl, data.event .. match .. _data .. buf)
       else

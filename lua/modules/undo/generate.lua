@@ -8,35 +8,35 @@ local function _traverse_undotree(opts, entries, level)
       goto continue
     end
     -- grab the buffer as it is after this iteration's undo state
-    vim.cmd('silent undo ' .. entries[i].seq)
+    vim.cmd("silent undo " .. entries[i].seq)
     local buffer_after_lines = vim.api.nvim_buf_get_lines(0, 0, -1, false) or {}
-    local buffer_after = table.concat(buffer_after_lines, '\n')
+    local buffer_after = table.concat(buffer_after_lines, "\n")
 
     -- grab the buffer as it is after this undo state's parent
-    vim.cmd('silent undo')
+    vim.cmd("silent undo")
     local buffer_before_lines = vim.api.nvim_buf_get_lines(0, 0, -1, false) or {}
-    local buffer_before = table.concat(buffer_before_lines, '\n')
+    local buffer_before = table.concat(buffer_before_lines, "\n")
 
     -- create temporary vars and prepare this iteration
-    local diff = ''
-    local ordinal = ''
+    local diff = ""
+    local ordinal = ""
     local additions = {}
     local deletions = {}
     local on_hunk_callback = function(start_a, count_a, start_b, count_b)
       -- build diff file header for this hunk, this is important for delta to syntax highlight
       -- TODO: timestamps are being omitted, but could be included here
-      diff = vim.fn.expand('%')
-      diff = '--- ' .. diff .. '\n+++ ' .. diff .. '\n'
+      diff = vim.fn.expand("%")
+      diff = "--- " .. diff .. "\n+++ " .. diff .. "\n"
       -- build diff location header for this hunk, this is important for delta to show line numbers
-      diff = diff .. '@@ -' .. start_a
+      diff = diff .. "@@ -" .. start_a
       if count_a ~= 1 then
-        diff = diff .. ',' .. count_a
+        diff = diff .. "," .. count_a
       end
-      diff = diff .. ' +' .. start_b
+      diff = diff .. " +" .. start_b
       if count_b ~= 1 then
-        diff = diff .. ',' .. count_b
+        diff = diff .. "," .. count_b
       end
-      diff = diff .. ' @@'
+      diff = diff .. " @@"
       -- get front context based on options
       local context_lines = 0
       if opts.diff_context_lines ~= nil then
@@ -44,36 +44,36 @@ local function _traverse_undotree(opts, entries, level)
       end
       for j = start_a - context_lines, start_a - 1 do
         if buffer_before_lines[j] ~= nil then
-          diff = diff .. '\n ' .. buffer_before_lines[j]
+          diff = diff .. "\n " .. buffer_before_lines[j]
         end
       end
       -- get deletions
       for j = start_a, start_a + count_a - 1 do
-        diff = diff .. '\n-' .. buffer_before_lines[j]
+        diff = diff .. "\n-" .. buffer_before_lines[j]
         table.insert(deletions, buffer_before_lines[j])
         ordinal = ordinal .. buffer_before_lines[j]
       end
       -- get additions
       for j = start_b, start_b + count_b - 1 do
-        diff = diff .. '\n+' .. buffer_after_lines[j]
+        diff = diff .. "\n+" .. buffer_after_lines[j]
         table.insert(additions, buffer_after_lines[j])
         ordinal = ordinal .. buffer_after_lines[j]
       end
       -- and finally, get some more context in the back
       for j = start_a + count_a, start_a + count_a + context_lines - 1 do
         if buffer_before_lines[j] ~= nil then
-          diff = diff .. '\n ' .. buffer_before_lines[j]
+          diff = diff .. "\n " .. buffer_before_lines[j]
         end
       end
       -- terminate all this with a newline, so we're ready for the next hunk
-      diff = diff .. '\n'
+      diff = diff .. "\n"
     end
 
     -- do the diff using our internal diff function
     vim.diff(buffer_before, buffer_after, {
-      result_type = 'indices',
+      result_type = "indices",
       on_hunk = on_hunk_callback,
-      algorithm = 'patience',
+      algorithm = "patience",
     })
 
     -- stylua: ignore
@@ -120,7 +120,7 @@ local function build_undolist(opts)
 
   -- restore the text even when a diff failed, or the buffer would keep an old state
   -- BUG: `gi` (last insert location) is being killed by our method, we should save that as well
-  vim.cmd('silent undo ' .. ut.seq_cur)
+  vim.cmd("silent undo " .. ut.seq_cur)
   pcall(vim.api.nvim_win_set_cursor, 0, cursor)
   if not ok then
     error(undolist, 0)
