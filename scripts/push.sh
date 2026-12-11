@@ -16,6 +16,10 @@ die() {
   exit 1
 }
 
+# release.sh and push.sh share this lock: a release made while a push is benchmarking would go out unmeasured
+exec 9>"$(git rev-parse --git-dir)/release.lock"
+flock -n 9 || die "another release or push is running"
+
 # A fresh clone has no hook until this runs
 git config core.hooksPath scripts/hooks
 
@@ -41,11 +45,19 @@ fi
 version="$(git describe --tags --abbrev=0 --match 'v[0-9]*' HEAD)" || die "no version tag: release first"
 version="${version#v}"
 
-benchmarks/run --release "$version" >/dev/null || die "recording failed; nothing pushed"
+recorded=(benchmarks/history.tsv docs/PERFORMANCE.md)
+head_before="$(git rev-parse HEAD)"
+# Both files were clean above, so a run that stops early can put them back
+trap 'git checkout --quiet -- "${recorded[@]}"' EXIT
+trap 'exit 130' INT TERM
 
-git add benchmarks/history.tsv docs/PERFORMANCE.md
+benchmarks/run --release "$version" >/dev/null 9>&- || die "recording failed; nothing pushed"
+[ "$(git rev-parse HEAD)" = "$head_before" ] || die "HEAD moved during the benchmark; nothing pushed, run it again"
+
 commit_args=(-m "v$version: metrics" -m "Metrics: recorded")
 [ -n "${RELEASE_TRAILER:-}" ] && commit_args+=(-m "$RELEASE_TRAILER")
-git commit --quiet --allow-empty "${commit_args[@]}"
+# --only: changes staged during the benchmark stay out
+git commit --quiet --allow-empty "${commit_args[@]}" --only -- "${recorded[@]}"
+trap - EXIT
 git push origin HEAD --follow-tags
 echo "pushed v$version"

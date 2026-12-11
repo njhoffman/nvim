@@ -17,6 +17,7 @@ setup() {
 #!/usr/bin/env bash
 [ -z "${RECORD_FAILS:-}" ] || { echo "bench: failed" >&2; exit 1; }
 echo "$*" >"$T_ARGS"
+[ -z "${DURING:-}" ] || bash -c "$DURING"
 echo "$2" >>benchmarks/history.tsv
 echo "$2" >>docs/PERFORMANCE.md
 STUB
@@ -128,4 +129,44 @@ remote_tip() {
   RECORD_FAILS=1 run ./scripts/push.sh
   [ "$status" -eq 0 ]
   [ "$(remote_tip)" = "$(git rev-parse HEAD)" ]
+}
+
+@test "push.sh leaves changes staged during the benchmark out of the metrics commit" {
+  release 0.2.0
+  DURING='echo x >late; git add late' run ./scripts/push.sh
+  [ "$status" -eq 0 ]
+  ! git ls-tree --name-only HEAD | grep -qx late
+  git diff --cached --name-only | grep -qx late
+}
+
+@test "push.sh stops when HEAD moves during the benchmark" {
+  release 0.2.0
+  remote_before="$(remote_tip)"
+  DURING='git commit -q --allow-empty -m other' run ./scripts/push.sh
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"HEAD moved"* ]]
+  [ "$(remote_tip)" = "$remote_before" ]
+  [ -z "$(git status --porcelain --untracked-files=no)" ]
+}
+
+@test "release.sh refuses while a push is benchmarking" {
+  release 0.2.0
+  export DURING='./scripts/release.sh 0.3.0 late >"$T_ARGS.release" 2>&1 || true'
+  ./scripts/push.sh
+  grep -q "another release or push" "$T_ARGS.release"
+}
+
+@test "release.sh tags a commit an earlier run left untagged" {
+  release 0.2.0
+  git tag -d v0.2.0
+  run ./scripts/release.sh 0.2.0 "change 0.2.0"
+  [ "$status" -eq 0 ]
+  [ "$(git rev-parse 'v0.2.0^{commit}')" = "$(git rev-parse HEAD)" ]
+}
+
+@test "release.sh refuses other branches" {
+  git switch -qc topic
+  run release 0.2.0
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"main"* ]]
 }

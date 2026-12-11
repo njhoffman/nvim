@@ -15,6 +15,10 @@ die() {
   exit 1
 }
 
+# release.sh and push.sh share this lock: a release made while a push is benchmarking would go out unmeasured
+exec 9>"$(git rev-parse --git-dir)/release.lock"
+flock -n 9 || die "another release or push is running"
+
 version="${1:-}"
 summary="${2:-}"
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "version must be X.Y.Z, got '$version'"
@@ -22,6 +26,14 @@ summary="${2:-}"
 
 tag="v$version"
 git rev-parse -q --verify "refs/tags/$tag" >/dev/null && die "tag $tag already exists"
+[ "$(git symbolic-ref --short HEAD)" = "main" ] || die "releases are made on main"
+
+# An earlier run committed but failed to tag
+if [[ "$(git log -1 --format=%s)" == "$tag: "* ]] && git diff --cached --quiet; then
+  git tag -a "$tag" -m "$(git log -1 --format=%s)"
+  echo "tagged the existing $tag commit"
+  exit 0
+fi
 
 latest="$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -1)"
 if [ -n "$latest" ]; then
