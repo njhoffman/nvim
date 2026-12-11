@@ -45,6 +45,19 @@ grep -q "^## \[$version\]" CHANGELOG.md || die "CHANGELOG.md has no '## [$versio
 git diff --cached --quiet -- CHANGELOG.md && git diff --quiet HEAD -- CHANGELOG.md &&
   die "CHANGELOG.md is not part of this release"
 
+# A file that was formatted at the last tag, or is new since, must be formatted now. Older files are left alone.
+unformatted=()
+if [ -n "$latest" ] && command -v stylua >/dev/null; then
+  while IFS= read -r file; do
+    if git cat-file -e "$latest:$file" 2>/dev/null &&
+      ! git show "$latest:$file" | stylua --check - >/dev/null 2>&1; then
+      continue
+    fi
+    git show ":$file" | stylua --check - >/dev/null 2>&1 || unformatted+=("$file")
+  done < <(git diff --cached --name-only --diff-filter=d "$latest" -- 'lua/core/*.lua' 'lua/lib/*.lua' 'lua/modules/*.lua' 'tests/*.lua')
+fi
+[ ${#unformatted[@]} -eq 0 ] || die "run stylua on: ${unformatted[*]}"
+
 git add CHANGELOG.md
 git diff --cached --quiet && die "nothing staged to commit"
 

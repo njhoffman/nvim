@@ -149,6 +149,34 @@ remote_tip() {
   [ -z "$(git status --porcelain --untracked-files=no)" ]
 }
 
+@test "release.sh refuses own Lua files that became unformatted" {
+  command -v stylua >/dev/null || skip "no stylua"
+  release 0.2.0
+  mkdir -p lua/core/deep
+  printf 'local x   =  1\nreturn x\n' > lua/core/deep/new.lua
+  git add lua
+  run release 0.3.0
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"run stylua on: lua/core/deep/new.lua"* ]]
+  stylua lua/core/deep/new.lua
+  git add lua
+  run release 0.3.0
+  [ "$status" -eq 0 ]
+}
+
+@test "release.sh leaves files that were unformatted at the last tag" {
+  command -v stylua >/dev/null || skip "no stylua"
+  mkdir -p lua/core
+  printf 'local x   =  1\nreturn x\n' > lua/core/old.lua
+  git add lua
+  git commit -qm old
+  git tag -a v0.2.0 -m v0.2.0
+  printf 'local x   =  2\nreturn x\n' > lua/core/old.lua
+  git add lua
+  run release 0.3.0
+  [ "$status" -eq 0 ]
+}
+
 @test "release.sh refuses while a push is benchmarking" {
   release 0.2.0
   export DURING='./scripts/release.sh 0.3.0 late >"$T_ARGS.release" 2>&1 || true'
