@@ -568,15 +568,16 @@ confirm before fixing.
 - [x] **Picker history is empty.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:55)
       `telescope/_extensions/pickers_history/handler.lua:54` clears its list and never reloads it, so previous and
       next do nothing and the database grows.
-- [ ] **`:Stats` subcommands fail.** (p3) [bug] (added 2026-12-11) `modules/stats/`: keys `list`, `table` and
+- [x] **`:Stats` subcommands fail.** (p3) [bug] (added 2026-12-11) (done 2026-12-11 07:03) `modules/stats/`: keys `list`, `table` and
       `tree` error, views stay empty (swapped arguments in `sinks.lua`), and the file count freezes the editor.
 - [x] **`:AltAssign` and `:AltClose` fail.** (p3) [bug] (added 2026-12-11) (done 2026-12-11 06:58) `modules/alt/assign.lua:10,77`
       indexes a string and uses an undefined `file`; `alt.lua` does not escape paths.
 - [ ] **devdocs2 fails without a registry.** (p3) [bug] (added 2026-12-11) The list errors when no registry
       exists, a failed download is saved as one, and `:DevdocsOpenCurrent` ignores the file type.
-- [ ] **Pane navigation calls tmux every time.** (p3) [perf] (added 2026-12-11)
-      `modules/tmux/navigation/navigate.lua:27` blocks on 1-3 `tmux` calls per press, even between splits;
-      `telescope/_extensions/enhanced_find_files.lua` runs `fd` per keystroke.
+- [x] **Pane navigation calls tmux every time.** (p3) [perf] (added 2026-12-11) (done 2026-12-11 07:03)
+      `modules/tmux/navigation/navigate.lua:27` blocks on 1-3 `tmux` calls per press, even between splits.
+- [ ] **Enhanced find files runs `fd` per key.** (p3) [perf] (added 2026-12-11)
+      `telescope/_extensions/enhanced_find_files.lua`.
 - [ ] **Smaller module bugs.** (p3) [bug] (added 2026-12-11) `:RunFile` does nothing; the oldfiles picker maps
       keys in one mode only; the `dotfiles`, `dumb_jump` and `fences` extensions require missing modules;
       `modules.tracker.setup` is all comments; `lsp_hover` autocommands run though their key is overridden.
@@ -596,9 +597,9 @@ confirm before fixing.
       the `+` register. Set an in-memory `vim.g.clipboard` in `tests/minimal_init.lua`.
 - [x] **Test timeouts cannot stop a stuck loop.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:48) `scripts/run_tests.sh:84` sends
       only SIGTERM, which a Lua loop ignores; mini.test, Python and bats have no limit. Use `timeout -k 5` everywhere.
-- [ ] **Tests that test nothing.** (p2) [test] (added 2026-12-11) `unicode_search_spec` finds no data and
+- [x] **Tests that test nothing.** (p2) [test] (added 2026-12-11) (done 2026-12-11 07:03) `unicode_search_spec` finds no data and
       accepts any table; `example_spec` and most of `utils_spec` test Neovim itself. Use fixtures, or delete them.
-- [ ] **Tests read the installed config.** (p2) [test] (added 2026-12-11) Several specs use `~/.config/nvim`
+- [x] **Tests read the installed config.** (p2) [test] (added 2026-12-11) (done 2026-12-11 07:03) Several specs use `~/.config/nvim`
       instead of the checkout, which blocks CI and worktrees.
 - [x] **A benchmark failure can abort a push.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:48) `benchmarks/bench.py:388-440`: a
       missing `lazy-lock.json`, missing cloc output or a dead Neovim raises errors that are not caught.
@@ -607,16 +608,16 @@ confirm before fixing.
       specs (`opts` with a config file, misplaced specs, configs that never call setup).
 - [x] **release.sh and coverage.sh recovery.** (p3) [bug] (added 2026-12-11) (done 2026-12-11 06:48) release.sh cannot resume if tagging
       fails and does not check the branch; coverage.sh adds old statistics after a failed run.
-- [ ] **Wrong statements in the docs.** (p3) [docs] (added 2026-12-11) `docs/README.md` and `benchmarks/README.md`
+- [x] **Wrong statements in the docs.** (p3) [docs] (added 2026-12-11) (done 2026-12-11 07:03) `docs/README.md` and `benchmarks/README.md`
       describe the old metrics.
 - [ ] **No README or LICENSE.** (p3) [docs] (added 2026-12-11) The repo is public and includes third-party code
       without its licenses. Add both, and a list of sources.
 - [ ] **luacheck cleanup.** (p3) [chore] (added 2026-12-11) About 1,200 warnings over own code (173 undefined
       globals, many in the files above). Fix the undefined ones, then check them at release.
-- [ ] **Functions removed in Neovim 0.15.** (p2) [chore] (added 2026-12-11) The smoke test (all plugins, no errors)
-      still reports `vim.F.if_nil`, `vim.uri_from_bufnr` and `vim.uri_from_fname`, which go away in 0.15. Find the
-      callers with `:checkhealth vim.deprecated`, then update or replace those plugins.
-- [ ] **Smoke test is slow and always exits 0.** (p3) [test] (added 2026-12-11) With `SMOKE_PLUGINS=all` it takes 5-10
+- [ ] **Plugins use functions removed in Neovim 0.15.** (p2) [chore] (added 2026-12-11) `vim.F.if_nil` and the
+      `vim.uri_from_*` names: hover.nvim, mcphub and telescope (`:checkhealth vim.deprecated` lists callers). Our own
+      code is done. Update or replace those plugins.
+- [x] **Smoke test is slow and always exits 0.** (p3) [test] (added 2026-12-11) (done 2026-12-11 07:03) With `SMOKE_PLUGINS=all` it takes 5-10
       minutes and ends in `qa!` even after errors. Exit 1 on errors or hangs, and shorten the 300 ms wait per plugin.
 
 ## Completed

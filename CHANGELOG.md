@@ -7,6 +7,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.40.4] - 2026-12-11
+
+### Changed
+
+- Moving between splits no longer starts a tmux process for each key.
+- `:Stats files` counts in the background and shows a notification.
+- The smoke test exits 1 on errors or hangs, and waits less per plugin.
+
+### Fixed
+
+- `:Stats keys` with `list`, `table`, `tree` and `dump` no longer errors, and the buffer and split views show their lines.
+- Reference and definition hints use names that Neovim 0.15 keeps.
+- Tests check the working copy rather than the installed config.
+
+### Removed
+
+- Unit tests that only tested Neovim itself.
+
 ## [0.40.3] - 2026-12-11
 
 ### Changed
