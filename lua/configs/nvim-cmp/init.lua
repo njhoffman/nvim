@@ -136,6 +136,10 @@ cmp.setup.cmdline({ "/", "?" }, {
   sources = cmp.config.sources(sources.cmdsearch),
 })
 
+cmp.setup.filetype("gitcommit", {
+  sources = cmp.config.sources(sources.gitcommit),
+})
+
 -- disable annoying --#region suggestions in lua buffers
 cmp.setup.filetype("lua", {
   enabled = function()
