@@ -38,6 +38,7 @@ local plugins = {
   { "ellisonleao/gruvbox.nvim", event = "User ColorSchemeLoad", opts = { palette_overrides = {} } },
   {
     "projekt0n/github-nvim-theme",
+    event = "User ColorSchemeLoad",
     config = function()
       require("github-theme").setup({})
     end,

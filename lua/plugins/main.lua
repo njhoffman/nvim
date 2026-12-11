@@ -979,8 +979,7 @@ call s:h('BufferScrollArrow',    s:base8,          s:bg_other,       'bold')
   },
   {
     "MagicDuck/grug-far.nvim",
-    -- Note (lazy loading): grug-far.lua defers all it's requires so it's lazy by default
-    -- additional lazy config to defer loading is not really needed...
+    cmd = { "GrugFar", "GrugFarWithin" },
     config = function()
       -- optional setup call to override plugin options
       -- alternatively you can set options with vim.g.grug_far = { ... }
@@ -1070,7 +1069,11 @@ call s:h('BufferScrollArrow',    s:base8,          s:bg_other,       'bold')
       vim.g.RenamerShowHiddenEnabled = true
     end,
   },
-  { "cjodo/convert.nvim", dependencies = { "MunifTanjim/nui.nvim" } },
+  {
+    "cjodo/convert.nvim",
+    cmd = { "ConvertFindCurrent", "ConvertFindNext", "ConvertAll" },
+    dependencies = { "MunifTanjim/nui.nvim" },
+  },
   {
     "jamestthompson3/nvim-remote-containers",
     cmd = {
@@ -1107,6 +1110,7 @@ call s:h('BufferScrollArrow',    s:base8,          s:bg_other,       'bold')
   -- https://github.com/nmiguel/jqscratch.nvim/tree/master
   {
     "cenk1cenk2/jq.nvim",
+    lazy = true, -- used through require("jq")
     dependencies = {
       "nvim-lua/plenary.nvim",
       "MunifTanjim/nui.nvim",
@@ -1147,7 +1151,7 @@ call s:h('BufferScrollArrow',    s:base8,          s:bg_other,       'bold')
     -- end,
     -- })
   },
-  { "yochem/jq-playground.nvim", opts = { cmd = { "gojq" } } },
+  { "yochem/jq-playground.nvim", cmd = "JqPlayground", opts = { cmd = { "gojq" } } },
   { "npxbr/glow.nvim", cmd = "Glow" },
   -- { "NTBBloodbath/rest.nvim", cmd = { "RESTRunLast", "RESTRun", "RESTPreview" } },
   { "dbeniamine/cheat.sh-vim", cmd = "Cheat" },
@@ -1304,6 +1308,7 @@ call s:h('BufferScrollArrow',    s:base8,          s:bg_other,       'bold')
   -- https://github.com/wylie102/duckdb.yazi
   {
     "kndndrj/nvim-dbee",
+    cmd = "Dbee",
     dependencies = { "MunifTanjim/nui.nvim" },
     build = function()
       -- Install tries to automatically detect the install method.
@@ -1311,11 +1316,11 @@ call s:h('BufferScrollArrow',    s:base8,          s:bg_other,       'bold')
       require("dbee").install()
     end,
   },
-  { "letieu/graphql.nvim" },
+  { "letieu/graphql.nvim", lazy = true },
   -- https://github.com/mei28/luminate.nvim
   {
     "kndndrj/nvim-projector",
-    event = { "VeryLazy" },
+    cmd = "Projector",
     dependencies = { "MunifTanjim/nui.nvim", "kndndrj/projector-neotest", "nvim-neotest/neotest" },
   },
   { "Shatur/neovim-session-manager", dependencies = "nvim-lua/plenary.nvim" },
@@ -1335,7 +1340,6 @@ call s:h('BufferScrollArrow',    s:base8,          s:bg_other,       'bold')
   },
   {
     "maskudo/devdocs.nvim",
-    lazy = false,
     enabled = true,
     cmd = { "DevDocs" },
     dependencies = { "folke/snacks.nvim" },
@@ -1354,7 +1358,7 @@ call s:h('BufferScrollArrow',    s:base8,          s:bg_other,       'bold')
   { "iamcco/markdown-preview.nvim", build = "cd app && yarn install", cmd = "MarkdownPreview" },
   -- https://github.com/kiyoon/jupynium.nvim
   { "vuki656/package-info.nvim", dependencies = "MunifTanjim/nui.nvim", ft = "json" },
-  { "serenevoid/kiwi.nvim", dependencies = { "nvim-lua/plenary.nvim" } },
+  { "serenevoid/kiwi.nvim", lazy = true, dependencies = { "nvim-lua/plenary.nvim" } },
   -- https://github.com/AndrewRadev/inline_edit.vim
   { "zdharma-continuum/zinit-vim-syntax", ft = "zsh", lazy = lz_syn },
   { "aliou/bats.vim", ft = "bats", lazy = lz_syn },
