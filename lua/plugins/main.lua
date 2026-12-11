@@ -877,7 +877,7 @@ call s:h('BufferScrollArrow',    s:base8,          s:bg_other,       'bold')
       { "danielfalk/smart-open.nvim", dependencies = { "kkharji/sqlite.lua" } },
       { "nvim-telescope/telescope-smart-history.nvim", dependencies = { "kkharji/sqlite.lua" } },
       { "mvaldes14/terraform.nvim", dependencies = { "plenary.nvim", "nui.nvim" } },
-      { "kkharji/sqlite.lua", run = "luarocks install sqlite luv" },
+      { "kkharji/sqlite.lua" },
       { "nvim-telescope/telescope-frecency.nvim", dependencies = { "kkharji/sqlite.lua" } },
       { "nvim-telescope/telescope-fzy-native.nvim" },
       { "nvim-telescope/telescope-fzf-native.nvim", build = "make" },
