@@ -74,4 +74,3 @@ end, 100)
 
 -- http://www.google.com
 
--- require("notifications.recipes.progress").config()

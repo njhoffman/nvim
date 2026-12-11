@@ -212,8 +212,6 @@ Multiple AI plugin integrations:
 - codecompanion.nvim (primary)
 - avante.nvim
 - gp.nvim
-- `lua/llm-providers.lua` and `lua/llm-prompts.lua` are currently loaded by nothing (see TODO.md "Orphaned top-level
-  modules")
 
 ### Git Workflow
 
