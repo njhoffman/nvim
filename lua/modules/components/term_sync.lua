@@ -7,6 +7,10 @@ require("color_sync");
 ```
 ]]
 
+local in_termux = function()
+  return vim.env.TERMUX_VERSION ~= nil
+end
+
 return {
   init = function()
     _G.terminal_color_sync = function()
@@ -19,7 +23,7 @@ return {
         return
       end
 
-      if _G.is_within_termux() then
+      if in_termux() then
         pcall(io.write, string.format("\x1b]11;#%06x\x1b\\", BG))
         pcall(io.write, string.format("\x1b]10;#%06x\x1b\\", FG))
       end
@@ -31,7 +35,7 @@ return {
     _G.terminal_color_restore = function()
       ---|fS
 
-      if _G.is_within_termux() then
+      if in_termux() then
         pcall(io.write, "\x1b]110\x1b\\")
         pcall(io.write, "\x1b]111\x1b\\")
       end
@@ -40,8 +44,11 @@ return {
     end
   end,
   setup = function()
+    local group = vim.api.nvim_create_augroup("term_sync", { clear = true })
+
     --- Changes the background to match neovim's colorscheme
-    vim.api.nvim_create_autocmd({ "UIEnter", "Colorscheme" }, {
+    vim.api.nvim_create_autocmd({ "UIEnter", "ColorScheme" }, {
+      group = group,
       callback = function()
         _G.terminal_color_sync()
       end,
@@ -49,6 +56,7 @@ return {
 
     --- Reverts background color when leaving neovim
     vim.api.nvim_create_autocmd({ "UILeave" }, {
+      group = group,
       callback = function()
         _G.terminal_color_restore()
       end,
