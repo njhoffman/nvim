@@ -7,6 +7,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.47.0] - 2026-12-11
+
+### Changed
+
+- The module behind `vim.import` and `:Reload` is now `modules.importer`.
+
+### Fixed
+
+- `:Telescope import` opens: a local module with the same name hid the plugin's.
+
+### Removed
+
+- Unused copies of telescope-frecency and u.nvim, and the `frecency_new` Telescope extension.
+
 ## [0.46.2] - 2026-12-11
 
 ### Fixed

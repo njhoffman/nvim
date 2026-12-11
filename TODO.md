@@ -60,9 +60,10 @@ removing it. Move removals to `~/.local/backup/nvim/`, keeping their repo paths 
       spec (as done for telescope and hover.nvim), or rename the local module. The vendored `plenary` copy went to the
       backup in v0.23.0. v0.46.0 removed the copies that matched their plugin (`fzf_lib`, the `helpgrep` extension).
       Compared 2026-12-11, the rest, all different from the plugin:
-      - Nothing here calls them, safe to remove: `import` (hides the module `:Telescope import` needs, so that command
-        fails), `frecency` (2023 code that `:Telescope frecency` runs instead of the plugin's; only
-        `_extensions/frecency_new.lua` names it), `u`.
+      - Done in v0.47.0: `frecency`, `u` and the `frecency_new` extension, which nothing called, moved to the backup;
+        `import`, which is `vim.import`, renamed to `modules/importer`, so `:Telescope import` works.
+      - `:Telescope frecency` still runs an old copy, `_extensions/frecency/`. Its last recorded file open is from 2024.
+        The plugin starts with an empty history.
       - In use with local changes: `nvim-web-devicons`, `yanky`, `file_history`, `telescope-helpgrep`,
         `treesitter-matchup`, `lazy` (help and view keys), `mini/surround`, `nerdy`, and the Telescope extensions `fzf`,
         `file_history`, `notify`, `what-key`.
