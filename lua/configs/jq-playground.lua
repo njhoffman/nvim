@@ -6,7 +6,7 @@ local cfg = {
     height = nil,
   },
   query_window = {
-    split_direction = "bottom",
+    split_direction = "below",
     width = nil,
     height = 0.3,
   },
