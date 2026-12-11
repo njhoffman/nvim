@@ -10,12 +10,6 @@ Items: `- [ ] **Title.** (pN) [category] summary`, with details on indented line
 
 Reviewed: 2026-12-11
 
-## 1. Update deprecated code after the Neovim update
-
-- [x] **Deprecated API migration.** (p1) [chore] Replaced every deprecated API in the config and added
-      `tests/unit/deprecated_api_spec.lua` to keep them out (v0.13.0 - v0.14.0). The table and what was left upstream
-      are in `docs/reference/deprecated-apis.md`.
-
 ## 2. Remove orphaned config and code
 
 Both counts below come from heuristics and include false positives (relative requires, string-built module names,
@@ -198,7 +192,7 @@ implementing.
 - [x] **Coverage cannot find luacov.** (p2) [test] (added 2026-12-10) (done 2026-12-10 21:55) `tests/minimal_init.lua:29` adds only
       `/usr/local/share/lua/5.1` to `package.path`, but luacov is in `~/.luarocks/share/lua/5.1`. Coverage runs collect
       nothing and bats test 22 in `tests/scripts/run_tests.bats` fails. Add the `~/.luarocks` tree to the path.
-- [ ] **Startup and file opening are slower than the 2026-11-06 baseline.** (p3) [perf] (added 2026-12-10) Mostly not
+- [x] **Startup and file opening are slower than the 2026-11-06 baseline.** (p3) [perf] (added 2026-12-10) (done 2026-12-11 06:48) Mostly not
       a slowdown: that baseline came from the other computer (this checkout was cloned 2026-11-14, and the Neovim
       version and plugin size in `benchmarks/history.tsv` differ). Compare with the 0.39.1 baseline from this machine:
       ready 695 ms, settled 1081 ms. The real regression, NeoCodeium, was removed in v0.39.0. Close this once the
@@ -265,7 +259,7 @@ implementing.
       under `~/.local` and stops with "Failed finding Lua header files". Nothing is installed, so a rest.nvim request with
       an external file body cannot load `mimetypes`. The plugin is pure Lua: in `lua/plugins/main.lua`, set
       `build = false` and add its directory to `package.path`, as `xml2lua` does.
-- [ ] **oldfiles runs an unquoted filename in a shell.** (p3) [bug] (added 2026-12-10) `lua/modules/oldfiles/init.lua:22`
+- [x] **oldfiles runs an unquoted filename in a shell.** (p3) [bug] (added 2026-12-10) (done 2026-12-11 06:48) `lua/modules/oldfiles/init.lua:22`
       passes `"touch -a " .. args.file` to `os.execute`, so spaces or shell characters in a filename break it or run as
       commands. Use `vim.uv.fs_utime` or `vim.system` with a list.
 - [ ] **Empty `v:null/` directory in the repo root.** (p3) [bug] (added 2026-12-10) Created 2026-11-14, probably by a
@@ -423,32 +417,32 @@ drop what no longer is.
 Found in the repo scan of 2026-12-11, like projects 13-16. Found by reading the code unless an item says it was run;
 confirm before fixing.
 
-- [ ] **Saving .jsonc and .json5 deletes comments.** (p1) [bug] (added 2026-12-11) `configs/conform.lua:28` runs
+- [x] **Saving .jsonc and .json5 deletes comments.** (p1) [bug] (added 2026-12-11) (done 2026-12-11 06:48) `configs/conform.lua:28` runs
       fixjson on json, jsonc and json5; run by hand, it dropped a comment and rounded a 20-digit number. Use prettierd
       alone for all three.
-- [ ] **Triple Backspace quits without saving.** (p1) [bug] (added 2026-12-11)
+- [x] **Triple Backspace quits without saving.** (p1) [bug] (added 2026-12-11) (done 2026-12-11 06:48)
       `core/commands/termints/init.lua:6` maps normal-mode `<BS><BS><BS>` to a silent `:qall!` (seen live). Line 12
       also maps `<BS>` to `:noh`, which overrides the AltLoad map in `core/keymaps.lua:343` and adds a wait. Delete
       both.
-- [ ] **`:Restart` and `:RestartCmd` discard unsaved buffers.** (p1) [bug] (added 2026-12-11)
+- [x] **`:Restart` and `:RestartCmd` discard unsaved buffers.** (p1) [bug] (added 2026-12-11) (done 2026-12-11 06:48)
       `modules/runner/commands/restart.lua` writes a session, then `quitall!`. Use `confirm qall` or the built-in
       `:restart`.
-- [ ] **Skeletons can overwrite a buffer.** (p1) [bug] (added 2026-12-11)
+- [x] **Skeletons can overwrite a buffer.** (p1) [bug] (added 2026-12-11) (done 2026-12-11 06:48)
       `core/autocommands/skeletons.lua:31-46`: on FileType it takes "not on disk" for "empty" and replaces all of
       buffer 0 after a delay. Pasting into an unnamed buffer and `:set ft=python` loses the text; remote (scp) files
       are at risk too. Use `ctx.buf`, require one empty line, and run on BufNewFile.
-- [ ] **CSS files run `.nvim.lua` from any directory.** (p1) [bug] (added 2026-12-11)
+- [x] **CSS files run `.nvim.lua` from any directory.** (p1) [bug] (added 2026-12-11) (done 2026-12-11 06:48)
       `after/ftplugin/css.lua:16` sources it from the cwd without a trust check, so opening CSS in a cloned repo runs
       its code. Use `vim.secure.read()` or `exrc`.
-- [ ] **Avante approves every tool call.** (p1) [bug] (added 2026-12-11) The installed default is
+- [x] **Avante approves every tool call.** (p1) [bug] (added 2026-12-11) (done 2026-12-11 06:48) The installed default is
       `behaviour.auto_approve_tool_permissions = true` and `configs/avante.lua` does not change it, so the agent can
       run shell commands and edits without asking. Set it to false or to a list of read-only tools. The unpinned `npx
       @zed-industries/claude-code-acp` also looks superseded upstream.
-- [ ] **Shada rereads overwrite registers and marks.** (p1) [bug] (added 2026-12-11) `modules/oldfiles/init.lua`
+- [x] **Shada rereads overwrite registers and marks.** (p1) [bug] (added 2026-12-11) (done 2026-12-11 06:48) `modules/oldfiles/init.lua`
       runs `wshada` and `rshada!` after every save, which pulls in other instances' registers;
       `telescope/_extensions/oldfiles.lua:163` runs `rshada!` with no write first, so a fresh `"a` register is lost.
       Drop the `!`, or refresh only `v:oldfiles`.
-- [ ] **`:FormatCommandLine` hangs on `&`.** (p1) [bug] (added 2026-12-11) The tokenizer in
+- [x] **`:FormatCommandLine` hangs on `&`.** (p1) [bug] (added 2026-12-11) (done 2026-12-11 06:48) The tokenizer in
       `modules/format_cmdline.lua:100` never advances past a lone `&`, so `2>&1` or `cmd &` loops forever. It also
       puts `&&` and `|` at the start of the next line without a `\`.
 - [ ] **`:GlyphEscape` can corrupt code.** (p2) [bug] (added 2026-12-11) `modules/glyph-guard/fixer.lua:22`
@@ -467,7 +461,7 @@ confirm before fixing.
 
 ## 13. Broken keys, commands and file types
 
-- [ ] **Colorscheme changes raise an error.** (p1) [bug] (added 2026-12-11)
+- [x] **Colorscheme changes raise an error.** (p1) [bug] (added 2026-12-11) (done 2026-12-11 06:48)
       `modules/components/term_sync.lua:22` calls `_G.is_within_termux`, which nothing defines. Reproduced: `doautocmd
       ColorScheme` fails; UIEnter and UILeave use it too. Remove the check and give the autocommands a group.
 - [ ] **`:grep` does not search.** (p2) [bug] (added 2026-12-11) `core/options/vim.lua:39` sets `grepprg` to the
@@ -514,7 +508,7 @@ confirm before fixing.
 
 ## 14. Plugin configs
 
-- [ ] **`:FormatDisable` does not stop formatting.** (p1) [bug] (added 2026-12-11) `configs/conform.lua:136`:
+- [x] **`:FormatDisable` does not stop formatting.** (p1) [bug] (added 2026-12-11) (done 2026-12-11 06:48) `configs/conform.lua:136`:
       `format_after_save` ignores the flag and formats again after each save. Remove it, and add the commands to the
       spec's `cmd`, since they do not exist before the first save.
 - [ ] **Debugging cannot start.** (p2) [bug] (added 2026-12-11) `plugins/dap.lua` has keys but the config
@@ -587,29 +581,29 @@ confirm before fixing.
 
 ## 16. Tests, releases and docs
 
-- [ ] **Integration tests never run.** (p1) [test] (added 2026-12-11) `scripts/run_minitest.lua` exits 0 before
+- [x] **Integration tests never run.** (p1) [test] (added 2026-12-11) (done 2026-12-11 06:48) `scripts/run_minitest.lua` exits 0 before
       mini.test runs its queued cases, so they always pass. Wait for `MiniTest.is_executing()` to end and fail on any
       failure. Several cases check nothing or look for things that moved.
-- [ ] **push.sh can push unmeasured changes.** (p1) [bug] (added 2026-12-11) Its metrics commit takes the whole
+- [x] **push.sh can push unmeasured changes.** (p1) [bug] (added 2026-12-11) (done 2026-12-11 06:48) Its metrics commit takes the whole
       index, so anything staged during the benchmark goes out; a release made meanwhile is pushed unmeasured. Check
       that HEAD has not moved, commit only the two files, and share a lock with release.sh.
-- [ ] **Benchmark history mixes two machines.** (p1) [bug] (added 2026-12-11) `benchmarks/history.tsv` has no
+- [x] **Benchmark history mixes two machines.** (p1) [bug] (added 2026-12-11) (done 2026-12-11 06:48) `benchmarks/history.tsv` has no
       host column, so averages and slowdown warnings compare different computers (see project 5). Add the host and
       compare like with like.
-- [ ] **Unit tests use the real clipboard.** (p2) [test] (added 2026-12-11) `tests/unit/system_spec.lua` sets
+- [x] **Unit tests use the real clipboard.** (p2) [test] (added 2026-12-11) (done 2026-12-11 06:48) `tests/unit/system_spec.lua` sets
       the `+` register. Set an in-memory `vim.g.clipboard` in `tests/minimal_init.lua`.
-- [ ] **Test timeouts cannot stop a stuck loop.** (p2) [bug] (added 2026-12-11) `scripts/run_tests.sh:84` sends
+- [x] **Test timeouts cannot stop a stuck loop.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:48) `scripts/run_tests.sh:84` sends
       only SIGTERM, which a Lua loop ignores; mini.test, Python and bats have no limit. Use `timeout -k 5` everywhere.
 - [ ] **Tests that test nothing.** (p2) [test] (added 2026-12-11) `unicode_search_spec` finds no data and
       accepts any table; `example_spec` and most of `utils_spec` test Neovim itself. Use fixtures, or delete them.
 - [ ] **Tests read the installed config.** (p2) [test] (added 2026-12-11) Several specs use `~/.config/nvim`
       instead of the checkout, which blocks CI and worktrees.
-- [ ] **A benchmark failure can abort a push.** (p2) [bug] (added 2026-12-11) `benchmarks/bench.py:388-440`: a
+- [x] **A benchmark failure can abort a push.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 06:48) `benchmarks/bench.py:388-440`: a
       missing `lazy-lock.json`, missing cloc output or a dead Neovim raises errors that are not caught.
 - [ ] **Catch these bugs with tests.** (p2) [test] (added 2026-12-11) A spec that checks each `<cmd>` in
       `core/keymaps.lua` names a real command; one that runs every gitops and `:Stats` entry; and a lint of plugin
       specs (`opts` with a config file, misplaced specs, configs that never call setup).
-- [ ] **release.sh and coverage.sh recovery.** (p3) [bug] (added 2026-12-11) release.sh cannot resume if tagging
+- [x] **release.sh and coverage.sh recovery.** (p3) [bug] (added 2026-12-11) (done 2026-12-11 06:48) release.sh cannot resume if tagging
       fails and does not check the branch; coverage.sh adds old statistics after a failed run.
 - [ ] **Wrong statements in the docs.** (p3) [docs] (added 2026-12-11) CLAUDE.md: commands are not auto-loaded,
       `scratch_config.json` does not exist, the line count is 220,723, and init.lua has one defer. `docs/README.md`
@@ -623,3 +617,11 @@ confirm before fixing.
       callers with `:checkhealth vim.deprecated`, then update or replace those plugins.
 - [ ] **Smoke test is slow and always exits 0.** (p3) [test] (added 2026-12-11) With `SMOKE_PLUGINS=all` it takes 5-10
       minutes and ends in `qa!` even after errors. Exit 1 on errors or hangs, and shorten the 300 ms wait per plugin.
+
+## Completed
+
+### 1. Update deprecated code after the Neovim update (completed 2026-12-11)
+
+- [x] **Deprecated API migration.** (p1) [chore] Replaced every deprecated API in the config and added
+      `tests/unit/deprecated_api_spec.lua` to keep them out (v0.13.0 - v0.14.0). The table and what was left upstream
+      are in `docs/reference/deprecated-apis.md`.

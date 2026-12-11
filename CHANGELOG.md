@@ -7,6 +7,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.40.0] - 2026-12-11
+
+### Changed
+
+- Avante asks before it runs a command or edits a file.
+- A project's `.nvim.lua` runs when a CSS file opens only once you have trusted it.
+- Backspace in normal mode switches to the alternate buffer again; pressing it three times no longer quits.
+- `:Restart` and `:RestartCmd` ask about unsaved buffers instead of discarding them.
+- The performance table shows which computer measured each row, and comparisons stay within one computer.
+
+### Fixed
+
+- Saving JSON, JSONC and JSON5 keeps comments and large numbers.
+- `:FormatDisable` works, also before the first save, and files are formatted once per save.
+- Skeletons no longer replace text in unnamed, remote or unsaved buffers.
+- Saving a file or opening the oldfiles picker no longer overwrites registers and marks.
+- `:FormatCommandLine` no longer hangs on `&`, and its output is valid shell.
+- Changing colorscheme no longer raises an error.
+- Integration tests run (they always passed before), stuck tests are stopped, and tests leave the clipboard alone.
+- `push.sh` no longer pushes changes it did not measure, and a failed benchmark no longer stops a push.
+
 ## [0.39.4] - 2026-12-11
 
 ### Removed
