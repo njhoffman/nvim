@@ -60,6 +60,16 @@ describe("tmux.navigation.navigate", function()
     navigate = require("modules.tmux.navigation.navigate")
   end)
 
+  it("does not ask tmux between splits", function()
+    local asked = false
+    mock_tmux.is_zoomed = function()
+      asked = true
+      return false
+    end
+    navigate.to("h")
+    assert.is_false(asked)
+  end)
+
   describe("has_tmux_target", function()
     it("returns false when not in tmux", function()
       mock_tmux.is_tmux = false

@@ -25,9 +25,10 @@ function M.has_tmux_target(direction)
 end
 
 function M.to(direction)
-  local is_tmux_target = M.has_tmux_target(direction)
   local is_nvim_border = nvim.is_nvim_border(direction)
   local is_float = vim.tbl_get(vim.api.nvim_win_get_config(0), "relative") ~= ""
+  -- Each question to tmux starts a process, so ask only where the answer matters
+  local is_tmux_target = (is_nvim_border or is_float) and M.has_tmux_target(direction)
   log.debug(
     "navigate_to: "
       .. direction
