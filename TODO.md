@@ -10,49 +10,6 @@ Items: `- [ ] **Title.** (pN) [category] summary`, with details on indented line
 
 Reviewed: 2026-12-11
 
-## 2. Remove orphaned config and code
-
-Both counts below come from heuristics and include false positives (relative requires, string-built module names,
-`.defaults` / `__init` naming conventions). Verify each candidate by grepping and doing a startup smoke test before
-removing it. Move removals to `~/.local/backup/nvim/`, keeping their repo paths (v0.21.0 on; earlier releases used
-`~/.local/backup/nvim-refactor/` and `~/.local/backup/telescope/`).
-
-- [x] **Unreferenced Lua modules.** (p2) [chore] v0.21.0 moved 275 modules that nothing requires to the backup,
-      among them `colorschemes/nord-nvim/` (57), `utils/` (27), `stats/` (17), `tracker/` (13) and the unloaded
-      `configs/hydra`, `codecompanion` and `chrome-remote` submodules. Kept: modules loaded by a string-built name
-      (`tracker/sources`, `satellite/handlers`, `configs/telescope/actions`), overrides of installed-plugin modules
-      (`lazy/`, `u/`, `yanky/storage/sqlite.lua`, ...) and LuaLS type files.
-- [x] **Configs without a plugin spec.** (p2) [chore] v0.21.0 moved the 87 configs that lazy matches to no spec and
-      nothing requires, plus the 10 unreferenced `*-example` / `reference` files, to the backup.
-- [x] **Disabled plugin specs.** (p2) [chore] v0.21.0 removed 27 disabled specs and backed up their configs (spec text
-      in `~/.local/backup/nvim/lua/plugins/removed-disabled-specs.lua`). Kept with a reason comment: lualine, windline,
-      quicknote, markpan.
-- [x] **Upstream defaults copies.** (p3) [docs] (done 2026-12-11 07:19) `*.defaults.lua` copies of upstream plugin defaults (avante, helpview,
-      mini-diff, mini-files, mini-jump2d, mini-visits, neo-tree, nvim-colorizer, navbuddy, oil, yazi) are
-      loaded by nothing. Move the ones worth keeping to `docs/reference/plugin-defaults/` and delete the rest.
-- [x] **Committed scratch space.** (p3) [chore] (done 2026-12-11 07:19) `scratch/`: move it out of the repo or gitignore it
-      (`lua/configs/tmp/` went to the backup in v0.21.0)
-- [ ] **Commented-out code blocks.** (p3) [refactor] v0.31.3 removed 355 blocks of 5+ lines (about 5,000 lines) that parse
-      as Lua or are clearly code, outside vendored copies, `*.defaults.lua` and the in-progress `tracker` and `runner`;
-      disabled plugin specs moved to `docs/reference/commented-out-plugin-specs.md`, the rest is in
-      `~/.local/backup/nvim/commented-code-2026-11-04.md`. Left: about 2,200 lines of mixed notes and code that need
-      reading, and blocks under 5 lines, kept on purpose as option toggles. v0.48.1 removed another 2,900 lines of dead
-      code and pasted output from 26 files (`~/.local/backup/nvim/commented-code-2026-12-11.md`); the large blocks left
-      are cheat sheets and plugin notes, kept. Unread: blocks of 5-14 lines.
-- [x] **`lib/mapper/utils.lua` does not parse.** (p3) [bug] (done 2026-12-11 07:09) Line 6-7 has a statement after `return`, and nothing requires
-      the file. Fix or back it up.
-- [x] **Orphaned top-level modules.** (p2) [chore] (done 2026-12-11 07:51) Nothing requires `lua/quickfix/`, `lua/notifications/` (only a
-      commented-out line in `init.lua`), `lua/histories/`, `lua/watcher/`, `lua/winsizer/`, `lua/llm-prompts.lua` or
-      `lua/llm-providers.lua` (used only by `llm-prompts`). Found during the `lua/` layout refactor, which left them in
-      place. Move the ones worth keeping to `lua/modules/` and wire them up, back up the rest. All backed up in v0.43.0
-      but `lua/histories/`, which "Change histories" builds on.
-
-- [x] **Drop the `tmux setenv custom_path` call in `set_window_title`.** (p3) [bug] (done 2026-12-11 07:09)
-  `lua/core/autocommands/misc.lua` runs `tmux setenv custom_path <cwd>` only when `$TMUX` is unset (inverted), so
-  it writes to whatever default server is running, blocks startup with `os.execute`, and splits a cwd with spaces.
-  Nothing reads `custom_path` any more (only archived tmux snippets and a commented line in `dirhistory.zsh`).
-  Remove the call; `tests/unit/window_title_spec.lua` stubs `os.execute` because of it.
-
 ## 3. Simplify folder structure and config setup
 
 - [ ] **Shadowed plugin modules.** (p1) [bug] These `lua/` directories have the same module name as an installed plugin,
@@ -85,13 +42,12 @@ removing it. Move removals to `~/.local/backup/nvim/`, keeping their repo paths 
       and `helpers.lua`: merge them into one options module plus utils
       Done: `config.lua` and `settings.lua` were unused and went to the backup (v0.25.0); the other two are
       `core/options/{user,vim}.lua` behind `core.options`; `helpers.lua` is `lib/helpers.lua` (v0.27.0).
-- [ ] **Local plugins require config modules.** (p3) [refactor] `~/git/convey.nvim` requires `mapper`
+- [x] **Local plugins require config modules.** (p3) [refactor] (done 2026-12-11 11:16) `~/git/convey.nvim` requires `mapper`
       (`lua/convey/init.lua:64`, `views/status.lua:455`) and `~/git/what-key.nvim` requires `logger`
       (`lua/what-key/logger/init.lua:10`), both modules of this config, now `lib.mapper` / `lib.logger`.
-      `core/globals/init.lua` aliases the old names with `package.preload` so they keep loading. Make both plugins
-      `pcall` the require and fall back to `vim.keymap.set` / `vim.notify`, then drop the aliases. convey does since
-      v0.3.2 (not pushed yet). what-key is checked out at a tag, without a branch; left alone. Drop each alias once the
-      other computer has the new version.
+      convey (v0.3.2), hover (v0.1.0) and what-key (v0.3.1) now work without either module. The
+      `package.preload` aliases in `core/globals/init.lua` stay: without them hover and what-key log nothing, and
+      the plugins' keys drop out of `:KeymapsTree`.
 - [x] **Two loaders.** (p2) [refactor] (done 2026-12-11 07:41) Clarify `loader.lua` + `loader/` against the `init.lua` -> `vim.import()` chain,
       or document why both exist
 - [ ] **Competing implementations.** (p2) [refactor] Pick one per role:
@@ -235,7 +191,8 @@ implementing.
       `<C-o>` / `<C-i>` belong to convey.nvim (`~/git/convey.nvim`, `keepjumps buffer N`), which shadows `jump_scroll`
       in `lua/core/commands/scroll.lua`. Since v0.16.3, `lua/modules/jumpguard` lists a deleted file buffer again when it's entered
       and appends each return (and each failed `jump_scroll`) to `~/.local/state/nvim/jumpguard.log` with the jumplist,
-      the deletion and the last messages. Next occurrence: read that log, then fix the cause.
+      the deletion and the last messages. Next occurrence: read that log, then fix the cause. Read 2026-12-11: one
+      entry here and one on charon, both normal returns without an error.
 - [x] **Snacks overrides telescope keymaps.** (p1) [bug] `lua/core/lsp/keymaps.lua` bound buffer-local `<C-t>` / `<M-T>` to
       Snacks diagnostics pickers on LSP attach, shadowing the global telescope `<C-t>`. They now open telescope
       diagnostics (buffer / workspace), covered by `tests/unit/lsp_keymaps_spec.lua` (v0.16.2). `<C-S-t>` has no
@@ -306,7 +263,9 @@ implementing.
       `lua/histories/TODO.md` hold open work that `/todo` doesn't see. Move open items here, move design notes to
       `docs/`, and delete the files.
 - [ ] **Change histories: `:undo` and `:redo`.** (p3) [feature] (added 2026-12-11) `lua/histories/` does not handle
-      them. Configuration sketch: `docs/reference/histories-config.md`.
+      them. Configuration sketch: `docs/reference/histories-config.md`. Checked 2026-12-11: nothing loads
+      `lua/histories`, so `:HistoryStart` doesn't exist and adding to it has no effect; convey.nvim does its job.
+      Decide: remove it, or add undo to convey.
 - [ ] **Finish the vimade fade controller.** (p3) [feature] (added 2026-12-11) Plan and open questions:
       `docs/reference/vimade-fade-plan.md`.
 - [ ] **Statusline with bars.nvim.** (p3) [feature] (added 2026-12-11) Replace the feline copy; plan:
@@ -354,20 +313,23 @@ implementing.
       rendered in normal mode and collapses only on `InsertEnter`. Unknowns to check first: where Neovim draws the
       cursor when its line is hidden (`concealcursor` has `n`), and whether `j` / `k` skip the line. Patching plugin
       internals breaks on updates; if it can't be made reliable, the fallback is a read-only rendered reader buffer
-      mapped back to the source. Real per-line movement through wrapped cells needs the reader buffer.
+      mapped back to the source. Real per-line movement through wrapped cells needs the reader buffer. Tried
+      2026-12-11: keeping `replace` marks in `ui.updater.hide` keeps the row rendered, and `j` / `k` don't skip it,
+      but Neovim draws the cursor on another row of the table. Not reliable; decide whether to build the reader
+      buffer.
 
 ## 9. Integrations plugin
 
 Sync this config's highlights and keymaps out to other tools, so key choices and colors stay the same across the
 terminal environment.
 
-- [ ] **Plugin skeleton.** (p2) [feature] A module under `lua/modules/integrations/` (see project 3) with one exporter
+- [x] **Plugin skeleton.** (p2) [feature] (done 2026-12-11 11:21) A module under `lua/modules/integrations/` (see project 3) with one exporter
       per target and `:Integrations export <target>`. Reuse the existing colorscheme export
-      (`docs/reference/colorscheme-export.md`).
+      (`docs/reference/colorscheme-export.md`). Targets in v0.52.0: bat, fzf, tmux.
 - [ ] **Highlight exporters.** (p2) [feature] Export the active highlights to other formats, starting with a bat /
-      sublime `.tmTheme`, then tmux and fzf colors. Open from the old `doc/specs/todo.md`: `bat cache --build` fails
-      on the generated theme with "'Dockerfile (with bash)' ... has unresolved context reference ByScope { scope:
-      <source.json> ... }"; after export, write a report of two Lua tables, the highlight -> scope map used and the map
+      sublime `.tmTheme`, then tmux and fzf colors. v0.52.0 exports
+      colors to bat, fzf and tmux (`:Integrations export`), and bat 0.27 builds the theme without the error noted
+      before. Left: write a report of two Lua tables, the highlight -> scope map used and the map
       of a full theme (catppuccin or tokyonight) with a best-guess match per scope or `""`, so missing highlights are
       easy to add.
 - [ ] **Keymap compatibility report.** (p2) [feature] Compare nvim keymaps with zsh (zle and fzf widgets) and tmux
@@ -476,7 +438,7 @@ drop what no longer is.
       `vim.uri_from_*` names: hover.nvim, mcphub and telescope (`:checkhealth vim.deprecated` lists callers). Our own
       code is done. Update or replace those plugins. Checked 2026-12-11: the telescope
       fork is done. Left at startup: plenary (`log.lua`), git-conflict, telescope-hop, -import, -media, -heading and
-      -cmdline, all other people's plugins. The hover fork is done in its v0.1.0 (not pushed yet).
+      -cmdline, all other people's plugins. The hover fork is done in its v0.1.0.
 - [x] **Smoke test is slow and always exits 0.** (p3) [test] (added 2026-12-11) (done 2026-12-11 07:03) With `SMOKE_PLUGINS=all` it takes 5-10
       minutes and ends in `qa!` even after errors. Exit 1 on errors or hangs, and shorten the 300 ms wait per plugin.
 
@@ -654,3 +616,42 @@ drop what no longer is.
 - [x] **Claude settings are tracked in a public repo.** (p2) [chore] (added 2026-12-11) (done 2026-12-11 08:03)
       `.claude/settings.local.json` and `lua/modules/tmux/.claude/settings.local.json` hold local permissions and home
       paths (no credentials found). Both are already gitignored; untrack them.
+
+### 2. Remove orphaned config and code (completed 2026-12-11)
+
+- [x] **Unreferenced Lua modules.** (p2) [chore] v0.21.0 moved 275 modules that nothing requires to the backup,
+      among them `colorschemes/nord-nvim/` (57), `utils/` (27), `stats/` (17), `tracker/` (13) and the unloaded
+      `configs/hydra`, `codecompanion` and `chrome-remote` submodules. Kept: modules loaded by a string-built name
+      (`tracker/sources`, `satellite/handlers`, `configs/telescope/actions`), overrides of installed-plugin modules
+      (`lazy/`, `u/`, `yanky/storage/sqlite.lua`, ...) and LuaLS type files.
+- [x] **Configs without a plugin spec.** (p2) [chore] v0.21.0 moved the 87 configs that lazy matches to no spec and
+      nothing requires, plus the 10 unreferenced `*-example` / `reference` files, to the backup.
+- [x] **Disabled plugin specs.** (p2) [chore] v0.21.0 removed 27 disabled specs and backed up their configs (spec text
+      in `~/.local/backup/nvim/lua/plugins/removed-disabled-specs.lua`). Kept with a reason comment: lualine, windline,
+      quicknote, markpan.
+- [x] **Upstream defaults copies.** (p3) [docs] (done 2026-12-11 07:19) `*.defaults.lua` copies of upstream plugin defaults (avante, helpview,
+      mini-diff, mini-files, mini-jump2d, mini-visits, neo-tree, nvim-colorizer, navbuddy, oil, yazi) are
+      loaded by nothing. Move the ones worth keeping to `docs/reference/plugin-defaults/` and delete the rest.
+- [x] **Committed scratch space.** (p3) [chore] (done 2026-12-11 07:19) `scratch/`: move it out of the repo or gitignore it
+      (`lua/configs/tmp/` went to the backup in v0.21.0)
+- [x] **Commented-out code blocks.** (p3) [refactor] (done 2026-12-11 11:16) v0.31.3 removed 355 blocks of 5+ lines (about 5,000 lines) that parse
+      as Lua or are clearly code, outside vendored copies, `*.defaults.lua` and the in-progress `tracker` and `runner`;
+      disabled plugin specs moved to `docs/reference/commented-out-plugin-specs.md`, the rest is in
+      `~/.local/backup/nvim/commented-code-2026-11-04.md`. Left: about 2,200 lines of mixed notes and code that need
+      reading, and blocks under 5 lines, kept on purpose as option toggles. v0.48.1 removed another 2,900 lines of dead
+      code and pasted output from 26 files (`~/.local/backup/nvim/commented-code-2026-12-11.md`); the large blocks left
+      are cheat sheets and plugin notes, kept. Of the
+      blocks of 5-14 lines, 3 held dead code, removed in v0.52.0 (`commented-code-2026-12-11b.md`); the others are
+      notes or switched-off options, kept.
+- [x] **`lib/mapper/utils.lua` does not parse.** (p3) [bug] (done 2026-12-11 07:09) Line 6-7 has a statement after `return`, and nothing requires
+      the file. Fix or back it up.
+- [x] **Orphaned top-level modules.** (p2) [chore] (done 2026-12-11 07:51) Nothing requires `lua/quickfix/`, `lua/notifications/` (only a
+      commented-out line in `init.lua`), `lua/histories/`, `lua/watcher/`, `lua/winsizer/`, `lua/llm-prompts.lua` or
+      `lua/llm-providers.lua` (used only by `llm-prompts`). Found during the `lua/` layout refactor, which left them in
+      place. Move the ones worth keeping to `lua/modules/` and wire them up, back up the rest. All backed up in v0.43.0
+      but `lua/histories/`, which "Change histories" builds on.
+- [x] **Drop the `tmux setenv custom_path` call in `set_window_title`.** (p3) [bug] (done 2026-12-11 07:09)
+  `lua/core/autocommands/misc.lua` runs `tmux setenv custom_path <cwd>` only when `$TMUX` is unset (inverted), so
+  it writes to whatever default server is running, blocks startup with `os.execute`, and splits a cwd with spaces.
+  Nothing reads `custom_path` any more (only archived tmux snippets and a commented line in `dirhistory.zsh`).
+  Remove the call; `tests/unit/window_title_spec.lua` stubs `os.execute` because of it.

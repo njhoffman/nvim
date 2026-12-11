@@ -7,6 +7,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.52.0] - 2026-12-11
+
+### Added
+
+- `:Integrations export bat|fzf|tmux` opens the current colors in a split, in that program's format
+  (`docs/reference/colorscheme-export.md`).
+
+### Removed
+
+- Dead commented-out code in three files.
+
 ## [0.51.1] - 2026-12-11
 
 ### Fixed
