@@ -1483,3 +1483,11 @@ date	kind	version	commit	load1	nvim	metric	unit	median	min	runs	host
 2026-12-11T17:33Z	release	0.53.0	42f05eb8	2.18	NVIM v0.14.0-dev-5+ga130e44f5a	plugin lines	count	2218057	2218057	1	07f728
 2026-12-11T17:33Z	release	0.53.0	42f05eb8	2.18	NVIM v0.14.0-dev-5+ga130e44f5a	config size	MiB	9.4	9.4	1	07f728
 2026-12-11T17:33Z	release	0.53.0	42f05eb8	2.18	NVIM v0.14.0-dev-5+ga130e44f5a	plugin size	MiB	1021.6	1021.6	1	07f728
+2026-12-12T04:01Z	release	0.55.0	96c63fcf	6.64	NVIM v0.14.0-dev-5+ga130e44f5a	plugins installed	count	376	376	1	07f728
+2026-12-12T04:01Z	release	0.55.0	96c63fcf	6.64	NVIM v0.14.0-dev-5+ga130e44f5a	plugins loaded	count	177	177	1	07f728
+2026-12-12T04:01Z	release	0.55.0	96c63fcf	6.64	NVIM v0.14.0-dev-5+ga130e44f5a	config files	count	1483	1483	1	07f728
+2026-12-12T04:01Z	release	0.55.0	96c63fcf	6.64	NVIM v0.14.0-dev-5+ga130e44f5a	config lua lines	count	125155	125155	1	07f728
+2026-12-12T04:01Z	release	0.55.0	96c63fcf	6.64	NVIM v0.14.0-dev-5+ga130e44f5a	config lines	count	194758	194758	1	07f728
+2026-12-12T04:01Z	release	0.55.0	96c63fcf	6.64	NVIM v0.14.0-dev-5+ga130e44f5a	plugin lines	count	2218057	2218057	1	07f728
+2026-12-12T04:01Z	release	0.55.0	96c63fcf	6.64	NVIM v0.14.0-dev-5+ga130e44f5a	config size	MiB	9.4	9.4	1	07f728
+2026-12-12T04:01Z	release	0.55.0	96c63fcf	6.64	NVIM v0.14.0-dev-5+ga130e44f5a	plugin size	MiB	1021.6	1021.6	1	07f728
